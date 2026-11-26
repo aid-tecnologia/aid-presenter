@@ -2,6 +2,7 @@ import 'package:aid_presenter/app/providers.dart';
 import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
 import 'package:aid_presenter/shared/protocols/transport_contract.dart'
     as proto;
+import 'package:aid_presenter/infrastructure/platform/local_server_service.dart';
 import 'package:aid_presenter/infrastructure/transport/wifi/wifi_host_session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -153,6 +154,26 @@ class _HostSessionPageState extends ConsumerState<HostSessionPage> {
                     ),
                   if (_error != null) Text('Erro: $_error'),
                   const SizedBox(height: AppSpacing.md),
+                  OutlinedButton(
+                    onPressed: () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      try {
+                        await LocalServerServiceApi.requestBatteryOptimizationsExemption();
+                      } on Object {
+                        if (mounted) {
+                          messenger.showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Não foi possível alterar a otimização de bateria.',
+                              ),
+                            ),
+                          );
+                        }
+                      }
+                    },
+                    child: const Text('Ignorar otimizações de bateria'),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
                   FilledButton(
                     onPressed: connected ? _startPresentation : null,
                     child: const Text('Iniciar apresentação'),

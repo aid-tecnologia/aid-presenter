@@ -10,4 +10,8 @@ abstract final class LocalServerServiceApi {
       _channel.invokeMethod<void>('startLocalServer');
 
   static Future<void> stop() => _channel.invokeMethod<void>('stopLocalServer');
+
+  /// Solicita ao usuário isenção das otimizações de bateria (Android 6+).
+  static Future<void> requestBatteryOptimizationsExemption() =>
+      _channel.invokeMethod<void>('requestBatteryOptimizationsExemption');
 }

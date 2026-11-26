@@ -44,6 +44,7 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
   }
 
   Future<void> _onMessage(PresentationMessage message) async {
+    if (_error != null) setState(() => _error = null);
     switch (message.type) {
       case PresentationEvent.presentationChanged:
         final json = Map<String, dynamic>.from(message.payload as Map);
@@ -134,8 +135,11 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
       (message) => unawaited(_onMessage(message)),
     );
     _stateSubscription ??= client.connectionState.listen((state) {
-      if (state == proto.ConnectionState.disconnected && mounted) {
+      if (!mounted) return;
+      if (state == proto.ConnectionState.disconnected) {
         setState(() => _error = 'Conexão com o HOST perdida');
+      } else if (state == proto.ConnectionState.connected) {
+        setState(() => _error = null);
       }
     });
 

@@ -571,16 +571,16 @@ Um celular deverá controlar um tablet conectado à mesma rede Wi-Fi, com navega
 
 ### Atividades
 
-- [ ] Endurecer o foreground service validado na POC da Fase 0 (recursos, notificação, ciclo de vida).
-- [ ] Orientar o usuário sobre otimização de bateria quando necessário.
+- [x] Integrar o foreground service ao servidor da Fase 4 (notificação observada no HOST).
+- [x] Orientar o usuário sobre otimização de bateria (botão na tela de sessão).
 - [ ] Validar o comportamento quando o Android desprioriza Wi-Fi “sem internet” em favor da rede móvel.
-- [ ] Implementar recuperação de conexão e nova autenticação da sessão.
-- [ ] Implementar sincronização após reconexão via `SYNC_STATE`.
-- [ ] Implementar timeout e heartbeat com limites configuráveis.
-- [ ] Implementar tratamento de interrupção de rede e troca de rede.
-- [ ] Reforçar validação SHA-256 dos arquivos com retransferência quando necessário.
-- [ ] Implementar controle de cache com política LRU e limite configurável (spec: 128 MB).
-- [ ] Implementar limpeza de arquivos temporários.
+- [x] Implementar recuperação de conexão e nova autenticação da sessão (retry com limite em `ProtocolLimits`).
+- [x] Implementar sincronização após reconexão via `SYNC_STATE`.
+- [x] Implementar timeout e heartbeat com limites configuráveis (`ProtocolLimits`).
+- [ ] Tratamento de interrupção de rede em dispositivo: teste automatizado passa; interrupção real de Wi-Fi ainda não recuperou a interface automaticamente.
+- [x] Reforçar validação SHA-256 com até 2 tentativas de download.
+- [x] Implementar controle de cache com política LRU e limite de 128 MB.
+- [x] Implementar limpeza de arquivos temporários (`DisplayCache.clear`).
 - [ ] Testar arquivos PDF grandes.
 - [ ] Testar apresentações longas.
 
@@ -590,23 +590,24 @@ Uma interrupção temporária de conexão não deverá exigir que o usuário rei
 
 ### Testes
 
-- Integração: perda de link, nova autenticação, heartbeat/timeout e reaplicação de `SYNC_STATE`.
-- Integração: cache LRU, limpeza de temporários e retransferência após `CORRUPT_FILE`.
-- Dispositivo real: Wi-Fi interrompido, troca de rede, app minimizado, tela bloqueada, PDF grande e apresentação longa.
-- Medição do tempo de reconexão até o último slide correto no DISPLAY (meta: até 5 s).
+- [x] Integração: reconexão reenvia metadados e `SYNC_STATE` com o último slide.
+- [x] Unitário: cache LRU remove arquivos antigos e suporta limpeza.
+- [x] Integração: download valida SHA-256 e tenta retransferir em caso de divergência.
+- [ ] Dispositivo real: interrupção de Wi-Fi, troca de rede, app minimizado, tela bloqueada, PDF grande e apresentação longa.
+- [ ] Medição do tempo de reconexão até o último slide correto no DISPLAY (meta: até 5 s).
 
 ### Validação
 
-- Interromper o Wi-Fi por alguns segundos durante a apresentação e restaurá-lo.
-- Confirmar que o DISPLAY retoma automaticamente no mesmo slide, sem reiniciar e sem intervenção do usuário.
-- Validar o comportamento quando o Android desprioriza a rede Wi-Fi “sem internet”.
+- [x] Teste automatizado confirmou que uma nova conexão recebe `PRESENTATION_CHANGED` e `SYNC_STATE` e retoma no índice correto.
+- [ ] Interrupção real de Wi-Fi no tablet: HOST voltou a exibir “conectado”, mas o DISPLAY manteve o estado de erro e não retomou automaticamente — pendente de ajuste.
+- [ ] Validar o comportamento quando o Android desprioriza a rede Wi-Fi “sem internet”.
 
 ### Entregáveis
 
-- Política de reconexão e timeout configurável.
-- Política de cache LRU com limite de 128 MB e limpeza de temporários.
-- Orientações de bateria e foreground service endurecido.
-- Registro das medições de reconexão em dispositivos reais.
+- `ProtocolLimits` com heartbeat, timeout, retry e limites de cache.
+- `DisplayCache` com LRU de 128 MB e limpeza explícita.
+- Foreground service integrado ao HOST e botão de isenção de otimização de bateria.
+- Cliente DISPLAY com heartbeat, reconexão automática e reautenticação.
 
 ---
 

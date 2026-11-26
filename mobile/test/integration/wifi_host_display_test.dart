@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:aid_presenter/infrastructure/storage/display_cache.dart';
 import 'package:aid_presenter/infrastructure/transport/wifi/pairing_info.dart';
 import 'package:aid_presenter/infrastructure/transport/wifi/wifi_display_client.dart';
 import 'package:aid_presenter/infrastructure/transport/wifi/wifi_host_session.dart';
@@ -37,7 +38,7 @@ void main() {
       final cacheDir = await Directory.systemTemp.createTemp('aid_cache_');
       final display = WifiDisplayClient(
         httpClient: _FakeHttpClient(List<int>.generate(256, (i) => i)),
-        cacheDirectory: cacheDir,
+        cache: DisplayCache(directoryOverride: cacheDir),
       );
       addTearDown(() async {
         await display.dispose();
@@ -108,4 +109,66 @@ void main() {
       await directory.delete(recursive: true);
     },
   );
+
+  test('reconexão reenvia metadados e SYNC_STATE com o último slide', () async {
+    final host = WifiHostSession();
+    final cacheDir = await Directory.systemTemp.createTemp('aid_reconnect_');
+    final fakeClient = _FakeHttpClient(List<int>.generate(8, (i) => i));
+    final first = WifiDisplayClient(
+      httpClient: fakeClient,
+      cache: DisplayCache(directoryOverride: cacheDir),
+    );
+    addTearDown(() async {
+      await first.dispose();
+      await host.dispose();
+    });
+
+    await host.start();
+    final qrInfo = PairingInfo.fromQr(host.qrPayload);
+    final port = Uri.parse(qrInfo.url).port;
+    final info = PairingInfo(
+      url: 'ws://127.0.0.1:$port/ws',
+      sessionId: qrInfo.sessionId,
+      token: qrInfo.token,
+      code: qrInfo.code,
+    );
+
+    await first.connect(info);
+    await host.messages
+        .firstWhere((m) => m.type == PresentationEvent.deviceConnected)
+        .timeout(const Duration(seconds: 5));
+
+    final descriptor = PresentationDescriptor(
+      id: 'p',
+      name: 'Apresentação',
+      items: [
+        SlideAssetDescriptor(
+          assetId: 'a',
+          name: 'a.png',
+          type: 'image',
+          url: 'http://127.0.0.1/files/a',
+          checksum: 'abc',
+          pageCount: 1,
+          pageStart: 1,
+          pageEnd: 1,
+        ),
+      ],
+    );
+    await host.startPresentation(descriptor, {});
+    await host.goto(0);
+    await first.disconnect();
+
+    final received = <PresentationMessage>[];
+    first.messages.listen(received.add);
+    await first.connect(info);
+
+    final sync = await first.messages
+        .firstWhere((m) => m.type == PresentationEvent.syncState)
+        .timeout(const Duration(seconds: 5));
+    expect(sync.payload['index'], 0);
+    expect(
+      received.any((m) => m.type == PresentationEvent.presentationChanged),
+      isTrue,
+    );
+  });
 }

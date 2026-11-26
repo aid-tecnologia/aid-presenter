@@ -108,12 +108,8 @@ class ProtocolSession {
 
   /// Adota credenciais recebidas do HOST (usado pelo DISPLAY).
   void adopt(PairingCredentials credentials) {
+    // Mantém os contadores de sequência entre reconexões para não gerar replay.
     _credentials = credentials;
-    _lastApplied = 0;
-    _lastSent = 0;
-    _seenSequences.clear();
-    _usedCodes.clear();
-    _attempts.clear();
   }
 
   /// Valida o código digitado, respeitando TTL, tentativas e uso único.

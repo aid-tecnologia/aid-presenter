@@ -2,10 +2,12 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:aid_presenter/infrastructure/platform/local_server_service.dart';
 import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
 import 'package:aid_presenter/shared/protocols/message_codec.dart';
 import 'package:aid_presenter/shared/protocols/presentation_message.dart';
 import 'package:aid_presenter/shared/protocols/protocol_error.dart';
+import 'package:aid_presenter/shared/protocols/protocol_limits.dart';
 import 'package:aid_presenter/shared/protocols/session_manager.dart';
 import 'package:aid_presenter/shared/protocols/transport_contract.dart';
 import 'package:crypto/crypto.dart';
@@ -27,6 +29,9 @@ class WifiHostSession {
   String? _ip;
   int? _port;
   final Map<String, String> _assetPaths = {};
+  Timer? _heartbeatTimer;
+  PresentationDescriptor? _descriptor;
+  int _currentIndex = 0;
 
   final StreamController<PresentationMessage> _messages =
       StreamController<PresentationMessage>.broadcast();
@@ -77,15 +82,40 @@ class WifiHostSession {
     );
     _port = _wsServer!.port;
     _state.add(ConnectionState.idle);
+
+    try {
+      await LocalServerServiceApi.start();
+    } on Object {
+      // Em testes sem plataforma, o MethodChannel não existe.
+    }
+    _heartbeatTimer = Timer.periodic(ProtocolLimits.heartbeatInterval, (_) {
+      unawaited(send(_message(PresentationEvent.heartbeat, const {})));
+    });
+  }
+
+  /// Reenvia metadados e o último slide após uma reconexão.
+  Future<void> _sendWelcomeIfNeeded() async {
+    final descriptor = _descriptor;
+    if (descriptor == null) return;
+    await send(
+      _message(PresentationEvent.sessionStarted, {'id': descriptor.id}),
+    );
+    await send(
+      _message(PresentationEvent.presentationChanged, descriptor.toJson()),
+    );
+    await sync(_currentIndex);
   }
 
   void _onConnected(WebSocketChannel channel, String? subprotocol) {
-    _socket = channel;
-    channel.stream.listen(
+    final current = channel;
+    _socket = current;
+    current.stream.listen(
       (raw) => _onMessage(raw.toString()),
       onDone: () {
-        _socket = null;
-        _state.add(ConnectionState.disconnected);
+        if (identical(_socket, current)) {
+          _socket = null;
+          _state.add(ConnectionState.disconnected);
+        }
       },
       onError: (_) => _state.add(ConnectionState.failed),
     );
@@ -108,6 +138,7 @@ class WifiHostSession {
       _messages.add(message);
       if (message.type == PresentationEvent.deviceConnected) {
         _state.add(ConnectionState.connected);
+        await _sendWelcomeIfNeeded();
       }
     } on ProtocolException catch (error) {
       await send(_errorMessage(error.code));
@@ -167,6 +198,8 @@ class WifiHostSession {
     _assetPaths
       ..clear()
       ..addAll(assetPaths);
+    _descriptor = descriptor;
+    _currentIndex = descriptor.initialIndex;
     await send(
       _message(PresentationEvent.sessionStarted, {'id': descriptor.id}),
     );
@@ -175,13 +208,22 @@ class WifiHostSession {
     );
   }
 
-  Future<void> next() => send(_message(PresentationEvent.slideNext, const {}));
+  Future<void> next() async {
+    if (_descriptor != null && _currentIndex < _descriptor!.totalSlides - 1) {
+      _currentIndex++;
+    }
+    await send(_message(PresentationEvent.slideNext, const {}));
+  }
 
-  Future<void> previous() =>
-      send(_message(PresentationEvent.slidePrevious, const {}));
+  Future<void> previous() async {
+    if (_currentIndex > 0) _currentIndex--;
+    await send(_message(PresentationEvent.slidePrevious, const {}));
+  }
 
-  Future<void> goto(int index) =>
-      send(_message(PresentationEvent.slideGoto, {'index': index}));
+  Future<void> goto(int index) async {
+    _currentIndex = index;
+    await send(_message(PresentationEvent.slideGoto, {'index': index}));
+  }
 
   Future<void> pause() =>
       send(_message(PresentationEvent.presentationPaused, const {}));
@@ -196,6 +238,12 @@ class WifiHostSession {
       send(_message(PresentationEvent.syncState, {'index': index}));
 
   Future<void> dispose() async {
+    _heartbeatTimer?.cancel();
+    try {
+      await LocalServerServiceApi.stop();
+    } on Object {
+      // Sem plataforma (testes), nada a parar.
+    }
     await _socket?.sink.close();
     await _wsServer?.close(force: true);
     await _httpServer?.close(force: true);
