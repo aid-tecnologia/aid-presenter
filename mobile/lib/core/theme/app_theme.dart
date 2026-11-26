@@ -31,7 +31,7 @@ abstract final class AppTheme {
       fontFamily: AppTypography.fontFamily,
       visualDensity: VisualDensity.standard,
       splashFactory: InkSparkle.splashFactory,
-      textTheme: const TextTheme(
+      textTheme: TextTheme(
         displayLarge: AppTypography.display,
         displayMedium: AppTypography.headline,
         titleLarge: AppTypography.title,
@@ -39,12 +39,12 @@ abstract final class AppTheme {
         labelLarge: AppTypography.label,
         bodySmall: AppTypography.caption,
       ),
-      appBarTheme: const AppBarTheme(
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.background,
         foregroundColor: AppColors.ink,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        titleTextStyle: AppTypography.title,
+        titleTextStyle: AppTypography.title.copyWith(color: AppColors.ink),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(

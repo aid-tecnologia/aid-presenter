@@ -196,17 +196,19 @@ A implementação inicial poderá manter tudo em um único módulo Flutter, pres
 - [x] Criar documentação arquitetural inicial.
 - [x] Criar modelo de decisões técnicas (ADRs).
 - [x] Criar tabela de rastreabilidade `spec → feature → teste`.
-- [ ] Verificar SDK alvo, permissões e restrições de foreground service vigentes.
-- [ ] Definir a matriz de dispositivos de teste (celular + tablet, API 26+ e versão atual).
+- [x] Verificar SDK alvo, permissões e restrições de foreground service vigentes (validado em API 28/29; revisar em API 34+).
+- [x] Definir a matriz de dispositivos de teste: Moto Z3 Play (API 28) como HOST e M8 4G (API 29) como DISPLAY.
 
 ### Provas de conceito obrigatórias
 
 Estas POCs são bloqueantes: se falharem, a arquitetura deverá ser revista antes das fases seguintes.
 
-- [x] **Servidor local em segundo plano:** servidor Shelf/WebSocket validado em host (`test/integration/local_server_poc_test.dart`). Falta validar em dispositivo com foreground service, app minimizado e tela bloqueada.
-- [ ] **Renderização de PDF:** extrair contagem de páginas e renderizar um intervalo específico com pdfrx, incluindo PDF grande e miniatura.
-- [ ] **Endereço local e pareamento:** obter o IP do HOST na rede Wi-Fi, gerar QR Code com segredo de sessão e conectar o DISPLAY por código.
-- [ ] **Integridade e cópia:** importar arquivo via SAF, copiar para storage privado e calcular checksum.
+- [x] **Servidor local em segundo plano:** Shelf/WebSocket ativo no Moto Z3 Play com `ForegroundService` e notificação; servidor continuou respondendo com o app minimizado. Validado também em host (`test/integration/local_server_poc_test.dart`).
+- [x] **Renderização de PDF:** `pdfrx` extraiu 3 páginas e renderizou a página 2 no tablet (`assets/pocs/sample.pdf`). Resta validar PDF grande e miniatura na Fase 1.
+- [x] **Endereço local e pareamento:** IP do HOST descoberto (`192.168.18.19`), QR Code gerado e conexão do tablet na mesma rede com o HOST em segundo plano. Segredo de sessão virá na Fase 3.
+- [x] **Integridade e cópia:** cópia para storage privado com SHA-256 preservado (`test/integration/file_integrity_poc_test.dart`). Importação via SAF na Fase 1.
+
+Evidências em `docs/evidence/fase-0/README.md`.
 
 Os primeiros ADRs deverão cobrir: transporte e contrato de mensagens, renderizador de PDF, modelo de intervalo de páginas, autenticação do pareamento e execução em segundo plano.
 

@@ -1,6 +1,9 @@
 import 'package:go_router/go_router.dart';
 
 import '../core/widgets/placeholder_page.dart';
+import '../features/home/home_placeholder.dart';
+import '../features/host/pdf_poc_page.dart';
+import '../features/host/poc_screen.dart';
 import 'app_shell.dart';
 
 /// Roteamento principal. As rotas de apresentação/pareamento serão telas
@@ -16,10 +19,7 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/',
-              builder: (context, state) => const PlaceholderPage(
-                title: 'Início',
-                description: 'Fundação Flutter da Fase 0. Biblioteca, conexão e apresentação chegam nas próximas fases.',
-              ),
+              builder: (context, state) => const HomePlaceholder(),
             ),
           ],
         ),
@@ -60,6 +60,13 @@ final GoRouter appRouter = GoRouter(
         title: 'Parear dispositivo',
         description: 'QR Code e código de pareamento — Fases 3 e 4.',
       ),
+    ),
+    GoRoute(
+      path: '/poc',
+      builder: (context, state) => const PocScreen(),
+      routes: [
+        GoRoute(path: 'pdf', builder: (context, state) => const PdfPocPage()),
+      ],
     ),
     GoRoute(
       path: '/presentation',
