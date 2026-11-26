@@ -214,6 +214,26 @@ Os primeiros ADRs deverão cobrir: transporte e contrato de mensagens, renderiza
 
 O aplicativo deverá compilar e executar em um celular e em um tablet Android, com navegação básica e estrutura de código estabelecida. As POCs acima deverão ter resultado documentado, incluindo o comportamento com o app minimizado e com a tela bloqueada.
 
+### Testes
+
+- Testes unitários de bootstrap, roteamento e tema.
+- Golden test do tema e da navegação básica.
+- Execução das POCs em celular e tablet reais, com registro de resultado.
+- Pipeline de CI verde (analyze, format, test, build).
+
+### Validação
+
+- Revisão dos ADRs e da matriz de permissões com o SDK alvo vigente.
+- Demonstração do app compilando e navegando nos dois dispositivos.
+- Cada POC concluída com evidência (captura, log ou vídeo curto) e decisão documentada.
+
+### Entregáveis
+
+- Projeto Flutter em `mobile/`.
+- CI configurada e pipeline executando.
+- Documentação arquitetural inicial, ADRs, matriz de dispositivos e tabela de rastreabilidade.
+- Relatórios das quatro provas de conceito.
+
 ---
 
 ## Fase 1 — Biblioteca e gerenciamento de arquivos
@@ -282,6 +302,25 @@ Um slide de imagem sempre tem `pageStart = pageEnd = 1`. A sequência da apresen
 
 O usuário deverá conseguir criar uma apresentação contendo imagens e PDFs, organizar sua sequência e abri-la sem conexão com a internet.
 
+### Testes
+
+- Unitários: importação, checksum, contagem de páginas, intervalos e ordenação de itens.
+- Integração: SAF → storage privado → SQLite e leitura de miniatura.
+- Golden: biblioteca (spec 02), criar apresentação (spec 03), seleção múltipla e modais de renomear/excluir/importar.
+
+### Validação
+
+- Importar um PDF com intervalo 1–8 e duas imagens; reordenar; salvar; fechar o app e reabrir sem internet.
+- Confirmar que os metadados, miniaturas e a ordem dos slides foram preservados.
+- Validar renomear, excluir e adicionar à apresentação a partir da biblioteca.
+
+### Entregáveis
+
+- Biblioteca com importação, filtros, busca e ações de arquivo.
+- Entidades `MediaAsset`, `Presentation`, `PresentationItem` e `SlideRef` persistidas.
+- Tela de criação de apresentação com intervalo de páginas.
+- Testes unitários, de integração e golden da fase.
+
 ---
 
 ## Fase 2 — Motor de apresentação
@@ -311,6 +350,26 @@ O motor deverá trabalhar com uma sequência unificada de `SlideRef`, sem precis
 ### Critério de conclusão
 
 Uma apresentação completa deverá funcionar no próprio dispositivo, sem qualquer conexão com outro aparelho.
+
+### Testes
+
+- Unitários: sequência de `SlideRef`, `SLIDE_GOTO`, avanço/retorno entre arquivos e intervalos de página.
+- Unitários: persistência e restauração de `lastSlideIndex`.
+- Integração: renderização de imagem e de página de PDF, cache do slide atual/próximo e `wakelock`.
+- Golden: exibição em tela cheia nos formatos paisagem (spec 11) e retrato (spec 11b).
+
+### Validação
+
+- Reproduzir uma apresentação completa no próprio dispositivo com Wi-Fi e dados móveis desligados.
+- Conferir proporção, orientação, contador e ausência de suspensão automática.
+- Fechar e reabrir o app, confirmando a retomada no último slide.
+
+### Entregáveis
+
+- Motor de apresentação independente de transporte e de rede.
+- Cache de slides e política de wakelock.
+- Persistência do último slide por apresentação.
+- Testes unitários e golden do motor.
 
 ---
 
@@ -403,6 +462,26 @@ O QR Code carrega um segredo de sessão aleatório de 128 bits — não é apena
 
 O protocolo deverá ser testado independentemente de qualquer transporte, com testes de serialização, validação e sincronização.
 
+### Testes
+
+- Unitários: serialização, validação de versão, negociação de capacidades e codec de mensagens.
+- Unitários: autenticação, expiração do código, rate limit e rejeição de `sequence` repetida.
+- Unitários: sincronização via `SYNC_STATE`, handshake e mapeamento da taxonomia de erros.
+- Simulação: par HOST/DISPLAY em memória com mensagens duplicadas, atrasadas, fora de ordem e perdas.
+
+### Validação
+
+- Executar a simulação ponta a ponta sem Wi-Fi, Bluetooth ou Relay.
+- Revisar os diagramas de sequência dos fluxos HOST e DISPLAY.
+- Confirmar que mensagens inválidas são rejeitadas com o código de erro correto.
+
+### Entregáveis
+
+- Especificação do protocolo em `protocol/specification/`.
+- Codec Dart, modelos tipados de mensagens e eventos.
+- Handshake com autenticação, TTL e taxonomia de erros documentados.
+- Testes de serialização, sincronização e segurança do protocolo.
+
 ---
 
 ## Fase 4 — Comunicação local por Wi-Fi
@@ -449,6 +528,26 @@ O protocolo deverá ser testado independentemente de qualquer transporte, com te
 
 Um celular deverá controlar um tablet conectado à mesma rede Wi-Fi, com navegação sincronizada entre os dois dispositivos. A sessão deverá permanecer ativa com o HOST minimizado e com a tela bloqueada, e a transferência de arquivos deverá exibir progresso e validar integridade.
 
+### Testes
+
+- Integração: servidor Shelf/WebSocket, HTTP de arquivos, handshake com token e descoberta do IP local.
+- Integração: download com progresso e validação SHA-256.
+- Golden: conexão (04), pareamento (05), controle (06), grade (07), espera DISPLAY (10), tela cheia (11/11b) e estados de erro/transferência.
+- Dispositivo real: celular HOST + tablet DISPLAY na mesma rede, incluindo app minimizado e tela bloqueada.
+
+### Validação
+
+- Demonstração completa: QR Code → conexão → transferência → apresentação → navegação → pausa/retomada → encerrar.
+- Conferir que os eventos de progresso correspondem ao estado “Enviando apresentação 68%” da spec.
+- Confirmar que Hotspot, Bluetooth e Internet aparecem como “em breve” na tela de conexão.
+
+### Entregáveis
+
+- HOST e DISPLAY funcionando por Wi-Fi local.
+- Foreground service com notificação.
+- Interface das specs 04 a 12, incluindo cronômetro, prévia, grade e estados de erro.
+- Testes de integração e golden da comunicação local.
+
 ---
 
 ## Fase 5 — Robustez e execução em segundo plano
@@ -474,6 +573,26 @@ Um celular deverá controlar um tablet conectado à mesma rede Wi-Fi, com navega
 
 Uma interrupção temporária de conexão não deverá exigir que o usuário reinicie toda a apresentação.
 
+### Testes
+
+- Integração: perda de link, nova autenticação, heartbeat/timeout e reaplicação de `SYNC_STATE`.
+- Integração: cache LRU, limpeza de temporários e retransferência após `CORRUPT_FILE`.
+- Dispositivo real: Wi-Fi interrompido, troca de rede, app minimizado, tela bloqueada, PDF grande e apresentação longa.
+- Medição do tempo de reconexão até o último slide correto no DISPLAY (meta: até 5 s).
+
+### Validação
+
+- Interromper o Wi-Fi por alguns segundos durante a apresentação e restaurá-lo.
+- Confirmar que o DISPLAY retoma automaticamente no mesmo slide, sem reiniciar e sem intervenção do usuário.
+- Validar o comportamento quando o Android desprioriza a rede Wi-Fi “sem internet”.
+
+### Entregáveis
+
+- Política de reconexão e timeout configurável.
+- Política de cache LRU com limite de 128 MB e limpeza de temporários.
+- Orientações de bateria e foreground service endurecido.
+- Registro das medições de reconexão em dispositivos reais.
+
 ---
 
 ## Fase 6 — Hotspot
@@ -496,6 +615,25 @@ A criação automática de hotspot não será requisito inicial, devido às rest
 ### Critério de conclusão
 
 HOST e DISPLAY deverão funcionar em uma rede criada pelo ponto de acesso do celular.
+
+### Testes
+
+- Integração: conexão na rede do hotspot, com QR Code/código contendo o endereço do HOST.
+- Integração: falha de conexão e estado “Escolher outra conexão” da spec.
+- Dispositivo real: hotspot manual ativado no celular e tablet conectado, sem internet.
+- Golden: tela de conexão com instruções de hotspot e estados de erro.
+
+### Validação
+
+- Ativar o hotspot manualmente, conectar o tablet e executar uma apresentação curta com navegação.
+- Confirmar que a descoberta do endereço do HOST funciona na sub-rede criada.
+- Validar o fluxo de erro quando o tablet não consegue alcançar o HOST.
+
+### Entregáveis
+
+- `HotspotTransport` integrado ao protocolo existente.
+- Instruções de ativação manual do hotspot na interface.
+- Resultado do teste em dispositivos reais e limitações documentadas.
 
 ---
 
@@ -522,6 +660,25 @@ A POC da Fase 7 deverá validar cedo RFCOMM, descoberta, pareamento e a experiê
 ### Critério de conclusão
 
 O celular deverá controlar a navegação do tablet por Bluetooth, sem necessidade de internet ou Wi-Fi compartilhado.
+
+### Testes
+
+- POC: RFCOMM no Android, descoberta e pareamento com dispositivos reais.
+- Integração: envio de comandos, metadados e reconexão pelo transporte Bluetooth.
+- Integração: degradação quando o transporte não suporta transferência de arquivos (`TransportCapabilities`).
+- Golden: estado “Bluetooth desativado” da spec 04 e mensagens de falha.
+
+### Validação
+
+- Com Bluetooth como único meio, navegar slides no tablet a partir do celular.
+- Confirmar que arquivos grandes foram transferidos previamente ou que a limitação está clara para o usuário.
+- Registrar a decisão da POC: seguir com Bluetooth ou manter apenas como conceito.
+
+### Entregáveis
+
+- `BluetoothTransport` integrado, se a POC for aprovada.
+- ADR com viabilidade, limitações e decisão sobre RFCOMM vs. alternativas.
+- Testes de comandos e reconexão em dispositivos reais.
 
 ---
 
@@ -571,6 +728,26 @@ O Relay deverá reutilizar o protocolo da Fase 3 sem alterar o contrato: `versio
 
 Dois dispositivos em redes distintas deverão conseguir estabelecer uma sessão e controlar a mesma apresentação.
 
+### Testes
+
+- Unitários: criação de salas, códigos temporários, autorização do DISPLAY, tokens de curta duração e expiração de sessões.
+- Integração: REST e WebSocket do gateway Ktor, URLs assinadas, TTL de arquivos e rejeição de tokens inválidos.
+- Integração: fallback do app para transportes locais quando o Relay falha.
+- Carga básica: múltiplas salas simultâneas e reconexões.
+
+### Validação
+
+- Conectar HOST e DISPLAY em redes distintas e controlar a mesma apresentação.
+- Confirmar que a sessão expira conforme o TTL e que arquivos temporários são removidos.
+- Validar logs e monitoramento do serviço.
+
+### Entregáveis
+
+- Serviço Relay em `relay/` (Kotlin + Ktor).
+- Gateway WebSocket, Session Manager, gestão de salas/tokens e armazenamento temporário.
+- `RelayTransport` no aplicativo com fallback local.
+- Testes de integração e resultado da validação em redes distintas.
+
 ---
 
 ## Fase 9 — PowerPoint e recursos avançados
@@ -598,6 +775,30 @@ Já entregues no MVP por aparecerem nas specs das fases iniciais: pré-visualiza
 - [ ] Suporte a múltiplos displays.
 - [ ] Histórico de apresentações.
 - [ ] Melhorias de acessibilidade.
+
+### Critério de conclusão
+
+A estratégia de suporte a PPTX deverá estar decidida e documentada, com a POC aprovada ou explicitamente descontinuada. Os recursos adicionais entregues deverão ter testes e validação registrados.
+
+### Testes
+
+- POC: renderização PPTX com um conjunto de arquivos de referência (imagens, fontes, elementos e animações simples).
+- Comparação visual entre PPTX de referência e o resultado renderizado ou convertido para PDF.
+- Golden e testes de acessibilidade dos recursos adicionais (semântica, TalkBack e contraste).
+- Regressão: apresentações PDF/imagens existentes não podem ser afetadas.
+
+### Validação
+
+- Revisão da fidelidade visual com o dono do produto antes de prometer compatibilidade.
+- Decisão documentada entre renderização direta, conversão para PDF ou não suporte.
+- Validação manual dos recursos adicionais em dispositivo real.
+
+### Entregáveis
+
+- ADR de suporte a PPTX com escopo e limitações claras.
+- Renderizador/conversor aprovado, se a POC for bem-sucedida.
+- Recursos adicionais entregues (anotações, cronômetro avançado, múltiplos displays, histórico, acessibilidade).
+- Testes de regressão e golden da fase.
 
 ---
 
@@ -676,6 +877,8 @@ Assim, o motor de apresentação continua ignorando detalhes de Wi-Fi, Bluetooth
 ---
 
 # 6. Testes e qualidade
+
+Esta seção define a **estratégia cross-cutting** de testes. Os casos específicos de cada fase estão nas seções “Testes”, “Validação” e “Entregáveis” do Capítulo 3.
 
 ### Testes unitários
 
