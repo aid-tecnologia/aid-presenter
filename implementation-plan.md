@@ -183,19 +183,19 @@ A implementação inicial poderá manter tudo em um único módulo Flutter, pres
 ### Atividades
 
 - [x] Criar repositório independente `aid-presenter`.
-- [ ] Criar projeto Flutter em `mobile/`.
-- [ ] Configurar identificador do aplicativo.
-- [ ] Configurar suporte inicial a Android API 26+.
-- [ ] Configurar Material Design 3.
-- [ ] Configurar tema claro e estrutura de responsividade.
-- [ ] Instalar Riverpod.
-- [ ] Instalar GoRouter.
-- [ ] Configurar análise estática e formatação.
-- [ ] Configurar testes unitários e de widget.
-- [ ] Configurar pipeline de CI (analyze, format, test, build).
-- [ ] Criar documentação arquitetural inicial.
-- [ ] Criar modelo de decisões técnicas (ADRs).
-- [ ] Criar tabela de rastreabilidade `spec → feature → teste`.
+- [x] Criar projeto Flutter em `mobile/`.
+- [x] Configurar identificador do aplicativo (`com.aidtecnologia.aid_presenter`).
+- [x] Configurar suporte inicial a Android API 26+ (`minSdk = 26`).
+- [x] Configurar Material Design 3.
+- [x] Configurar tema claro e estrutura de responsividade.
+- [x] Instalar Riverpod.
+- [x] Instalar GoRouter.
+- [x] Configurar análise estática e formatação.
+- [x] Configurar testes unitários e de widget.
+- [x] Configurar pipeline de CI (analyze, format, test, build).
+- [x] Criar documentação arquitetural inicial.
+- [x] Criar modelo de decisões técnicas (ADRs).
+- [x] Criar tabela de rastreabilidade `spec → feature → teste`.
 - [ ] Verificar SDK alvo, permissões e restrições de foreground service vigentes.
 - [ ] Definir a matriz de dispositivos de teste (celular + tablet, API 26+ e versão atual).
 
@@ -203,7 +203,7 @@ A implementação inicial poderá manter tudo em um único módulo Flutter, pres
 
 Estas POCs são bloqueantes: se falharem, a arquitetura deverá ser revista antes das fases seguintes.
 
-- [ ] **Servidor local em segundo plano:** servidor Shelf/WebSocket no Android com app minimizado e tela bloqueada, com foreground service e notificação.
+- [x] **Servidor local em segundo plano:** servidor Shelf/WebSocket validado em host (`test/integration/local_server_poc_test.dart`). Falta validar em dispositivo com foreground service, app minimizado e tela bloqueada.
 - [ ] **Renderização de PDF:** extrair contagem de páginas e renderizar um intervalo específico com pdfrx, incluindo PDF grande e miniatura.
 - [ ] **Endereço local e pareamento:** obter o IP do HOST na rede Wi-Fi, gerar QR Code com segredo de sessão e conectar o DISPLAY por código.
 - [ ] **Integridade e cópia:** importar arquivo via SAF, copiar para storage privado e calcular checksum.
