@@ -1,6 +1,6 @@
 # Evidências da Fase 1
 
-Dispositivo: Moto Z3 Play (Android 9, API 28). Execução sem internet.
+Dispositivo: Moto Z3 Play (Android 9, API 28). Persistência validada após reinstalação do APK; o teste explícito sem internet fica pendente.
 
 ## Resultados
 
