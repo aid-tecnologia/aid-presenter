@@ -336,19 +336,19 @@ O usuário deverá conseguir criar uma apresentação contendo imagens e PDFs, o
 
 ### Funcionalidades
 
-- [ ] Abrir apresentação.
-- [ ] Exibir imagem em tela cheia.
-- [ ] Exibir páginas de PDF.
-- [ ] Avançar e retroceder páginas.
-- [ ] Avançar e retroceder arquivos.
-- [ ] Ir diretamente para determinado slide.
-- [ ] Exibir contador de slides.
-- [ ] Preservar proporção dos conteúdos.
-- [ ] Suportar orientação de tela adequada.
-- [ ] Impedir suspensão automática durante a apresentação.
-- [ ] Persistir `lastSlideIndex` por apresentação e restaurá-lo ao reabrir.
-- [ ] Manter em cache o slide atual e o próximo no DISPLAY.
-- [ ] Restaurar o estado da apresentação após reconexão via `SYNC_STATE`.
+- [x] Abrir apresentação.
+- [x] Exibir imagem em tela cheia.
+- [x] Exibir páginas de PDF (rasterização via pdfrx).
+- [x] Avançar e retroceder páginas (motor; controles visuais em ajuste).
+- [x] Avançar e retroceder arquivos (motor).
+- [x] Ir diretamente para determinado slide (`goto` + grade).
+- [x] Exibir contador de slides e cronômetro.
+- [x] Preservar proporção dos conteúdos (`FittedBox`/`InteractiveViewer`).
+- [x] Suportar orientação de tela adequada (automática).
+- [x] Impedir suspensão automática durante a apresentação (`wakelock_plus`).
+- [x] Persistir `lastSlideIndex` por apresentação e restaurá-lo ao reabrir.
+- [ ] Manter em cache o slide atual e o próximo no DISPLAY (Fase 4).
+- [ ] Restaurar o estado da apresentação após reconexão via `SYNC_STATE` (Fase 3; método `applySync` já existe).
 
 ### Abstração de estado
 
@@ -360,23 +360,26 @@ Uma apresentação completa deverá funcionar no próprio dispositivo, sem qualq
 
 ### Testes
 
-- Unitários: sequência de `SlideRef`, `SLIDE_GOTO`, avanço/retorno entre arquivos e intervalos de página.
-- Unitários: persistência e restauração de `lastSlideIndex`.
-- Integração: renderização de imagem e de página de PDF, cache do slide atual/próximo e `wakelock`.
-- Golden: exibição em tela cheia nos formatos paisagem (spec 11) e retrato (spec 11b).
+- [x] Unitários: sequência de `SlideRef`, `goto`, avanço/retorno entre arquivos (`test/unit/presentation_engine_test.dart`).
+- [x] Unitários: restauração de `lastSlideIndex`, pausa e `applySync`.
+- [x] Integração: renderização de página de PDF em PNG (`PdfPageRenderer`) e exposição via provider.
+- [ ] Golden: exibição em tela cheia nos formatos paisagem (spec 11) e retrato (spec 11b).
 
 ### Validação
 
-- Reproduzir uma apresentação completa no próprio dispositivo com Wi-Fi e dados móveis desligados.
-- Conferir proporção, orientação, contador e ausência de suspensão automática.
-- Fechar e reabrir o app, confirmando a retomada no último slide.
+- [x] Abrir apresentação no Moto Z3 Play e renderizar PDF/imagem em tela cheia com proporção preservada.
+- [x] Confirmar contador e cronômetro na tela de apresentação.
+- [ ] Confirmar navegação pelos controles visuais no dispositivo: a barra de controle apresentou problema de renderização no Moto Z3 Play (pendência registrada); a lógica está coberta por testes unitários.
+- [ ] Reproduzir com Wi-Fi e dados móveis desligados.
+- [ ] Fechar e reabrir confirmando a retomada no último slide.
 
 ### Entregáveis
 
-- Motor de apresentação independente de transporte e de rede.
-- Cache de slides e política de wakelock.
-- Persistência do último slide por apresentação.
-- Testes unitários e golden do motor.
+- Motor de apresentação independente de transporte e de rede (`PresentationEngine`).
+- Provider `presentationEngineProvider` com carregamento de apresentação, itens e arquivos.
+- Renderizador de página de PDF para exibição (`PdfPageRenderer`).
+- Tela de apresentação com wakelock, contador, cronômetro, grade e pausa.
+- Testes unitários do motor; golden tests pendentes.
 
 ---
 

@@ -5,6 +5,7 @@ import 'package:aid_presenter/domain/entities/media_asset.dart';
 import 'package:aid_presenter/domain/entities/presentation.dart';
 import 'package:aid_presenter/domain/repositories/media_asset_repository.dart';
 import 'package:aid_presenter/domain/repositories/presentation_repository.dart';
+import 'package:aid_presenter/domain/usecases/presentation_engine.dart';
 import 'package:aid_presenter/features/library/import_media_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -33,3 +34,25 @@ final presentationsProvider = StreamProvider<List<Presentation>>(
 final importServiceProvider = Provider<ImportMediaService>(
   (ref) => ImportMediaService(ref.watch(mediaRepositoryProvider)),
 );
+
+/// Carrega uma apresentação e constrói o motor com a sequência de slides.
+final presentationEngineProvider =
+    FutureProvider.family<PresentationEngine, String>((ref, id) async {
+      final presentationRepository = ref.watch(presentationRepositoryProvider);
+      final mediaRepository = ref.watch(mediaRepositoryProvider);
+
+      final presentation = await presentationRepository.getById(id);
+      if (presentation == null) {
+        throw StateError('Apresentação $id não encontrada');
+      }
+      final items = await presentationRepository.getItems(id);
+      final assets = await mediaRepository.getAll();
+
+      return PresentationEngine(
+        presentation: presentation,
+        items: items,
+        assets: {for (final asset in assets) asset.id: asset},
+        onIndexChanged: (index) =>
+            presentationRepository.setLastSlide(id, index),
+      );
+    });

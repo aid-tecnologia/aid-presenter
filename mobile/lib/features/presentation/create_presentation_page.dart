@@ -2,6 +2,7 @@ import 'package:aid_presenter/app/providers.dart';
 import 'package:aid_presenter/domain/entities/media_asset.dart';
 import 'package:aid_presenter/domain/entities/presentation_item.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_spacing.dart';
@@ -365,9 +366,11 @@ class _CreatePresentationPageState
                         onPressed: _saving
                             ? null
                             : () async {
-                                final navigator = Navigator.of(context);
-                                await _save(startPresentation: true);
-                                navigator.pop();
+                                final router = GoRouter.of(context);
+                                final id = await _save(startPresentation: true);
+                                if (id != null) {
+                                  router.push('/presentation/session/$id');
+                                }
                               },
                         child: const Text('Iniciar apresentação'),
                       ),

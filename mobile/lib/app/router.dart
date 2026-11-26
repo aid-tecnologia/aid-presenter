@@ -6,6 +6,7 @@ import '../features/host/pdf_poc_page.dart';
 import '../features/library/library_page.dart';
 import '../features/library/media_viewer_page.dart';
 import '../features/presentation/create_presentation_page.dart';
+import '../features/presentation/presentation_screen.dart';
 import '../features/host/poc_screen.dart';
 import 'app_shell.dart';
 
@@ -82,6 +83,11 @@ final GoRouter appRouter = GoRouter(
       path: '/presentation/edit/:id',
       builder: (context, state) =>
           CreatePresentationPage(presentationId: state.pathParameters['id']),
+    ),
+    GoRoute(
+      path: '/presentation/session/:id',
+      builder: (context, state) =>
+          PresentationScreen(presentationId: state.pathParameters['id']!),
     ),
     GoRoute(
       path: '/presentation',

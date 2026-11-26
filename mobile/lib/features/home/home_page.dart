@@ -97,6 +97,13 @@ class HomePage extends ConsumerWidget {
                             leading: const Icon(Icons.slideshow_outlined),
                             title: Text(presentation.name),
                             subtitle: const Text('Editada recentemente'),
+                            trailing: IconButton(
+                              tooltip: 'Apresentar',
+                              icon: const Icon(Icons.play_arrow),
+                              onPressed: () => context.push(
+                                '/presentation/session/${presentation.id}',
+                              ),
+                            ),
                             onTap: () => context.push(
                               '/presentation/edit/${presentation.id}',
                             ),
