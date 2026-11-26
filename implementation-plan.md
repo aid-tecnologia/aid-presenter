@@ -577,7 +577,7 @@ Um celular deverá controlar um tablet conectado à mesma rede Wi-Fi, com navega
 - [x] Implementar recuperação de conexão e nova autenticação da sessão (retry com limite em `ProtocolLimits`).
 - [x] Implementar sincronização após reconexão via `SYNC_STATE`.
 - [x] Implementar timeout e heartbeat com limites configuráveis (`ProtocolLimits`).
-- [ ] Tratamento de interrupção de rede em dispositivo: teste automatizado passa; interrupção real de Wi-Fi ainda não recuperou a interface automaticamente.
+- [x] Tratamento de interrupção de rede em dispositivo: Wi-Fi do tablet interrompido por 4 s, reconexão automática em ~12 s com reautenticação, `SYNC_STATE` e retomada dos comandos.
 - [x] Reforçar validação SHA-256 com até 2 tentativas de download.
 - [x] Implementar controle de cache com política LRU e limite de 128 MB.
 - [x] Implementar limpeza de arquivos temporários (`DisplayCache.clear`).
@@ -599,7 +599,7 @@ Uma interrupção temporária de conexão não deverá exigir que o usuário rei
 ### Validação
 
 - [x] Teste automatizado confirmou que uma nova conexão recebe `PRESENTATION_CHANGED` e `SYNC_STATE` e retoma no índice correto.
-- [ ] Interrupção real de Wi-Fi no tablet: HOST voltou a exibir “conectado”, mas o DISPLAY manteve o estado de erro e não retomou automaticamente — pendente de ajuste.
+- [x] Interrupção real de Wi-Fi no tablet: DISPLAY detectou a perda, tentou reconectar, recebeu `PRESENTATION_CHANGED` + `SYNC_STATE`, limpou o aviso de erro e voltou a seguir os comandos do HOST (slide 2/3).
 - [ ] Validar o comportamento quando o Android desprioriza a rede Wi-Fi “sem internet”.
 
 ### Entregáveis
