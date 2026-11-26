@@ -52,6 +52,7 @@ dependencies:
   path: ^1.9.1
   crypto: ^3.0.8
   uuid: ^4.6.0
+  image: ^4.13.1
 
 dev_dependencies:
   flutter_test:

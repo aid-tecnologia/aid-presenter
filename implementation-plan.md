@@ -244,23 +244,23 @@ O aplicativo deverá compilar e executar em um celular e em um tablet Android, c
 
 ### Funcionalidades
 
-- [ ] Importar imagens.
-- [ ] Importar arquivos PDF.
-- [ ] Copiar ou manter referências persistentes aos arquivos importados.
-- [ ] Copiar o arquivo para storage privado do app e registrar metadados no SQLite.
-- [ ] Calcular checksum, contar páginas de PDF e gerar miniatura durante a importação.
-- [ ] Exibir biblioteca de arquivos.
-- [ ] Exibir miniaturas.
-- [ ] Visualizar imagens.
-- [ ] Visualizar PDFs.
-- [ ] Renomear arquivos na biblioteca.
-- [ ] Excluir arquivos importados.
-- [ ] Criar apresentações.
-- [ ] Adicionar e remover itens de apresentações.
-- [ ] Selecionar o intervalo de páginas de cada PDF.
-- [ ] Reordenar itens.
-- [ ] Derivar a sequência unificada de `SlideRef`.
-- [ ] Salvar apresentações localmente.
+- [x] Importar imagens.
+- [x] Importar arquivos PDF.
+- [x] Copiar ou manter referências persistentes aos arquivos importados (decisão: copiar para storage privado).
+- [x] Copiar o arquivo para storage privado do app e registrar metadados no SQLite.
+- [x] Calcular checksum, contar páginas de PDF e gerar miniatura durante a importação.
+- [x] Exibir biblioteca de arquivos.
+- [x] Exibir miniaturas.
+- [x] Visualizar imagens.
+- [x] Visualizar PDFs.
+- [x] Renomear arquivos na biblioteca.
+- [x] Excluir arquivos importados.
+- [x] Criar apresentações.
+- [x] Adicionar e remover itens de apresentações.
+- [x] Selecionar o intervalo de páginas de cada PDF.
+- [x] Reordenar itens.
+- [x] Derivar a sequência unificada de `SlideRef`.
+- [x] Salvar apresentações localmente.
 
 ### Modelo de domínio inicial
 
@@ -306,22 +306,27 @@ O usuário deverá conseguir criar uma apresentação contendo imagens e PDFs, o
 
 ### Testes
 
-- Unitários: importação, checksum, contagem de páginas, intervalos e ordenação de itens.
-- Integração: SAF → storage privado → SQLite e leitura de miniatura.
-- Golden: biblioteca (spec 02), criar apresentação (spec 03), seleção múltipla e modais de renomear/excluir/importar.
+- [x] Unitários: sequência de `SlideRef` com intervalos de página (`test/unit/slide_sequence_test.dart`).
+- [x] Unitários: persistência de biblioteca/apresentação em SQLite in-memory (`test/unit/database_repository_test.dart`).
+- [x] Integração: cópia com SHA-256 preservado (`test/integration/file_integrity_poc_test.dart`).
+- [x] Widget: navegação e troca de aba com providers simulados (`test/widget/app_shell_test.dart`).
+- [ ] Golden: biblioteca (spec 02), criar apresentação (spec 03), seleção múltipla e modais — pendente.
 
 ### Validação
 
-- Importar um PDF com intervalo 1–8 e duas imagens; reordenar; salvar; fechar o app e reabrir sem internet.
-- Confirmar que os metadados, miniaturas e a ordem dos slides foram preservados.
-- Validar renomear, excluir e adicionar à apresentação a partir da biblioteca.
+- [x] Importação via SAF no Moto Z3 Play: `sample.pdf` (3 páginas) e imagem PNG, com miniaturas geradas.
+- [x] Renomear e excluir arquivo pela interface, com confirmação.
+- [x] Visualização de imagem e PDF no dispositivo.
+- [x] Apresentação criada com PDF (páginas 1–2) + imagem, salva e reaberta com nome, ordem e intervalo preservados.
+- [ ] Reordenação por arraste confirmada manualmente (coberta por teste unitário da sequência).
 
 ### Entregáveis
 
-- Biblioteca com importação, filtros, busca e ações de arquivo.
-- Entidades `MediaAsset`, `Presentation`, `PresentationItem` e `SlideRef` persistidas.
-- Tela de criação de apresentação com intervalo de páginas.
-- Testes unitários, de integração e golden da fase.
+- Biblioteca com importação, filtros, busca, miniaturas, seleção múltipla e ações de arquivo.
+- Entidades `MediaAsset`, `Presentation`, `PresentationItem` e `SlideRef` persistidas em Drift/SQLite.
+- Visualizador de imagens e PDFs.
+- Tela de criação/edição de apresentação com intervalo de páginas e reordenação.
+- Testes unitários, de integração e de widget; golden tests pendentes.
 
 ---
 

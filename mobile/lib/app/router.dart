@@ -1,8 +1,11 @@
 import 'package:go_router/go_router.dart';
 
 import '../core/widgets/placeholder_page.dart';
-import '../features/home/home_placeholder.dart';
+import '../features/home/home_page.dart';
 import '../features/host/pdf_poc_page.dart';
+import '../features/library/library_page.dart';
+import '../features/library/media_viewer_page.dart';
+import '../features/presentation/create_presentation_page.dart';
 import '../features/host/poc_screen.dart';
 import 'app_shell.dart';
 
@@ -17,20 +20,21 @@ final GoRouter appRouter = GoRouter(
       branches: [
         StatefulShellBranch(
           routes: [
-            GoRoute(
-              path: '/',
-              builder: (context, state) => const HomePlaceholder(),
-            ),
+            GoRoute(path: '/', builder: (context, state) => const HomePage()),
           ],
         ),
         StatefulShellBranch(
           routes: [
             GoRoute(
               path: '/library',
-              builder: (context, state) => const PlaceholderPage(
-                title: 'Biblioteca',
-                description: 'Importação e organização de arquivos — Fase 1.',
-              ),
+              builder: (context, state) => const LibraryPage(),
+              routes: [
+                GoRoute(
+                  path: 'viewer/:id',
+                  builder: (context, state) =>
+                      MediaViewerPage(assetId: state.pathParameters['id']!),
+                ),
+              ],
             ),
           ],
         ),
@@ -67,6 +71,17 @@ final GoRouter appRouter = GoRouter(
       routes: [
         GoRoute(path: 'pdf', builder: (context, state) => const PdfPocPage()),
       ],
+    ),
+    GoRoute(
+      path: '/presentation/new',
+      builder: (context, state) => CreatePresentationPage(
+        initialAssetIds: (state.extra as List<String>?) ?? const [],
+      ),
+    ),
+    GoRoute(
+      path: '/presentation/edit/:id',
+      builder: (context, state) =>
+          CreatePresentationPage(presentationId: state.pathParameters['id']),
     ),
     GoRoute(
       path: '/presentation',
