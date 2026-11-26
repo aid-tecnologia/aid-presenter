@@ -617,12 +617,12 @@ Uma interrupção temporária de conexão não deverá exigir que o usuário rei
 
 ### Atividades
 
-- [ ] Detectar condições de conectividade.
-- [ ] Criar instruções para ativação manual do hotspot.
-- [ ] Orientar a conexão do tablet à rede criada pelo celular.
-- [ ] Descobrir o endereço do HOST.
-- [ ] Permitir conexão por QR Code ou endereço local.
-- [ ] Testar comunicação e transferência de arquivos.
+- [x] Detectar condições de conectividade (`connectivity_plus` + faixas típicas de hotspot).
+- [x] Criar instruções para ativação manual do hotspot.
+- [x] Orientar a conexão do tablet à rede criada pelo celular.
+- [x] Descobrir o endereço do HOST (já implementado na Fase 4 e incluído no QR Code).
+- [x] Permitir conexão por QR Code ou endereço local.
+- [ ] Testar comunicação e transferência em rede de hotspot real (o transporte base já foi validado em Wi-Fi local).
 
 ### Observação
 
@@ -634,22 +634,24 @@ HOST e DISPLAY deverão funcionar em uma rede criada pelo ponto de acesso do cel
 
 ### Testes
 
-- Integração: conexão na rede do hotspot, com QR Code/código contendo o endereço do HOST.
-- Integração: falha de conexão e estado “Escolher outra conexão” da spec.
-- Dispositivo real: hotspot manual ativado no celular e tablet conectado, sem internet.
-- Golden: tela de conexão com instruções de hotspot e estados de erro.
+- [x] Unitário: `HotspotTransport` expõe capacidades e delega ao servidor HOST.
+- [x] Integração: transporte Wi-Fi compartilhado com QR Code, download e comandos (Fase 4).
+- [ ] Dispositivo real: hotspot manual ativado no celular e tablet conectado, sem internet.
+- [ ] Golden: tela de conexão com instruções de hotspot e estados de erro.
 
 ### Validação
 
-- Ativar o hotspot manualmente, conectar o tablet e executar uma apresentação curta com navegação.
-- Confirmar que a descoberta do endereço do HOST funciona na sub-rede criada.
-- Validar o fluxo de erro quando o tablet não consegue alcançar o HOST.
+- [x] Tela de conexão exibe Wi-Fi local disponível, Hotspot com instruções manuais e Bluetooth/Internet como “em breve” (validado no Moto Z3 Play).
+- [ ] Ativar o hotspot manualmente, conectar o tablet e executar uma apresentação curta com navegação.
+- [ ] Confirmar a descoberta do endereço do HOST na sub-rede criada.
+- [ ] Validar o fluxo de erro quando o tablet não consegue alcançar o HOST.
 
 ### Entregáveis
 
 - `HotspotTransport` integrado ao protocolo existente.
+- `ConnectivityInfo` com detecção de Wi-Fi e faixas de hotspot.
 - Instruções de ativação manual do hotspot na interface.
-- Resultado do teste em dispositivos reais e limitações documentadas.
+- Limitações documentadas: criação automática de hotspot não é possível via shell/app sem permissões especiais; a validação em hotspot real depende de ação manual do usuário.
 
 ---
 
