@@ -371,7 +371,7 @@ Uma apresentação completa deverá funcionar no próprio dispositivo, sem qualq
 - [x] Confirmar contador e cronômetro na tela de apresentação.
 - [x] Confirmar navegação pelos controles visuais no dispositivo: barra simplificada na AppBar com Anterior/Próximo, grade, pausa, contador e cronômetro; avanço de página 1 para 2 e pausa validados no Moto Z3 Play.
 - [x] Fechar e reabrir confirmando a retomada no último slide (retomou no slide 2/3).
-- [ ] Reproduzir com Wi-Fi e dados móveis desligados.
+- [x] Reproduzir com Wi-Fi e dados móveis desligados: app reiniciado, apresentação retomada em 2/3, PDF e imagem exibidos e navegação para 3/3 funcionando sem rede.
 
 ### Entregáveis
 
