@@ -1,0 +1,95 @@
+import 'package:aid_presenter/shared/protocols/presentation_message.dart';
+import 'package:aid_presenter/shared/protocols/session_manager.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  late DateTime now;
+  late ProtocolSession session;
+
+  setUp(() {
+    now = DateTime(2026, 1, 1, 12);
+    session = ProtocolSession(deviceId: 'host-pixel', now: () => now);
+  });
+
+  test('pareamento gera segredo de 128 bits, token e código de 6 dígitos', () {
+    final credentials = session.createPairing(sessionId: 'session-1');
+
+    expect(credentials.sessionId, 'session-1');
+    expect(credentials.code, hasLength(6));
+    expect(int.tryParse(credentials.code), isNotNull);
+    expect(credentials.token, credentials.secret);
+    expect(
+      credentials.expiresAt.difference(credentials.issuedAt),
+      const Duration(minutes: 5),
+    );
+  });
+
+  test('código é válido uma vez, expira e limita tentativas', () {
+    final credentials = session.createPairing();
+
+    expect(session.validateCode(credentials.code), isTrue);
+    expect(session.validateCode(credentials.code), isFalse);
+    expect(session.validateCode('000000'), isFalse);
+
+    final limited = ProtocolSession(deviceId: 'display', now: () => now);
+    final limitedCredentials = limited.createPairing();
+    for (var i = 0; i < limited.maxAttempts; i++) {
+      expect(limited.validateCode('000000'), isFalse);
+    }
+    expect(limited.validateCode(limitedCredentials.code), isFalse);
+
+    final other = ProtocolSession(deviceId: 'display', now: () => now);
+    final expiring = other.createPairing();
+    now = now.add(const Duration(minutes: 6));
+    expect(other.validateCode(expiring.code), isFalse);
+  });
+
+  test(
+    'aceita handshake e rejeita duplicata, fora de ordem e token inválido',
+    () {
+      final credentials = session.createPairing();
+      final handshake = session.handshake();
+
+      expect(session.accept(handshake), MessageAcceptance.applied);
+      expect(session.accept(handshake), MessageAcceptance.duplicate);
+
+      final old = handshake.copyWith(sequence: 0);
+      expect(session.accept(old), MessageAcceptance.outOfOrder);
+
+      final wrongToken = handshake.copyWith(
+        sequence: 2,
+        sessionToken: 'invalido',
+      );
+      expect(session.accept(wrongToken), MessageAcceptance.unauthorized);
+
+      final wrongSession = PresentationMessage(
+        version: handshake.version,
+        type: handshake.type,
+        sessionId: 'outra',
+        deviceId: handshake.deviceId,
+        sessionToken: handshake.sessionToken,
+        sequence: 3,
+        timestamp: handshake.timestamp,
+      );
+      expect(session.accept(wrongSession), MessageAcceptance.invalid);
+      expect(session.validateToken(credentials.token), isTrue);
+    },
+  );
+
+  test('sessão expirada rejeita mensagens', () {
+    session.createPairing();
+    final message = session.sync(1);
+    now = now.add(const Duration(minutes: 6));
+
+    expect(session.accept(message), MessageAcceptance.expired);
+  });
+
+  test('SYNC_STATE carrega o índice do slide', () {
+    session.createPairing();
+    final sync = session.sync(7);
+
+    expect(sync.type, PresentationEvent.syncState);
+    expect(sync.payload['index'], 7);
+    expect(session.accept(sync), MessageAcceptance.applied);
+  });
+}

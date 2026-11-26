@@ -432,13 +432,13 @@ Os eventos `PRESENTATION_PAUSED`/`PRESENTATION_RESUMED` correspondem aos estados
 
 O QR Code carrega um segredo de sessão aleatório de 128 bits — não é apenas um identificador. O código de 6 dígitos é uma credencial humana curta que o HOST valida contra o segredo da sessão; não pode conter 128 bits por si só e por isso precisa de TTL curto, limite de tentativas e uso único. O segredo completo é trocado no handshake.
 
-- [ ] Gerar segredo de sessão no HOST, incluí-lo no QR Code e associá-lo ao código de 6 dígitos gerado.
-- [ ] Definir TTL do código e expiração da sessão (`SESSION_EXPIRED`).
-- [ ] Definir o handshake: `DEVICE_CONNECTED` com `deviceId` e troca do `sessionToken`.
-- [ ] Rejeitar mensagens com token inválido, ausente ou expirado (`AUTH_FAILED`).
-- [ ] Limitar tentativas de digitação do código (rate limit).
-- [ ] Rejeitar mensagens com `sequence` repetida ou anterior à última aplicada (replay).
-- [ ] Registrar explicitamente a limitação do `ws://` local sem criptografia e manter o contrato compatível com `wss://` no Relay.
+- [x] Gerar segredo de sessão no HOST, incluí-lo no QR Code e associá-lo ao código de 6 dígitos gerado.
+- [x] Definir TTL do código e expiração da sessão (`SESSION_EXPIRED`).
+- [x] Definir o handshake: `DEVICE_CONNECTED` com `deviceId` e troca do `sessionToken`.
+- [x] Rejeitar mensagens com token inválido, ausente ou expirado (`AUTH_FAILED`).
+- [x] Limitar tentativas de digitação do código (rate limit).
+- [x] Rejeitar mensagens com `sequence` repetida ou anterior à última aplicada (replay).
+- [x] Registrar explicitamente a limitação do `ws://` local sem criptografia e manter o contrato compatível com `wss://` no Relay.
 
 ### Taxonomia de erros
 
@@ -456,17 +456,17 @@ O QR Code carrega um segredo de sessão aleatório de 128 bits — não é apena
 
 ### Atividades
 
-- [ ] Definir estrutura das mensagens.
-- [ ] Definir validação de versões e negociação de capacidades.
-- [ ] Definir identificação de sessões.
-- [ ] Definir identificação dos dispositivos.
-- [ ] Definir autenticação do pareamento e TTL do código.
-- [ ] Definir taxonomia de erros.
-- [ ] Implementar sequência de mensagens.
-- [ ] Implementar heartbeat.
-- [ ] Implementar sincronização de estado.
-- [ ] Implementar tratamento de mensagens duplicadas e fora de ordem.
-- [ ] Documentar o protocolo com diagramas de sequência dos fluxos HOST e DISPLAY.
+- [x] Definir estrutura das mensagens.
+- [x] Definir validação de versões e contrato de capacidades (`TransportCapabilities`); negociação em runtime na Fase 4.
+- [x] Definir identificação de sessões.
+- [x] Definir identificação dos dispositivos.
+- [x] Definir autenticação do pareamento e TTL do código.
+- [x] Definir taxonomia de erros.
+- [x] Implementar sequência de mensagens.
+- [x] Implementar heartbeat (evento e registro de `lastHeartbeatAt`); envio periódico na Fase 4.
+- [x] Implementar sincronização de estado (`SYNC_STATE`).
+- [x] Implementar tratamento de mensagens duplicadas e fora de ordem.
+- [x] Documentar o protocolo com diagrama de sequência dos fluxos HOST e DISPLAY.
 
 ### Critério de conclusão
 
@@ -474,22 +474,24 @@ O protocolo deverá ser testado independentemente de qualquer transporte, com te
 
 ### Testes
 
-- Unitários: serialização, validação de versão, negociação de capacidades e codec de mensagens.
-- Unitários: autenticação, expiração do código, rate limit e rejeição de `sequence` repetida.
-- Unitários: sincronização via `SYNC_STATE`, handshake e mapeamento da taxonomia de erros.
-- Simulação: par HOST/DISPLAY em memória com mensagens duplicadas, atrasadas, fora de ordem e perdas.
+- [x] Unitários: serialização, validação de versão e codec (`test/unit/protocol_message_test.dart`).
+- [x] Unitários: autenticação, expiração do código, rate limit e rejeição de `sequence` repetida (`test/unit/protocol_session_test.dart`).
+- [x] Unitários: sincronização via `SYNC_STATE`, handshake e taxonomia de erros.
+- [x] Simulação: par HOST/DISPLAY em memória com mensagens duplicadas, fora de ordem e token inválido (`test/integration/protocol_simulation_test.dart`).
 
 ### Validação
 
-- Executar a simulação ponta a ponta sem Wi-Fi, Bluetooth ou Relay.
-- Revisar os diagramas de sequência dos fluxos HOST e DISPLAY.
-- Confirmar que mensagens inválidas são rejeitadas com o código de erro correto.
+- [x] Executar a simulação ponta a ponta sem Wi-Fi, Bluetooth ou Relay.
+- [x] Revisar os diagramas de sequência dos fluxos HOST e DISPLAY.
+- [x] Confirmar que mensagens inválidas são rejeitadas com o código de erro correto.
+- [ ] Negociação de capacidades e heartbeat periódico em transporte real (Fase 4).
 
 ### Entregáveis
 
-- Especificação do protocolo em `protocol/specification/`.
+- Especificação do protocolo em `protocol/specification/README.md`, com diagrama Mermaid.
 - Codec Dart, modelos tipados de mensagens e eventos.
-- Handshake com autenticação, TTL e taxonomia de erros documentados.
+- `ProtocolSession` com handshake, autenticação, TTL, rate limit e taxonomia de erros.
+- Contratos `PresentationTransport` e `FileTransfer` independentes do meio.
 - Testes de serialização, sincronização e segurança do protocolo.
 
 ---

@@ -1,0 +1,181 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:crypto/crypto.dart';
+
+import 'presentation_message.dart';
+import 'protocol_error.dart';
+
+/// Resultado da validação de uma mensagem recebida.
+enum MessageAcceptance {
+  applied,
+  duplicate,
+  outOfOrder,
+  unauthorized,
+  expired,
+  invalid,
+}
+
+/// Credenciais geradas no pareamento e válidas por um curto período.
+class PairingCredentials {
+  const PairingCredentials({
+    required this.sessionId,
+    required this.secret,
+    required this.token,
+    required this.code,
+    required this.issuedAt,
+    required this.expiresAt,
+  });
+
+  final String sessionId;
+  final String secret;
+  final String token;
+  final String code;
+  final DateTime issuedAt;
+  final DateTime expiresAt;
+
+  bool isExpired(DateTime now) => !now.isBefore(expiresAt);
+}
+
+/// Gerencia pareamento, autenticação, sequência e expiração da sessão.
+class ProtocolSession {
+  ProtocolSession({
+    required this.deviceId,
+    this.codeTtl = const Duration(minutes: 5),
+    this.maxAttempts = 5,
+    DateTime Function()? now,
+  }) : _now = now ?? DateTime.now;
+
+  final String deviceId;
+  final Duration codeTtl;
+  final int maxAttempts;
+  final DateTime Function() _now;
+
+  int _lastSent = 0;
+  int _lastApplied = 0;
+  final Set<int> _seenSequences = {};
+  final Set<String> _usedCodes = {};
+  final Map<String, int> _attempts = {};
+  PairingCredentials? _credentials;
+  DateTime? _lastHeartbeatAt;
+
+  PairingCredentials get credentials {
+    final current = _credentials;
+    if (current == null) {
+      throw const ProtocolException(
+        ProtocolErrorCode.pairingFailed,
+        'Sessão ainda não foi criada',
+      );
+    }
+    return current;
+  }
+
+  DateTime? get lastHeartbeatAt => _lastHeartbeatAt;
+
+  /// Gera segredo de 128 bits, token e código humano de 6 dígitos.
+  PairingCredentials createPairing({String? sessionId}) {
+    final random = Random.secure();
+    final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+    final secret = base64Encode(bytes);
+    final id = sessionId ?? 'session-${DateTime.now().millisecondsSinceEpoch}';
+
+    final digest = sha256.convert(utf8.encode('$id:$secret')).bytes;
+    final value =
+        digest[0] << 24 | digest[1] << 16 | digest[2] << 8 | digest[3];
+    final code = (value & 0x7fffffff)
+        .remainder(1000000)
+        .toString()
+        .padLeft(6, '0');
+    final issued = _now();
+
+    _credentials = PairingCredentials(
+      sessionId: id,
+      secret: secret,
+      token: secret,
+      code: code,
+      issuedAt: issued,
+      expiresAt: issued.add(codeTtl),
+    );
+    _lastApplied = 0;
+    _lastSent = 0;
+    _seenSequences.clear();
+    _usedCodes.clear();
+    _attempts.clear();
+    return _credentials!;
+  }
+
+  /// Adota credenciais recebidas do HOST (usado pelo DISPLAY).
+  void adopt(PairingCredentials credentials) {
+    _credentials = credentials;
+    _lastApplied = 0;
+    _lastSent = 0;
+    _seenSequences.clear();
+    _usedCodes.clear();
+    _attempts.clear();
+  }
+
+  /// Valida o código digitado, respeitando TTL, tentativas e uso único.
+  bool validateCode(String code) {
+    final creds = credentials;
+    final attempts = _attempts.putIfAbsent(creds.sessionId, () => 0);
+    if (attempts >= maxAttempts) return false;
+    _attempts[creds.sessionId] = attempts + 1;
+
+    if (creds.isExpired(_now())) return false;
+    if (_usedCodes.contains('${creds.sessionId}:$code')) return false;
+    if (code != creds.code) return false;
+
+    _usedCodes.add('${creds.sessionId}:$code');
+    return true;
+  }
+
+  bool validateToken(String token) =>
+      token.isNotEmpty && token == credentials.token;
+
+  /// Valida e aplica uma mensagem recebida.
+  MessageAcceptance accept(PresentationMessage message) {
+    final creds = credentials;
+
+    if (creds.isExpired(_now())) return MessageAcceptance.expired;
+    if (message.sessionId != creds.sessionId) return MessageAcceptance.invalid;
+    if (!validateToken(message.sessionToken)) {
+      return MessageAcceptance.unauthorized;
+    }
+    if (_seenSequences.contains(message.sequence)) {
+      return MessageAcceptance.duplicate;
+    }
+    if (message.sequence <= _lastApplied) {
+      return MessageAcceptance.outOfOrder;
+    }
+
+    _seenSequences.add(message.sequence);
+    _lastApplied = message.sequence;
+    if (message.type == PresentationEvent.heartbeat) {
+      _lastHeartbeatAt = _now();
+    }
+    return MessageAcceptance.applied;
+  }
+
+  /// Cria o evento de handshake com identificação do dispositivo.
+  PresentationMessage handshake() => PresentationMessage(
+    version: PresentationMessage.currentVersion,
+    type: PresentationEvent.deviceConnected,
+    sessionId: credentials.sessionId,
+    deviceId: deviceId,
+    sessionToken: credentials.token,
+    sequence: nextSequence(),
+    timestamp: _now().millisecondsSinceEpoch,
+    payload: {'role': 'DISPLAY'},
+  );
+
+  /// Cria uma mensagem de sincronização com o índice atual do slide.
+  PresentationMessage sync(int index) => PresentationMessage.syncState(
+    sessionId: credentials.sessionId,
+    deviceId: deviceId,
+    sessionToken: credentials.token,
+    sequence: nextSequence(),
+    index: index,
+  );
+
+  int nextSequence() => ++_lastSent;
+}
