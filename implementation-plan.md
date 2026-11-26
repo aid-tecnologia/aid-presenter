@@ -1,0 +1,828 @@
+# AID Presenter — Plano de Implementação
+
+**Projeto:** AID Presenter  
+**Organização:** AID Tecnologia  
+**Repositório:** `aid-presenter`  
+**Aplicativo:** Flutter + Dart  
+**Gerenciamento de estado:** Riverpod  
+**Navegação:** GoRouter  
+**Persistência:** Drift + SQLite  
+**Plataforma inicial:** Android (celular e tablet)
+
+---
+
+## 1. Objetivo
+
+Desenvolver um aplicativo Android capaz de transformar um celular em controlador de apresentações (HOST) e um tablet em dispositivo de exibição (DISPLAY).
+
+O aplicativo deverá permitir importar, organizar e apresentar arquivos, controlando remotamente a navegação entre slides.
+
+### Formatos de conteúdo
+
+- PDF.
+- Imagens JPG, PNG e WebP.
+- PowerPoint PPTX (fase posterior, após prova de conceito).
+
+Uma apresentação poderá combinar imagens e documentos PDF em uma única sequência. Um PDF pode contribuir com um **intervalo de páginas** (por exemplo, páginas 1–8), e cada página selecionada é um slide da sequência unificada.
+
+As telas e os estados em `specs/` são a fonte da verdade para a interface. Qualquer desvio em relação a elas deve ser registrado como decisão explícita.
+
+### Modos de conexão
+
+1. Wi-Fi na mesma rede local.
+2. Hotspot criado pelo celular, com conexão manual do tablet.
+3. Bluetooth Classic.
+4. Internet por meio do Relay centralizado da AID.
+
+### Princípios
+
+- Funcionamento local sem internet.
+- Sem cadastro obrigatório.
+- Sem dependência do Relay para apresentações locais.
+- Separação entre interface, domínio e infraestrutura.
+- Protocolo de comunicação independente do transporte.
+- Transferência de arquivos separada dos comandos.
+- Possibilidade de evolução comercial do Relay sem comprometer o aplicativo local.
+- **Autenticação de dispositivos e sessões desde a versão 1 do protocolo**, mesmo nas conexões locais.
+- **Servidor local e foreground service tratados como requisitos da fundação**, não como melhoria posterior.
+- **Contrato de protocolo estável**: nenhum campo novo pode exigir quebra de compatibilidade com o Relay futuro.
+
+---
+
+## 2. Arquitetura
+
+### Tecnologias
+
+| Componente | Tecnologia |
+|---|---|
+| Aplicativo | Flutter / Dart |
+| Estado | Riverpod |
+| Navegação | GoRouter |
+| Banco local | Drift / SQLite |
+| Preferências | SharedPreferences |
+| Comunicação | WebSocket |
+| Servidor local | Dart / Shelf, sujeito a POC |
+| Renderização PDF | pdfrx, sujeito a validação |
+| Importação | File Picker / Storage Access Framework |
+| QR Code | qr_flutter |
+| Leitura QR | mobile_scanner |
+| Proteção de tela | wakelock_plus |
+| Relay futuro | Kotlin + Ktor |
+| Serviço em primeiro plano | Kotlin/Platform Channels ou plugin dedicado, sujeito a POC |
+| Testes de widget/golden | `flutter_test`, sujeito à validação |
+
+As dependências deverão ser verificadas quanto à compatibilidade com as versões atuais do Flutter, manutenção, licenciamento e suporte ao Android antes de serem fixadas. O **SDK alvo e as políticas da Play Store** também devem ser confirmados na versão vigente durante a Fase 0.
+
+### Permissões Android previstas
+
+| Permissão | Uso | Fase |
+|---|---|---|
+| `INTERNET` | WebSocket HTTP local e, futuramente, Relay | 0/4 |
+| `ACCESS_WIFI_STATE` | Obter o endereço IP local do HOST | 4 |
+| `CHANGE_WIFI_STATE` | Apenas se a criação de hotspot for automatizada (hoje não é) | 6 |
+| `FOREGROUND_SERVICE` + tipo aplicável | Manter o servidor local ativo com app minimizado | 0/4 |
+| `POST_NOTIFICATIONS` (Android 13+) | Notificação do foreground service | 0/4 |
+| `WAKE_LOCK` | Manter tela ligada durante a apresentação | 2 |
+| `CAMERA` | Leitura do QR Code no DISPLAY | 4 |
+| SAF / `READ_MEDIA_IMAGES` | Importação de arquivos (preferir SAF, sem acesso amplo) | 1 |
+| `NEARBY_DEVICES` / Bluetooth | Descoberta e conexão Bluetooth Classic | 7 |
+
+A lista deverá ser revisada na Fase 0 com base no SDK alvo e nas restrições vigentes de foreground service e de dispositivos próximos.
+
+### Organização do repositório
+
+```text
+aid-presenter/
+│
+├── mobile/
+│   ├── android/
+│   ├── assets/
+│   ├── test/
+│   ├── integration_test/
+│   └── lib/
+│
+├── relay/                  # Etapa futura
+│
+├── protocol/
+│   └── specification/
+│
+├── specs/                  # Fonte da verdade visual (já existente)
+│
+├── docs/
+│   ├── architecture/
+│   ├── decisions/
+│   ├── protocol/
+│   └── implementation/
+│
+└── README.md
+```
+
+### Estrutura interna do aplicativo
+
+```text
+lib/
+├── app/
+│   ├── app.dart
+│   ├── router.dart
+│   └── bootstrap.dart
+│
+├── core/
+│   ├── constants/
+│   ├── errors/
+│   ├── theme/
+│   ├── utils/
+│   └── widgets/
+│
+├── domain/
+│   ├── entities/
+│   ├── repositories/
+│   └── usecases/
+│
+├── data/
+│   ├── local/
+│   ├── repositories/
+│   └── models/
+│
+├── features/
+│   ├── home/
+│   ├── library/
+│   ├── presentation/
+│   ├── host/
+│   ├── display/
+│   ├── pairing/
+│   └── settings/
+│
+├── infrastructure/
+│   ├── transport/
+│   │   ├── wifi/
+│   │   ├── bluetooth/
+│   │   ├── hotspot/
+│   │   └── internet/
+│   │
+│   ├── media/
+│   ├── storage/
+│   └── platform/
+│
+├── shared/
+│   ├── models/
+│   └── protocols/
+│
+└── main.dart
+```
+
+A implementação inicial poderá manter tudo em um único módulo Flutter, preservando a separação lógica. Não é necessário introduzir múltiplos pacotes antes de existir uma necessidade concreta.
+
+---
+
+# 3. Fases de implementação
+
+## Fase 0 — Preparação e fundação
+
+**Objetivo:** preparar o ambiente e estabelecer a base técnica.
+
+### Atividades
+
+- [x] Criar repositório independente `aid-presenter`.
+- [ ] Criar projeto Flutter em `mobile/`.
+- [ ] Configurar identificador do aplicativo.
+- [ ] Configurar suporte inicial a Android API 26+.
+- [ ] Configurar Material Design 3.
+- [ ] Configurar tema claro e estrutura de responsividade.
+- [ ] Instalar Riverpod.
+- [ ] Instalar GoRouter.
+- [ ] Configurar análise estática e formatação.
+- [ ] Configurar testes unitários e de widget.
+- [ ] Configurar pipeline de CI (analyze, format, test, build).
+- [ ] Criar documentação arquitetural inicial.
+- [ ] Criar modelo de decisões técnicas (ADRs).
+- [ ] Criar tabela de rastreabilidade `spec → feature → teste`.
+- [ ] Verificar SDK alvo, permissões e restrições de foreground service vigentes.
+- [ ] Definir a matriz de dispositivos de teste (celular + tablet, API 26+ e versão atual).
+
+### Provas de conceito obrigatórias
+
+Estas POCs são bloqueantes: se falharem, a arquitetura deverá ser revista antes das fases seguintes.
+
+- [ ] **Servidor local em segundo plano:** servidor Shelf/WebSocket no Android com app minimizado e tela bloqueada, com foreground service e notificação.
+- [ ] **Renderização de PDF:** extrair contagem de páginas e renderizar um intervalo específico com pdfrx, incluindo PDF grande e miniatura.
+- [ ] **Endereço local e pareamento:** obter o IP do HOST na rede Wi-Fi, gerar QR Code com segredo de sessão e conectar o DISPLAY por código.
+- [ ] **Integridade e cópia:** importar arquivo via SAF, copiar para storage privado e calcular checksum.
+
+Os primeiros ADRs deverão cobrir: transporte e contrato de mensagens, renderizador de PDF, modelo de intervalo de páginas, autenticação do pareamento e execução em segundo plano.
+
+### Critério de conclusão
+
+O aplicativo deverá compilar e executar em um celular e em um tablet Android, com navegação básica e estrutura de código estabelecida. As POCs acima deverão ter resultado documentado, incluindo o comportamento com o app minimizado e com a tela bloqueada.
+
+---
+
+## Fase 1 — Biblioteca e gerenciamento de arquivos
+
+**Objetivo:** implementar a importação e organização dos conteúdos.
+
+### Funcionalidades
+
+- [ ] Importar imagens.
+- [ ] Importar arquivos PDF.
+- [ ] Copiar ou manter referências persistentes aos arquivos importados.
+- [ ] Copiar o arquivo para storage privado do app e registrar metadados no SQLite.
+- [ ] Calcular checksum, contar páginas de PDF e gerar miniatura durante a importação.
+- [ ] Exibir biblioteca de arquivos.
+- [ ] Exibir miniaturas.
+- [ ] Visualizar imagens.
+- [ ] Visualizar PDFs.
+- [ ] Renomear arquivos na biblioteca.
+- [ ] Excluir arquivos importados.
+- [ ] Criar apresentações.
+- [ ] Adicionar e remover itens de apresentações.
+- [ ] Selecionar o intervalo de páginas de cada PDF.
+- [ ] Reordenar itens.
+- [ ] Derivar a sequência unificada de `SlideRef`.
+- [ ] Salvar apresentações localmente.
+
+### Modelo de domínio inicial
+
+`MediaAsset`
+
+- id
+- name
+- type
+- localPath
+- fileSize
+- checksum
+- pageCount (PDF; 1 para imagem)
+- thumbnailPath
+- createdAt
+
+`Presentation`
+
+- id
+- name
+- createdAt
+- updatedAt
+- lastSlideIndex
+
+`PresentationItem`
+
+- id
+- presentationId
+- mediaAssetId
+- position
+- pageStart
+- pageEnd
+
+`SlideRef` (identidade estável de um slide na sequência unificada)
+
+- presentationItemId
+- pageNumber
+
+Um slide de imagem sempre tem `pageStart = pageEnd = 1`. A sequência da apresentação é a lista ordenada de `SlideRef` derivada dos itens e de seus intervalos de página.
+
+### Critério de conclusão
+
+O usuário deverá conseguir criar uma apresentação contendo imagens e PDFs, organizar sua sequência e abri-la sem conexão com a internet.
+
+---
+
+## Fase 2 — Motor de apresentação
+
+**Objetivo:** criar o mecanismo independente de apresentação e navegação.
+
+### Funcionalidades
+
+- [ ] Abrir apresentação.
+- [ ] Exibir imagem em tela cheia.
+- [ ] Exibir páginas de PDF.
+- [ ] Avançar e retroceder páginas.
+- [ ] Avançar e retroceder arquivos.
+- [ ] Ir diretamente para determinado slide.
+- [ ] Exibir contador de slides.
+- [ ] Preservar proporção dos conteúdos.
+- [ ] Suportar orientação de tela adequada.
+- [ ] Impedir suspensão automática durante a apresentação.
+- [ ] Persistir `lastSlideIndex` por apresentação e restaurá-lo ao reabrir.
+- [ ] Manter em cache o slide atual e o próximo no DISPLAY.
+- [ ] Restaurar o estado da apresentação após reconexão via `SYNC_STATE`.
+
+### Abstração de estado
+
+O motor deverá trabalhar com uma sequência unificada de `SlideRef`, sem precisar saber se o conteúdo veio de um PDF ou de uma imagem. A navegação por índice absoluto (`SLIDE_GOTO`) usa essa sequência, não posições de arquivo.
+
+### Critério de conclusão
+
+Uma apresentação completa deverá funcionar no próprio dispositivo, sem qualquer conexão com outro aparelho.
+
+---
+
+## Fase 3 — Protocolo de comunicação
+
+**Objetivo:** estabelecer o contrato entre HOST e DISPLAY antes de implementar os transportes.
+
+### Mensagem padrão
+
+```json
+{
+  "version": 1,
+  "type": "SLIDE_NEXT",
+  "sessionId": "session-123",
+  "deviceId": "host-pixel-8-pro",
+  "sessionToken": "<token recebido no handshake>",
+  "sequence": 19,
+  "timestamp": 1795600000,
+  "payload": {}
+}
+```
+
+`timestamp` é informativo e não deve ser usado para ordenar mensagens: os relógios dos dispositivos podem divergir. A ordem é determinada por `sequence` e pela base de tempo da sessão. `sessionToken` é o segredo obtido no pareamento e deve estar presente em toda mensagem após o handshake.
+
+### Eventos iniciais
+
+- SESSION_CREATED
+- DEVICE_CONNECTED
+- DEVICE_DISCONNECTED
+- SESSION_STARTED
+- SESSION_ENDED
+- SESSION_EXPIRED
+- PRESENTATION_CHANGED
+- PRESENTATION_PAUSED
+- PRESENTATION_RESUMED
+- SLIDE_NEXT
+- SLIDE_PREVIOUS
+- SLIDE_GOTO
+- SYNC_STATE
+- TRANSFER_PROGRESS
+- TRANSFER_COMPLETE
+- TRANSFER_ERROR
+- HEARTBEAT
+- ERROR
+- AUTH_FAILED
+
+Os eventos `PRESENTATION_PAUSED`/`PRESENTATION_RESUMED` correspondem aos estados “Apresentação pausada” e “Retomar apresentação” das specs. Os eventos `TRANSFER_*` alimentam o indicador de progresso de transferência (por exemplo, 68%) e são independentes do canal de arquivos.
+
+### Autenticação e segurança do pareamento
+
+O QR Code carrega um segredo de sessão aleatório de 128 bits — não é apenas um identificador. O código de 6 dígitos é uma credencial humana curta que o HOST valida contra o segredo da sessão; não pode conter 128 bits por si só e por isso precisa de TTL curto, limite de tentativas e uso único. O segredo completo é trocado no handshake.
+
+- [ ] Gerar segredo de sessão no HOST, incluí-lo no QR Code e associá-lo ao código de 6 dígitos gerado.
+- [ ] Definir TTL do código e expiração da sessão (`SESSION_EXPIRED`).
+- [ ] Definir o handshake: `DEVICE_CONNECTED` com `deviceId` e troca do `sessionToken`.
+- [ ] Rejeitar mensagens com token inválido, ausente ou expirado (`AUTH_FAILED`).
+- [ ] Limitar tentativas de digitação do código (rate limit).
+- [ ] Rejeitar mensagens com `sequence` repetida ou anterior à última aplicada (replay).
+- [ ] Registrar explicitamente a limitação do `ws://` local sem criptografia e manter o contrato compatível com `wss://` no Relay.
+
+### Taxonomia de erros
+
+`ERROR` deve carregar um código estável mapeado aos estados das specs:
+
+| Código | Estado na spec |
+|---|---|
+| `PAIRING_FAILED` | Falha na conexão |
+| `CONNECTION_LOST` | Conexão perdida / reconexão automática |
+| `AUTH_REJECTED` | Pareamento pendente / acesso negado |
+| `VERSION_MISMATCH` | Falha na conexão |
+| `TRANSFER_FAILED` | Falha na transferência de arquivo |
+| `CORRUPT_FILE` | Falha na validação SHA-256 |
+| `SESSION_ENDED` | Apresentação encerrada |
+
+### Atividades
+
+- [ ] Definir estrutura das mensagens.
+- [ ] Definir validação de versões e negociação de capacidades.
+- [ ] Definir identificação de sessões.
+- [ ] Definir identificação dos dispositivos.
+- [ ] Definir autenticação do pareamento e TTL do código.
+- [ ] Definir taxonomia de erros.
+- [ ] Implementar sequência de mensagens.
+- [ ] Implementar heartbeat.
+- [ ] Implementar sincronização de estado.
+- [ ] Implementar tratamento de mensagens duplicadas e fora de ordem.
+- [ ] Documentar o protocolo com diagramas de sequência dos fluxos HOST e DISPLAY.
+
+### Critério de conclusão
+
+O protocolo deverá ser testado independentemente de qualquer transporte, com testes de serialização, validação e sincronização.
+
+---
+
+## Fase 4 — Comunicação local por Wi-Fi
+
+**Objetivo:** implementar o primeiro fluxo completo HOST/DISPLAY.
+
+### HOST
+
+- [ ] Iniciar servidor local com foreground service e notificação desde esta fase.
+- [ ] Obter e exibir o endereço IP local do HOST.
+- [ ] Disponibilizar conexão WebSocket.
+- [ ] Disponibilizar endpoint HTTP para arquivos.
+- [ ] Gerar código de pareamento com segredo e TTL.
+- [ ] Gerar QR Code com o segredo de sessão.
+- [ ] Aceitar conexão do DISPLAY e validar o `sessionToken`.
+- [ ] Enviar metadados da apresentação.
+- [ ] Responder aos comandos de navegação, pausa e retomada.
+- [ ] Publicar eventos de progresso de transferência.
+
+### DISPLAY
+
+- [ ] Ler QR Code ou digitar o código de pareamento.
+- [ ] Conectar ao HOST e enviar `deviceId` no handshake.
+- [ ] Receber metadados.
+- [ ] Baixar os arquivos necessários e validar SHA-256.
+- [ ] Exibir progresso de transferência.
+- [ ] Armazenar conteúdos em cache.
+- [ ] Exibir a apresentação.
+- [ ] Receber comandos em tempo real, incluindo pausa e retomada.
+
+### Interface
+
+- [ ] Criar tela de conexão (spec 04), com Hotspot, Bluetooth e Internet marcados como “em breve” até serem entregues.
+- [ ] Criar tela de pareamento (spec 05).
+- [ ] Criar tela de controle HOST (spec 06), incluindo cronômetro, prévia do próximo slide, barra de progresso, pausar e encerrar.
+- [ ] Criar tela de navegação por grade (spec 07).
+- [ ] Criar tela de espera DISPLAY (spec 10).
+- [ ] Criar tela de exibição em tela cheia (specs 11 e 11b).
+- [ ] Criar estados de conexão, desconexão e transferência (specs de estado e modal).
+- [ ] Definir o comportamento de “Usar este dispositivo como controle HOST” (spec 09), incluindo transferência de posse da sessão.
+- [ ] Criar testes golden das telas e estados críticos.
+
+### Critério de conclusão
+
+Um celular deverá controlar um tablet conectado à mesma rede Wi-Fi, com navegação sincronizada entre os dois dispositivos. A sessão deverá permanecer ativa com o HOST minimizado e com a tela bloqueada, e a transferência de arquivos deverá exibir progresso e validar integridade.
+
+---
+
+## Fase 5 — Robustez e execução em segundo plano
+
+**Objetivo:** garantir estabilidade durante apresentações reais.
+
+### Atividades
+
+- [ ] Endurecer o foreground service validado na POC da Fase 0 (recursos, notificação, ciclo de vida).
+- [ ] Orientar o usuário sobre otimização de bateria quando necessário.
+- [ ] Validar o comportamento quando o Android desprioriza Wi-Fi “sem internet” em favor da rede móvel.
+- [ ] Implementar recuperação de conexão e nova autenticação da sessão.
+- [ ] Implementar sincronização após reconexão via `SYNC_STATE`.
+- [ ] Implementar timeout e heartbeat com limites configuráveis.
+- [ ] Implementar tratamento de interrupção de rede e troca de rede.
+- [ ] Reforçar validação SHA-256 dos arquivos com retransferência quando necessário.
+- [ ] Implementar controle de cache com política LRU e limite configurável (spec: 128 MB).
+- [ ] Implementar limpeza de arquivos temporários.
+- [ ] Testar arquivos PDF grandes.
+- [ ] Testar apresentações longas.
+
+### Critério de conclusão
+
+Uma interrupção temporária de conexão não deverá exigir que o usuário reinicie toda a apresentação.
+
+---
+
+## Fase 6 — Hotspot
+
+**Objetivo:** permitir conexão quando não existir uma rede Wi-Fi compartilhada.
+
+### Atividades
+
+- [ ] Detectar condições de conectividade.
+- [ ] Criar instruções para ativação manual do hotspot.
+- [ ] Orientar a conexão do tablet à rede criada pelo celular.
+- [ ] Descobrir o endereço do HOST.
+- [ ] Permitir conexão por QR Code ou endereço local.
+- [ ] Testar comunicação e transferência de arquivos.
+
+### Observação
+
+A criação automática de hotspot não será requisito inicial, devido às restrições e permissões do Android. Até a entrega desta fase, a opção “Hotspot” na interface deverá ser exibida como disponível apenas com instruções manuais, e o endereço do HOST deverá ser incluído no QR Code/código.
+
+### Critério de conclusão
+
+HOST e DISPLAY deverão funcionar em uma rede criada pelo ponto de acesso do celular.
+
+---
+
+## Fase 7 — Bluetooth Classic
+
+**Objetivo:** oferecer conexão sem depender de uma rede Wi-Fi.
+
+### Atividades
+
+- [ ] Realizar prova de conceito de Bluetooth Classic.
+- [ ] Validar RFCOMM no Android.
+- [ ] Desenvolver integração nativa Kotlin via Platform Channels, caso necessária.
+- [ ] Implementar descoberta e pareamento.
+- [ ] Implementar transporte de comandos.
+- [ ] Implementar transferência de pequenos blocos.
+- [ ] Implementar sincronização e reconexão.
+
+### Diretriz
+
+Bluetooth será prioritariamente utilizado para comandos e metadados. Arquivos grandes deverão ser transferidos previamente ou utilizar outro transporte quando disponível.
+
+A POC da Fase 7 deverá validar cedo RFCOMM, descoberta, pareamento e a experiência de “Bluetooth desativado” da spec 04. Até a entrega, a interface deverá marcar a opção como indisponível/em breve, sem prometer paridade com o Wi-Fi local.
+
+### Critério de conclusão
+
+O celular deverá controlar a navegação do tablet por Bluetooth, sem necessidade de internet ou Wi-Fi compartilhado.
+
+---
+
+## Fase 8 — Relay pela internet
+
+**Objetivo:** permitir que HOST e DISPLAY se comuniquem mesmo em redes diferentes.
+
+### Arquitetura
+
+Backend independente:
+
+- Kotlin.
+- Ktor.
+- REST.
+- WebSocket.
+- PostgreSQL, quando necessário.
+- Armazenamento temporário compatível com S3.
+
+### Funcionalidades
+
+- [ ] Criar serviço Relay.
+- [ ] Criar gerenciamento de salas.
+- [ ] Gerar códigos temporários.
+- [ ] Implementar autorização do DISPLAY.
+- [ ] Implementar tokens de curta duração.
+- [ ] Implementar WebSocket Gateway.
+- [ ] Implementar Session Manager.
+- [ ] Implementar comunicação entre dispositivos.
+- [ ] Implementar expiração de sessões.
+- [ ] Implementar transferência segura de arquivos.
+- [ ] Implementar URLs assinadas.
+- [ ] Implementar armazenamento temporário e TTL.
+- [ ] Implementar monitoramento e logs.
+
+O Relay deverá reutilizar o protocolo da Fase 3 sem alterar o contrato: `version`, `sessionId`, `deviceId`, `sessionToken`, `sequence` e os mesmos eventos. Tokens de curta duração e URLs assinadas são extensões do modelo de autenticação já definido para o pareamento local.
+
+### Aplicativo
+
+- [ ] Implementar transporte Internet.
+- [ ] Conectar HOST ao Relay.
+- [ ] Conectar DISPLAY ao Relay.
+- [ ] Sincronizar sessões.
+- [ ] Tratar desconexões.
+- [ ] Implementar fallback para transportes locais.
+
+### Critério de conclusão
+
+Dois dispositivos em redes distintas deverão conseguir estabelecer uma sessão e controlar a mesma apresentação.
+
+---
+
+## Fase 9 — PowerPoint e recursos avançados
+
+**Objetivo:** ampliar os formatos e a experiência de apresentação.
+
+### PowerPoint
+
+- [ ] Pesquisar opções de renderização PPTX.
+- [ ] Avaliar bibliotecas e licenças.
+- [ ] Realizar prova de conceito.
+- [ ] Validar fidelidade visual.
+- [ ] Validar imagens, fontes e elementos.
+- [ ] Avaliar conversão para PDF.
+- [ ] Definir estratégia de suporte.
+
+Não prometer compatibilidade completa com animações e transições do PowerPoint antes dessa validação.
+
+### Recursos adicionais
+
+Já entregues no MVP por aparecerem nas specs das fases iniciais: pré-visualização do próximo slide, navegação por grade, cronômetro e indicador de progresso de slides.
+
+- [ ] Anotações do apresentador.
+- [ ] Cronômetro avançado (tempo por slide e alertas).
+- [ ] Suporte a múltiplos displays.
+- [ ] Histórico de apresentações.
+- [ ] Melhorias de acessibilidade.
+
+---
+
+# 4. Estratégia de gerenciamento de estado
+
+Utilizar Riverpod para estado e injeção de dependências.
+
+Providers previstos:
+
+| Provider | Responsabilidade |
+|---|---|
+| deviceModeProvider | Modo HOST/DISPLAY e transferência de posse da sessão |
+| connectionProvider | Estado da conexão |
+| transportProvider | Transporte selecionado |
+| pairingProvider | Segredo, TTL e autenticação do pareamento |
+| presentationProvider | Apresentação selecionada |
+| presentationEngineProvider | Sequência unificada de `SlideRef` e slide atual |
+| presentationSessionProvider | Estado da sessão |
+| mediaLibraryProvider | Biblioteca |
+| transferProvider | Transferências e progresso |
+| settingsProvider | Preferências |
+
+O domínio não deverá depender do Riverpod. Use cases e entidades devem continuar testáveis sem Flutter.
+
+---
+
+# 5. Abstração dos transportes
+
+O motor de apresentação não deve conhecer os detalhes de Wi-Fi, Bluetooth ou Relay.
+
+Contrato conceitual:
+
+```dart
+abstract interface class PresentationTransport {
+  Future<void> connect(ConnectionRequest request);
+
+  Future<void> disconnect();
+
+  Future<void> send(PresentationMessage message);
+
+  Stream<PresentationMessage> get messages;
+
+  Stream<ConnectionState> get connectionState;
+
+  TransportCapabilities get capabilities;
+
+  Future<void> dispose();
+}
+```
+
+`ConnectionRequest` contém papel (HOST ou DISPLAY), endereço/endpoint, `sessionId` e `sessionToken`. `TransportCapabilities` informa se o transporte suporta transferência de arquivos e o tamanho máximo por mensagem, permitindo que o motor degrade gracefully em Bluetooth.
+
+Implementações:
+
+- WifiTransport
+- HotspotTransport
+- BluetoothTransport
+- RelayTransport
+
+Os comandos serão enviados pelo canal de mensagens. A transferência de arquivos terá contrato próprio, com eventos de progresso:
+
+```dart
+abstract interface class FileTransfer {
+  Stream<TransferEvent> get events; // started, progress, complete, error
+
+  Future<void> send(MediaAsset asset);
+
+  Future<MediaAsset> receive(String transferId, String destinationPath);
+
+  Future<void> cancel(String transferId);
+}
+```
+
+Assim, o motor de apresentação continua ignorando detalhes de Wi-Fi, Bluetooth ou Relay, e a interface pode exibir fielmente os estados “Transferindo arquivos” e “Enviando apresentação 68%”.
+
+---
+
+# 6. Testes e qualidade
+
+### Testes unitários
+
+- Entidades.
+- Casos de uso.
+- Protocolo.
+- Serialização.
+- Navegação de slides e intervalos de página de PDF.
+- Gerenciamento de sessões.
+- Regras de sincronização.
+- Autenticação, TTL e rejeição de mensagens repetidas.
+- Taxonomia de erros e mapa para os estados da interface.
+
+### Testes de widget e golden
+
+- Telas 01 a 12 e estados/modais das specs, com tolerância documentada para diferenças de plataforma.
+- Navegação inferior, filtros da biblioteca e seleção múltipla.
+- Tela de controle HOST com cronômetro, prévia e progresso.
+- Tela de espera DISPLAY e reconexão.
+- Cada spec relevante deverá ter um teste correspondente na tabela de rastreabilidade.
+
+### Testes de integração
+
+- Importação de arquivos.
+- Persistência SQLite.
+- Renderização PDF.
+- Comunicação WebSocket.
+- Transferência HTTP com SHA-256 e progresso.
+- Cache e política LRU.
+- Reconexão com reautenticação e `SYNC_STATE`.
+- Foreground service com app minimizado e tela bloqueada.
+
+### Testes em dispositivos reais
+
+- Celular HOST + tablet DISPLAY.
+- Aplicativo em primeiro plano.
+- Aplicativo minimizado.
+- Tela bloqueada.
+- Wi-Fi interrompido.
+- Mudança de rede.
+- Hotspot.
+- Bluetooth.
+- Arquivos grandes.
+
+### Metas iniciais de desempenho
+
+| Indicador | Meta |
+|---|---:|
+| Comando local | Até 200 ms |
+| Comando via Relay | Até 500 ms em condições adequadas |
+| Reconexão local | Até 5 s |
+| Integridade de arquivos | SHA-256 |
+| Plataforma mínima | Android API 26 |
+
+As metas são objetivos de engenharia a validar em dispositivos e redes reais, não garantias iniciais.
+
+**Como medir:**
+
+- “Comando local até 200 ms”: intervalo entre o toque no HOST e o frame correspondente renderizado no DISPLAY, medido em dispositivos reais com `sequence` e `timestamp` da mensagem.
+- “Comando via Relay até 500 ms”: mesma medição com HOST e DISPLAY em redes distintas.
+- “Reconexão local até 5 s”: intervalo entre a perda do link e a aplicação do `SYNC_STATE` com o último slide correto no DISPLAY.
+- “Integridade SHA-256”: checksum calculado no import e validado após download no DISPLAY.
+
+---
+
+# 7. Ordem de execução recomendada
+
+| Ordem | Entrega | Prioridade |
+|---|---|---|
+| 1 | Fundação Flutter + POCs bloqueantes (servidor em background, PDF, pareamento) | Alta |
+| 2 | Biblioteca e arquivos | Alta |
+| 3 | Motor de apresentação | Alta |
+| 4 | Protocolo | Alta |
+| 5 | Comunicação Wi-Fi | Alta |
+| 6 | Robustez e reconexão | Alta |
+| 7 | Hotspot | Média |
+| 8 | Bluetooth Classic | Média |
+| 9 | Relay Internet | Média |
+| 10 | PowerPoint e recursos avançados | Posterior |
+
+---
+
+# 8. Definição de pronto do MVP
+
+O MVP será considerado funcional quando:
+
+1. O usuário puder instalar o aplicativo em dois dispositivos Android.
+2. Um dispositivo puder operar como HOST e outro como DISPLAY.
+3. O HOST puder importar imagens e PDFs.
+4. O HOST puder criar uma apresentação com vários arquivos.
+5. O DISPLAY puder conectar por QR Code na mesma rede, com token de sessão válido.
+6. O DISPLAY puder baixar, validar por SHA-256 e armazenar os conteúdos.
+7. O HOST puder avançar, retroceder e selecionar slides, além de pausar e retomar.
+8. O DISPLAY acompanhar os comandos em tempo real.
+9. A apresentação funcionar sem internet e com o HOST minimizado/tela bloqueada.
+10. O sistema conseguir recuperar a sessão após uma interrupção temporária de conexão, reaplicando `SYNC_STATE`.
+11. A navegação por grade, a prévia do próximo slide, o cronômetro e o indicador de progresso estiverem disponíveis conforme as specs.
+
+---
+
+# 9. Fora do MVP
+
+Para evitar aumento prematuro de complexidade:
+
+- Relay pela internet.
+- Bluetooth.
+- Renderização PowerPoint.
+- Animações e transições.
+- Múltiplos displays simultâneos.
+- Cadastro e autenticação de usuários.
+- Assinaturas e pagamentos.
+- Sincronização em nuvem da biblioteca.
+
+Esses recursos serão desenvolvidos após a validação do MVP. A interface deverá sinalizar claramente o que ainda não está disponível (por exemplo, “em breve” em Bluetooth e Internet), evitando prometer funcionalidades das specs que ainda não foram entregues.
+
+Não fazem mais parte desta lista, por terem sido antecipados ao MVP: pré-visualização do próximo slide, navegação por grade, indicador de progresso e cronômetro básico.
+
+---
+
+# 10. Próximo marco
+
+O primeiro marco de desenvolvimento será entregar a **Fase 0: Fundação Flutter**, seguida de uma prova de conceito de comunicação local.
+
+A primeira demonstração técnica deverá ser:
+
+**Celular HOST (foreground service ativo) → QR Code com segredo de sessão → Tablet DISPLAY → Imagem/PDF com intervalo de páginas → Controle de slides em tempo real, incluindo pausa, retomada e reconexão.**
+
+Essa entrega valida a principal proposta do AID Presenter antes de investir nas demais tecnologias de comunicação.
+
+---
+
+# 11. Rastreabilidade das specs
+
+| Spec | Tela/estado | Fase | Cobertura |
+|---|---|---|---|
+| 01 | Início | 4 | Widget/golden + navegação |
+| 02 | Biblioteca | 1 | Widget/golden + filtros |
+| 03 | Criar apresentação | 1 | Widget/golden + intervalo de páginas |
+| 04 | Conectar dispositivo | 4/6/7/8 | Widget/golden + estados “em breve” |
+| 05 | Pareamento QR Code | 3/4 | POC + teste de autenticação |
+| 06 | Controle da apresentação | 4 | Widget/golden + cronômetro/prévia/progresso |
+| 07 | Navegação por slides | 4 | Widget/golden + `SLIDE_GOTO` |
+| 08 | Configurações | 4 | Widget/golden + preferências |
+| 09 | Entrada DISPLAY | 4 | Widget/golden + troca de papel |
+| 10 | Aguardando apresentação | 4 | Widget/golden + handshake |
+| 11 / 11b | Exibição em tela cheia | 2/4 | Golden paisagem e retrato |
+| 12 | Conexão perdida | 5 | Teste de integração de reconexão |
+| AID • Fundamentos | Design system | 0 | Tema, tipografia, espaçamento |
+| AID • Estados e feedback | Estados e fluxos | 3/4/5 | Mapa de eventos e erros |
+| Modais e ações | Renomear, excluir, transferir, encerrar, pausar | 1/2/4 | Widget/golden + casos de uso |

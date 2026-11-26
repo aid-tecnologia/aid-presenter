@@ -1,0 +1,39 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+coverage/
+.flutter/
+
+# Android / Gradle
+.gradle/
+local.properties
+*.iml
+*.jks
+*.keystore
+!debug.keystore
+
+# Kotlin / Relay
+relay/build/
+relay/.gradle/
+
+# IDEs
+.idea/
+.vscode/
+*.ipr
+*.iws
+
+# Ambiente e logs
+.env
+.env.*
+!.env.example
+*.log
