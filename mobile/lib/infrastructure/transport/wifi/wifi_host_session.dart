@@ -1,0 +1,208 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
+import 'package:aid_presenter/shared/protocols/message_codec.dart';
+import 'package:aid_presenter/shared/protocols/presentation_message.dart';
+import 'package:aid_presenter/shared/protocols/protocol_error.dart';
+import 'package:aid_presenter/shared/protocols/session_manager.dart';
+import 'package:aid_presenter/shared/protocols/transport_contract.dart';
+import 'package:crypto/crypto.dart';
+import 'package:shelf/shelf.dart';
+import 'package:shelf/shelf_io.dart' as shelf_io;
+import 'package:shelf_web_socket/shelf_web_socket.dart';
+import 'package:web_socket_channel/web_socket_channel.dart';
+
+import 'network_info.dart';
+
+/// Servidor local do HOST: WebSocket de comandos + HTTP de arquivos.
+class WifiHostSession {
+  WifiHostSession() : _protocol = ProtocolSession(deviceId: 'HOST');
+
+  final ProtocolSession _protocol;
+  HttpServer? _wsServer;
+  HttpServer? _httpServer;
+  WebSocketChannel? _socket;
+  String? _ip;
+  int? _port;
+  final Map<String, String> _assetPaths = {};
+
+  final StreamController<PresentationMessage> _messages =
+      StreamController<PresentationMessage>.broadcast();
+  final StreamController<ConnectionState> _state =
+      StreamController<ConnectionState>.broadcast();
+
+  Stream<PresentationMessage> get messages => _messages.stream;
+  Stream<ConnectionState> get connectionState => _state.stream;
+  PairingCredentials get credentials => _protocol.credentials;
+  bool get isConnected => _socket != null;
+  bool get isRunning => _wsServer != null;
+
+  String get webSocketUrl => 'ws://$_ip:$_port/ws';
+
+  String get httpBaseUrl => 'http://$_ip:${_httpServer?.port}';
+
+  /// URL HTTP de um arquivo do HOST para download no DISPLAY.
+  String fileUrl(String assetId) => '$httpBaseUrl/files/$assetId';
+
+  /// Conteúdo do QR Code: endereço do HOST e segredo da sessão.
+  String get qrPayload => jsonEncode({
+    'url': webSocketUrl,
+    'sessionId': _protocol.credentials.sessionId,
+    'token': _protocol.credentials.token,
+    'code': _protocol.credentials.code,
+  });
+
+  Future<void> start() async {
+    if (_wsServer != null) return;
+    _ip = await NetworkInfo.localIpAddress();
+    _protocol.createPairing();
+
+    _wsServer = await shelf_io.serve(
+      webSocketHandler(_onConnected),
+      InternetAddress.anyIPv4,
+      0,
+    );
+    _httpServer = await shelf_io.serve(
+      (Request request) {
+        final path = request.url.path;
+        if (path.startsWith('files/')) {
+          return _serveFile(request, path.substring('files/'.length));
+        }
+        return Response.notFound('Not found');
+      },
+      InternetAddress.anyIPv4,
+      0,
+    );
+    _port = _wsServer!.port;
+    _state.add(ConnectionState.idle);
+  }
+
+  void _onConnected(WebSocketChannel channel, String? subprotocol) {
+    _socket = channel;
+    channel.stream.listen(
+      (raw) => _onMessage(raw.toString()),
+      onDone: () {
+        _socket = null;
+        _state.add(ConnectionState.disconnected);
+      },
+      onError: (_) => _state.add(ConnectionState.failed),
+    );
+  }
+
+  Future<void> _onMessage(String raw) async {
+    try {
+      final message = MessageCodec.decode(raw);
+      final acceptance = _protocol.accept(message);
+      if (acceptance != MessageAcceptance.applied) {
+        await send(
+          _errorMessage(
+            acceptance == MessageAcceptance.unauthorized
+                ? ProtocolErrorCode.authFailed
+                : ProtocolErrorCode.invalidMessage,
+          ),
+        );
+        return;
+      }
+      _messages.add(message);
+      if (message.type == PresentationEvent.deviceConnected) {
+        _state.add(ConnectionState.connected);
+      }
+    } on ProtocolException catch (error) {
+      await send(_errorMessage(error.code));
+    }
+  }
+
+  Future<Response> _serveFile(Request request, String assetId) async {
+    final path = _assetPaths[assetId];
+    if (path == null) return Response.notFound('Arquivo não encontrado');
+    final file = File(path);
+    if (!await file.exists()) {
+      return Response.notFound('Arquivo não encontrado');
+    }
+    final bytes = await file.readAsBytes();
+    return Response.ok(
+      bytes,
+      headers: {
+        HttpHeaders.contentTypeHeader: path.endsWith('.pdf')
+            ? 'application/pdf'
+            : 'application/octet-stream',
+        'x-checksum': sha256.convert(bytes).toString(),
+      },
+    );
+  }
+
+  PresentationMessage _message(
+    PresentationEvent type,
+    Map<String, dynamic> payload,
+  ) => PresentationMessage(
+    version: PresentationMessage.currentVersion,
+    type: type,
+    sessionId: credentials.sessionId,
+    deviceId: 'HOST',
+    sessionToken: credentials.token,
+    sequence: _protocol.nextSequence(),
+    timestamp: DateTime.now().millisecondsSinceEpoch,
+    payload: payload,
+  );
+
+  PresentationMessage _errorMessage(ProtocolErrorCode code) =>
+      PresentationMessage.error(sessionId: credentials.sessionId, code: code);
+
+  Future<void> send(PresentationMessage message) async {
+    final socket = _socket;
+    if (socket == null) {
+      _state.add(ConnectionState.failed);
+      return;
+    }
+    socket.sink.add(MessageCodec.encode(message));
+  }
+
+  /// Envia metadados e registra os caminhos locais para o endpoint HTTP.
+  Future<void> startPresentation(
+    PresentationDescriptor descriptor,
+    Map<String, String> assetPaths,
+  ) async {
+    _assetPaths
+      ..clear()
+      ..addAll(assetPaths);
+    await send(
+      _message(PresentationEvent.sessionStarted, {'id': descriptor.id}),
+    );
+    await send(
+      _message(PresentationEvent.presentationChanged, descriptor.toJson()),
+    );
+  }
+
+  Future<void> next() => send(_message(PresentationEvent.slideNext, const {}));
+
+  Future<void> previous() =>
+      send(_message(PresentationEvent.slidePrevious, const {}));
+
+  Future<void> goto(int index) =>
+      send(_message(PresentationEvent.slideGoto, {'index': index}));
+
+  Future<void> pause() =>
+      send(_message(PresentationEvent.presentationPaused, const {}));
+
+  Future<void> resume() =>
+      send(_message(PresentationEvent.presentationResumed, const {}));
+
+  Future<void> end() =>
+      send(_message(PresentationEvent.sessionEnded, const {}));
+
+  Future<void> sync(int index) =>
+      send(_message(PresentationEvent.syncState, {'index': index}));
+
+  Future<void> dispose() async {
+    await _socket?.sink.close();
+    await _wsServer?.close(force: true);
+    await _httpServer?.close(force: true);
+    await _messages.close();
+    await _state.close();
+    _wsServer = null;
+    _httpServer = null;
+    _socket = null;
+  }
+}

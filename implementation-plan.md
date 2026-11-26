@@ -502,38 +502,39 @@ O protocolo deverá ser testado independentemente de qualquer transporte, com te
 
 ### HOST
 
-- [ ] Iniciar servidor local com foreground service e notificação desde esta fase.
-- [ ] Obter e exibir o endereço IP local do HOST.
-- [ ] Disponibilizar conexão WebSocket.
-- [ ] Disponibilizar endpoint HTTP para arquivos.
-- [ ] Gerar código de pareamento com segredo e TTL.
-- [ ] Gerar QR Code com o segredo de sessão.
-- [ ] Aceitar conexão do DISPLAY e validar o `sessionToken`.
-- [ ] Enviar metadados da apresentação.
-- [ ] Responder aos comandos de navegação, pausa e retomada.
-- [ ] Publicar eventos de progresso de transferência.
+- [ ] Iniciar servidor local com foreground service e notificação desde esta fase (POC da Fase 0 existe; integração automática pendente).
+- [x] Obter e exibir o endereço IP local do HOST.
+- [x] Disponibilizar conexão WebSocket.
+- [x] Disponibilizar endpoint HTTP para arquivos.
+- [x] Gerar código de pareamento com segredo e TTL.
+- [x] Gerar QR Code com o segredo de sessão.
+- [x] Aceitar conexão do DISPLAY e validar o `sessionToken`.
+- [x] Enviar metadados da apresentação.
+- [x] Responder aos comandos de navegação, pausa e retomada.
+- [ ] Publicar eventos de progresso de transferência (tipos definidos; publicação pendente).
 
 ### DISPLAY
 
-- [ ] Ler QR Code ou digitar o código de pareamento.
-- [ ] Conectar ao HOST e enviar `deviceId` no handshake.
-- [ ] Receber metadados.
-- [ ] Baixar os arquivos necessários e validar SHA-256.
+- [x] Ler QR Code ou digitar os dados de pareamento (scanner + campos manuais).
+- [x] Conectar ao HOST e enviar `deviceId` no handshake.
+- [x] Receber metadados.
+- [x] Baixar os arquivos necessários e validar SHA-256.
 - [ ] Exibir progresso de transferência.
-- [ ] Armazenar conteúdos em cache.
-- [ ] Exibir a apresentação.
-- [ ] Receber comandos em tempo real, incluindo pausa e retomada.
+- [x] Armazenar conteúdos em cache.
+- [x] Exibir a apresentação.
+- [x] Receber comandos em tempo real, incluindo pausa e retomada.
 
 ### Interface
 
-- [ ] Criar tela de conexão (spec 04), com Hotspot, Bluetooth e Internet marcados como “em breve” até serem entregues.
-- [ ] Criar tela de pareamento (spec 05).
-- [ ] Criar tela de controle HOST (spec 06), incluindo cronômetro, prévia do próximo slide, barra de progresso, pausar e encerrar.
-- [ ] Criar tela de navegação por grade (spec 07).
-- [ ] Criar tela de espera DISPLAY (spec 10).
-- [ ] Criar tela de exibição em tela cheia (specs 11 e 11b).
-- [ ] Criar estados de conexão, desconexão e transferência (specs de estado e modal).
-- [ ] Definir o comportamento de “Usar este dispositivo como controle HOST” (spec 09), incluindo transferência de posse da sessão.
+- [x] Criar tela de escolha de conexão (spec 04) com papéis HOST/DISPLAY.
+- [ ] Marcar Hotspot, Bluetooth e Internet como “em breve” na tela de conexão.
+- [x] Criar tela de pareamento (spec 05).
+- [ ] Tela de controle HOST (spec 06): contador, navegação, grade, pausa e encerrar prontos; cronômetro, prévia e barra de progresso pendentes.
+- [x] Criar tela de navegação por grade (spec 07).
+- [x] Criar tela de espera DISPLAY (spec 10).
+- [x] Criar tela de exibição em tela cheia (specs 11 e 11b).
+- [x] Criar estados básicos de conexão e desconexão.
+- [ ] Definir o comportamento de “Usar este dispositivo como controle HOST” (spec 09).
 - [ ] Criar testes golden das telas e estados críticos.
 
 ### Critério de conclusão
@@ -542,23 +543,25 @@ Um celular deverá controlar um tablet conectado à mesma rede Wi-Fi, com navega
 
 ### Testes
 
-- Integração: servidor Shelf/WebSocket, HTTP de arquivos, handshake com token e descoberta do IP local.
-- Integração: download com progresso e validação SHA-256.
-- Golden: conexão (04), pareamento (05), controle (06), grade (07), espera DISPLAY (10), tela cheia (11/11b) e estados de erro/transferência.
-- Dispositivo real: celular HOST + tablet DISPLAY na mesma rede, incluindo app minimizado e tela bloqueada.
+- [x] Integração: HOST e DISPLAY trocam handshake, metadados, arquivo e comando (`test/integration/wifi_host_display_test.dart`).
+- [x] Integração: download com validação SHA-256 e cache local.
+- [ ] Golden: conexão (04), pareamento (05), controle (06), grade (07), espera DISPLAY (10), tela cheia (11/11b).
+- [x] Dispositivo real: Moto Z3 Play (HOST) + M8 4G (DISPLAY) na mesma rede Wi-Fi.
 
 ### Validação
 
-- Demonstração completa: QR Code → conexão → transferência → apresentação → navegação → pausa/retomada → encerrar.
-- Conferir que os eventos de progresso correspondem ao estado “Enviando apresentação 68%” da spec.
-- Confirmar que Hotspot, Bluetooth e Internet aparecem como “em breve” na tela de conexão.
+- [x] Demonstração completa: QR Code/dados de pareamento → conexão → metadados → download → slide 3/3 (imagem) → navegação remota para 2/3 (PDF página 2) → pausa.
+- [ ] Retomada e encerramento remotos validados em dispositivo.
+- [ ] Conferir eventos de progresso (“Enviando apresentação 68%”).
+- [ ] Confirmar rótulos “em breve” para Hotspot, Bluetooth e Internet.
 
 ### Entregáveis
 
-- HOST e DISPLAY funcionando por Wi-Fi local.
-- Foreground service com notificação.
-- Interface das specs 04 a 12, incluindo cronômetro, prévia, grade e estados de erro.
-- Testes de integração e golden da comunicação local.
+- HOST e DISPLAY funcionando por Wi-Fi local com protocolo v1.
+- Servidor Shelf/WebSocket + endpoint HTTP de arquivos no HOST.
+- Cliente DISPLAY com handshake, download verificado e cache.
+- Telas de pareamento, controle HOST, espera e exibição do DISPLAY.
+- Teste de integração sem dispositivos e evidências em dispositivos reais.
 
 ---
 

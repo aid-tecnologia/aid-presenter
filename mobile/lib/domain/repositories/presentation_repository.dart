@@ -5,6 +5,8 @@ import '../entities/presentation_item.dart';
 abstract interface class PresentationRepository {
   Stream<List<Presentation>> watchAll();
 
+  Future<List<Presentation>> getAll();
+
   Future<Presentation?> getById(String id);
 
   Stream<List<PresentationItem>> watchItems(String presentationId);

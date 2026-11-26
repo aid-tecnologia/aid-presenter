@@ -1,7 +1,12 @@
 import 'package:go_router/go_router.dart';
 
 import '../core/widgets/placeholder_page.dart';
+import '../features/display/display_entry_page.dart';
+import '../features/display/display_session_page.dart';
 import '../features/home/home_page.dart';
+import '../features/host/devices_page.dart';
+import '../features/host/host_control_page.dart';
+import '../features/host/host_session_page.dart';
 import '../features/host/pdf_poc_page.dart';
 import '../features/library/library_page.dart';
 import '../features/library/media_viewer_page.dart';
@@ -43,10 +48,7 @@ final GoRouter appRouter = GoRouter(
           routes: [
             GoRoute(
               path: '/devices',
-              builder: (context, state) => const PlaceholderPage(
-                title: 'Dispositivos',
-                description: 'Conexão HOST/DISPLAY — Fases 3 e 4.',
-              ),
+              builder: (context, state) => const DevicesPage(),
             ),
           ],
         ),
@@ -83,6 +85,27 @@ final GoRouter appRouter = GoRouter(
       path: '/presentation/edit/:id',
       builder: (context, state) =>
           CreatePresentationPage(presentationId: state.pathParameters['id']),
+    ),
+    GoRoute(
+      path: '/host/session',
+      builder: (context, state) => const HostSessionPage(),
+    ),
+    GoRoute(
+      path: '/host/control/:id',
+      builder: (context, state) =>
+          HostControlPage(presentationId: state.pathParameters['id']!),
+    ),
+    GoRoute(
+      path: '/display/entry',
+      builder: (context, state) => const DisplayEntryPage(),
+    ),
+    GoRoute(
+      path: '/display/scan',
+      builder: (context, state) => const DisplayScanPage(),
+    ),
+    GoRoute(
+      path: '/display/session',
+      builder: (context, state) => const DisplaySessionPage(),
     ),
     GoRoute(
       path: '/presentation/session/:id',

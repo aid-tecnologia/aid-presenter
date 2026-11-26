@@ -20,6 +20,12 @@ class DriftPresentationRepository implements PresentationRepository {
   }
 
   @override
+  Future<List<Presentation>> getAll() => _database
+      .select(_database.presentationEntries)
+      .map(_mapPresentation)
+      .get();
+
+  @override
   Future<Presentation?> getById(String id) async {
     final query = _database.select(_database.presentationEntries)
       ..where((table) => table.id.equals(id));

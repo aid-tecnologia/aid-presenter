@@ -76,7 +76,9 @@ class ProtocolSession {
   PairingCredentials createPairing({String? sessionId}) {
     final random = Random.secure();
     final bytes = List<int>.generate(16, (_) => random.nextInt(256));
-    final secret = base64Encode(bytes);
+    final secret = bytes
+        .map((byte) => byte.toRadixString(16).padLeft(2, '0'))
+        .join();
     final id = sessionId ?? 'session-${DateTime.now().millisecondsSinceEpoch}';
 
     final digest = sha256.convert(utf8.encode('$id:$secret')).bytes;

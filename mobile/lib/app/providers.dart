@@ -7,6 +7,8 @@ import 'package:aid_presenter/domain/repositories/media_asset_repository.dart';
 import 'package:aid_presenter/domain/repositories/presentation_repository.dart';
 import 'package:aid_presenter/domain/usecases/presentation_engine.dart';
 import 'package:aid_presenter/features/library/import_media_service.dart';
+import 'package:aid_presenter/infrastructure/transport/wifi/wifi_display_client.dart';
+import 'package:aid_presenter/infrastructure/transport/wifi/wifi_host_session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final databaseProvider = Provider<db.AppDatabase>((ref) {
@@ -34,6 +36,22 @@ final presentationsProvider = StreamProvider<List<Presentation>>(
 final importServiceProvider = Provider<ImportMediaService>(
   (ref) => ImportMediaService(ref.watch(mediaRepositoryProvider)),
 );
+
+final hostSessionProvider = Provider<WifiHostSession>((ref) {
+  final session = WifiHostSession();
+  ref.onDispose(() {
+    session.dispose();
+  });
+  return session;
+});
+
+final displayClientProvider = Provider<WifiDisplayClient>((ref) {
+  final client = WifiDisplayClient();
+  ref.onDispose(() {
+    client.dispose();
+  });
+  return client;
+});
 
 /// Carrega uma apresentação e constrói o motor com a sequência de slides.
 final presentationEngineProvider =
