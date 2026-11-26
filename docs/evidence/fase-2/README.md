@@ -9,7 +9,8 @@ Dispositivo: Moto Z3 Play (Android 9, API 28).
 - A página do PDF foi renderizada em tela cheia com proporção preservada via `PdfPageRenderer`. Evidência: `01-slide-pdf.png`.
 - `wakelock_plus` foi ativado ao entrar na apresentação.
 - Testes unitários cobrem avanço, retrocesso, troca de arquivo, `goto`, pausa e `applySync`.
+- A barra de controles foi corrigida: AppBar simplificada com Anterior/Próximo, grade, pausa, contador `2/3` e cronômetro. O botão Próximo avançou da página 1 para a 2 e o botão Pausa exibiu “Apresentação pausada”. Ao reabrir, a apresentação retomou no slide 2/3, confirmando a persistência do `lastSlideIndex`.
 
 ## Pendência
 
-A barra de controles visuais não foi exibida corretamente no Moto Z3 Play durante a validação. A lógica de navegação está implementada e testada, mas a interface da tela de apresentação precisa de ajuste antes de considerar a Fase 2 totalmente validada em dispositivo.
+Teste explícito com Wi-Fi e dados móveis desligados.

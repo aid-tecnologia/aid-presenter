@@ -369,9 +369,9 @@ Uma apresentação completa deverá funcionar no próprio dispositivo, sem qualq
 
 - [x] Abrir apresentação no Moto Z3 Play e renderizar PDF/imagem em tela cheia com proporção preservada.
 - [x] Confirmar contador e cronômetro na tela de apresentação.
-- [ ] Confirmar navegação pelos controles visuais no dispositivo: a barra de controle apresentou problema de renderização no Moto Z3 Play (pendência registrada); a lógica está coberta por testes unitários.
+- [x] Confirmar navegação pelos controles visuais no dispositivo: barra simplificada na AppBar com Anterior/Próximo, grade, pausa, contador e cronômetro; avanço de página 1 para 2 e pausa validados no Moto Z3 Play.
+- [x] Fechar e reabrir confirmando a retomada no último slide (retomou no slide 2/3).
 - [ ] Reproduzir com Wi-Fi e dados móveis desligados.
-- [ ] Fechar e reabrir confirmando a retomada no último slide.
 
 ### Entregáveis
 

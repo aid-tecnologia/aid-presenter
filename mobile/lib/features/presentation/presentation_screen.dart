@@ -147,29 +147,20 @@ class _PresentationScreenState extends ConsumerState<PresentationScreen> {
 
       return Scaffold(
         appBar: AppBar(
-          automaticallyImplyLeading: false,
           backgroundColor: Colors.black54,
           foregroundColor: Colors.white,
-          title: Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.arrow_back),
-                onPressed: () => context.go('/'),
-              ),
-              Expanded(
-                child: Text(
-                  engine.presentation.name,
-                  style: const TextStyle(color: Colors.white),
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ),
-              Text(
-                '${engine.index + 1} / ${engine.total}  $_clock',
-                style: const TextStyle(color: Colors.white),
-              ),
-            ],
+          title: Text(
+            '${engine.index + 1}/${engine.total}  ·  $_clock  ·  ${engine.presentation.name}',
+            style: const TextStyle(color: Colors.white, fontSize: 18),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
           actions: [
+            IconButton(
+              tooltip: 'Anterior',
+              icon: const Icon(Icons.skip_previous),
+              onPressed: engine.hasPrevious ? engine.previous : null,
+            ),
             IconButton(
               tooltip: 'Ver slides',
               icon: const Icon(Icons.grid_view),
@@ -180,11 +171,11 @@ class _PresentationScreenState extends ConsumerState<PresentationScreen> {
               icon: Icon(engine.paused ? Icons.play_arrow : Icons.pause),
               onPressed: engine.togglePause,
             ),
-            FilledButton(
+            IconButton(
+              tooltip: 'Próximo',
+              icon: const Icon(Icons.skip_next),
               onPressed: engine.hasNext ? engine.next : null,
-              child: const Text('Próximo'),
             ),
-            const SizedBox(width: AppSpacing.sm),
           ],
         ),
         body: Stack(
