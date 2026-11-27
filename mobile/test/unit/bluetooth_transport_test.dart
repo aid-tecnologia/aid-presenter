@@ -17,12 +17,15 @@ void main() {
         }
       });
 
-  test('BluetoothTransport não suporta transferência de arquivos', () async {
-    final transport = BluetoothTransport();
-    addTearDown(transport.dispose);
+  test(
+    'BluetoothTransport declara suporte a transferência em blocos',
+    () async {
+      final transport = BluetoothTransport();
+      addTearDown(transport.dispose);
 
-    expect(transport.capabilities.supportsFileTransfer, isFalse);
-    expect(transport.capabilities.maxMessageBytes, 4 * 1024);
-    expect(await transport.isEnabled(), isTrue);
-  });
+      expect(transport.capabilities.supportsFileTransfer, isTrue);
+      expect(transport.capabilities.maxMessageBytes, 4 * 1024);
+      expect(await transport.isEnabled(), isTrue);
+    },
+  );
 }

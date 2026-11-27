@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -9,6 +10,7 @@ import 'package:aid_presenter/shared/protocols/presentation_message.dart';
 import 'package:aid_presenter/shared/protocols/transport_contract.dart'
     as proto;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -49,6 +51,11 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
       case PresentationEvent.presentationChanged:
         final json = Map<String, dynamic>.from(message.payload as Map);
         final descriptor = PresentationDescriptor.fromJson(json);
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString(
+          'last_presentation_descriptor',
+          jsonEncode(descriptor.toJson()),
+        );
         setState(() {
           _descriptor = descriptor;
           _index = descriptor.initialIndex;

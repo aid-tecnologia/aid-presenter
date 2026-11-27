@@ -665,8 +665,8 @@ HOST e DISPLAY deverão funcionar em uma rede criada pelo ponto de acesso do cel
 - [x] Validar RFCOMM no Android (UUID SPP padrão e escuta via `listenUsingRfcommWithServiceRecord`).
 - [x] Desenvolver integração nativa Kotlin via MethodChannel/EventChannels.
 - [x] Validar pareamento em dispositivos reais: HOST e DISPLAY listam o outro aparelho pareado após corrigir a checagem de permissão por API.
-- [x] Implementar transporte de comandos (`BluetoothTransport` com `PresentationTransport`).
-- [x] Implementar transferência de pequenos blocos (uma mensagem por linha, limite de 4 KB).
+- [x] Implementar transporte de comandos e arquivos (`BluetoothTransport` com `PresentationTransport`).
+- [x] Implementar transferência de arquivos em blocos de 2 KB com base64 e validação SHA-256 no DISPLAY.
 - [x] Heartbeat de 10 s no HOST e reconexão automática no DISPLAY adicionados após queda do link RFCOMM observada em dispositivo.
 
 ### Diretriz
@@ -689,7 +689,7 @@ O celular deverá controlar a navegação do tablet por Bluetooth, sem necessida
 ### Validação
 
 - [x] Com Bluetooth como único meio, o celular controlou o contador do tablet (validação manual do usuário, confirmada por capturas).
-- [x] Confirmar que a limitação de arquivos grandes está clara na interface e no ADR.
+- [x] Confirmar que a limitação de arquivos grandes está clara na interface e no ADR; transferência em blocos permite apresentação autônoma por Bluetooth.
 - [x] Registrar a decisão da POC: manter Bluetooth como transporte de comandos/metadados, sem transferência de arquivos.
 
 ### Entregáveis

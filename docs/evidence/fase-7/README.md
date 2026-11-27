@@ -26,3 +26,9 @@ flutter test --timeout 30s
 ```
 
 25 testes passando; `flutter analyze` limpo.
+
+## Apresentação autônoma por Bluetooth
+
+Para atender ao requisito de que cada conexão funcione sem depender da outra, o HOST agora envia a apresentação completa pelo RFCOMM: `PRESENTATION_CHANGED` com os metadados, blocos de 2 KB em base64 (`TRANSFER_PROGRESS`) e `TRANSFER_COMPLETE` por arquivo. O DISPLAY remonta os blocos, valida SHA-256, grava no cache e renderiza os slides usando o descriptor recebido. `BluetoothTransport.supportsFileTransfer` passou a `true`.
+
+Validação dessa transferência em dispositivo ainda pendente: repetir o pareamento manual, iniciar o servidor, tocar em **Iniciar apresentação (envia arquivos)** no celular e conferir o slide no tablet.

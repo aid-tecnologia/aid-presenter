@@ -49,7 +49,7 @@ class BluetoothTransport implements proto.PresentationTransport {
   @override
   proto.TransportCapabilities get capabilities =>
       const proto.TransportCapabilities(
-        supportsFileTransfer: false,
+        supportsFileTransfer: true,
         maxMessageBytes: 4 * 1024,
       );
 
