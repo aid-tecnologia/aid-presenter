@@ -664,7 +664,7 @@ HOST e DISPLAY deverão funcionar em uma rede criada pelo ponto de acesso do cel
 - [x] Realizar prova de conceito de Bluetooth Classic: servidor RFCOMM criado no Moto Z3 Play (log `RFCOMM_CreateConnection`).
 - [x] Validar RFCOMM no Android (UUID SPP padrão e escuta via `listenUsingRfcommWithServiceRecord`).
 - [x] Desenvolver integração nativa Kotlin via MethodChannel/EventChannels.
-- [ ] Validar descoberta e pareamento em dispositivos reais (sem dispositivos pareados durante o teste; requer pareamento manual).
+- [x] Validar pareamento em dispositivos reais: HOST e DISPLAY listam o outro aparelho pareado após corrigir a checagem de permissão por API.
 - [x] Implementar transporte de comandos (`BluetoothTransport` com `PresentationTransport`).
 - [x] Implementar transferência de pequenos blocos (uma mensagem por linha, limite de 4 KB).
 - [ ] Validar sincronização e reconexão sobre Bluetooth especificamente (cobertas no protocolo/Wi-Fi).
@@ -688,7 +688,7 @@ O celular deverá controlar a navegação do tablet por Bluetooth, sem necessida
 
 ### Validação
 
-- [ ] Com Bluetooth como único meio, navegar slides no tablet a partir do celular — pendente de pareamento manual dos dispositivos.
+- [ ] Com Bluetooth como único meio, navegar slides no tablet a partir do celular — pendente apenas da interação manual na folha de comandos (a automação de toque via ADB não foi confiável).
 - [x] Confirmar que a limitação de arquivos grandes está clara na interface e no ADR.
 - [x] Registrar a decisão da POC: manter Bluetooth como transporte de comandos/metadados, sem transferência de arquivos.
 

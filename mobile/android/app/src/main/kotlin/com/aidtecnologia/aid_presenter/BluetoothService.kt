@@ -50,9 +50,14 @@ class BluetoothService(
         })
     }
 
-    private fun hasPermission(): Boolean =
-        context.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) ==
+    private fun hasPermission(): Boolean {
+        // BLUETOOTH_CONNECT só existe a partir do Android 12 (API 31).
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.S) {
+            return true
+        }
+        return context.checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT) ==
             PackageManager.PERMISSION_GRANTED
+    }
 
     private val adapter: BluetoothAdapter? get() = BluetoothAdapter.getDefaultAdapter()
 

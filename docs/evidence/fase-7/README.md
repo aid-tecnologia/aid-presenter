@@ -8,9 +8,13 @@
 - `BluetoothTransport` implementa `PresentationTransport`, declara `supportsFileTransfer = false` e usa mensagens de uma linha com limite de 4 KB.
 - ADR 0006 registra a decisão: Bluetooth apenas para comandos/metadados; arquivos grandes continuam por Wi-Fi.
 
+## Pareamento e permissão
+
+Após o pareamento manual pelo usuário, o HOST vê `M8_4G` e o DISPLAY vê `Moto Z3 Play`. Inicialmente a lista no app ainda vinha vazia porque a checagem de `BLUETOOTH_CONNECT` (permissão introduzida no Android 12) era feita também no Android 10; a verificação agora só ocorre em API 31+. A tela `Bluetooth DISPLAY` passou a listar o celular pareado corretamente.
+
 ## Pendência
 
-Não havia dispositivos pareados (`bondedDevices` vazio) durante a validação, portanto não foi possível concluir a troca de comandos HOST → DISPLAY por Bluetooth. É necessário parear manualmente os dois aparelhos nas configurações do Android e repetir: HOST inicia o servidor, DISPLAY seleciona o celular pareado, HOST envia Próximo/Ir para slide e o DISPLAY deve atualizar o contador.
+A troca de comandos ponta a ponta (HOST envia Próximo/Ir para slide → DISPLAY atualiza o contador) não foi concluída por limitações na automação de toque via ADB na folha de opções do celular. O servidor RFCOMM foi criado com sucesso e o cliente já lista o dispositivo pareado; falta apenas repetir a sequência com interação manual na tela.
 
 ## Comando
 

@@ -121,16 +121,18 @@ class DevicesPage extends ConsumerWidget {
                 leading: const Icon(Icons.phone_android),
                 title: const Text('Criar sessão (HOST)'),
                 onTap: () {
+                  final router = GoRouter.of(context);
                   Navigator.pop(context);
-                  context.push('/bluetooth/host');
+                  router.push('/bluetooth/host');
                 },
               ),
               ListTile(
                 leading: const Icon(Icons.tablet_android),
                 title: const Text('Entrar como DISPLAY'),
                 onTap: () {
+                  final router = GoRouter.of(context);
                   Navigator.pop(context);
-                  context.push('/bluetooth/display');
+                  router.push('/bluetooth/display');
                 },
               ),
             ],
@@ -172,8 +174,9 @@ class DevicesPage extends ConsumerWidget {
                   'Este dispositivo controla a apresentação',
                 ),
                 onTap: () {
+                  final router = GoRouter.of(context);
                   Navigator.pop(context);
-                  context.push('/host/session');
+                  router.push('/host/session');
                 },
               ),
               ListTile(
@@ -181,8 +184,9 @@ class DevicesPage extends ConsumerWidget {
                 title: const Text('Entrar como DISPLAY'),
                 subtitle: const Text('Este dispositivo exibe a apresentação'),
                 onTap: () {
+                  final router = GoRouter.of(context);
                   Navigator.pop(context);
-                  context.push('/display/entry');
+                  router.push('/display/entry');
                 },
               ),
             ],
