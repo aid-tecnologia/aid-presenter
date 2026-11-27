@@ -705,6 +705,21 @@ O celular deverá controlar a navegação do tablet por Bluetooth, sem necessida
 
 **Objetivo:** permitir que HOST e DISPLAY se comuniquem mesmo em redes diferentes.
 
+### Divisão em cortes
+
+A Fase 8 será entregue em cortes incrementais. Cada corte terá testes, validação e entregáveis próprios, permitindo parar em qualquer ponto com algo funcional:
+
+| Corte | Escopo | Entregável |
+|---|---|---|
+| 8.1 | Servidor Relay Ktor: health check, salas/códigos/tokens em memória, gateway WebSocket com o envelope v1 | `relay/` compilando, testes passando, servidor rodando localmente |
+| 8.2 | `RelayTransport` no app e UI: HOST cria sala, DISPLAY informa o código, conexão WebSocket | HOST e DISPLAY conectados ao Relay local em dispositivo |
+| 8.3 | Comandos e sincronização pelo Relay (codec da Fase 3, heartbeat, `SYNC_STATE`) | Contador de slides avançando via Relay em dispositivo |
+| 8.4 | Transferência de arquivos em blocos pelo WebSocket do Relay | Slide recebido e renderizado no DISPLAY via Relay |
+| 8.5 | TTL de sessões/tokens/arquivos, reconexão e fallback para transportes locais | Testes de expiração/fallback e validação em dispositivo |
+| 8.6 | Preparação para deploy: config por ambiente, `wss://`, URL base e instruções | Servidor pronto para publicar |
+
+O primeiro corte usa memória e disco local (sem PostgreSQL/S3). Persistência e storage compatível com S3 entram nos cortes 8.5/8.6 **sem alterar o contrato do protocolo**.
+
 ### Arquitetura
 
 Backend independente:
@@ -766,6 +781,38 @@ Dois dispositivos em redes distintas deverão conseguir estabelecer uma sessão 
 - Gateway WebSocket, Session Manager, gestão de salas/tokens e armazenamento temporário.
 - `RelayTransport` no aplicativo com fallback local.
 - Testes de integração e resultado da validação em redes distintas.
+
+### 8.1 — Núcleo do servidor Relay
+
+**Objetivo:** ter um servidor Ktor autônomo, rodando localmente, capaz de criar salas, autenticar HOST/DISPLAY e retransmitir mensagens do protocolo v1 entre eles.
+
+#### Funcionalidades
+
+- [x] Projeto Gradle/Kotlin em `relay/` com wrapper e plugin Ktor.
+- [x] Endpoint `GET /health` para checagem de disponibilidade.
+- [x] `POST /rooms` cria sala com código temporário e token do HOST.
+- [x] `POST /rooms/{code}/authorize` emite token de curta duração para o DISPLAY.
+- [x] Gateway WebSocket `/ws?role=host|display&token=...` valida token e associa a sala.
+- [x] Retransmissão do envelope v1 sem alterar `version`, `sessionId`, `deviceId`, `sessionToken`, `sequence`, `timestamp` e `payload`.
+- [x] Rejeição de token inválido/expirado e de sala inexistente.
+- [x] Limpeza periódica de salas expiradas.
+
+#### Testes
+
+- Unitários: geração de código, emissão/validação de tokens, expiração de salas.
+- Integração (Ktor test host): health, criação de sala, autorização do DISPLAY, WebSocket HOST↔DISPLAY, rejeição de token inválido.
+
+#### Validação
+
+- `./gradlew test` passando em `relay/`.
+- `./gradlew run` iniciando o servidor em `http://localhost:8080`.
+- `curl` no health e chamadas REST respondendo conforme o contrato.
+
+#### Entregáveis
+
+- Serviço Relay em `relay/` (Kotlin + Ktor), compilando e testado.
+- Gateway WebSocket, Session Manager e gestão de salas/tokens em memória.
+- Evidências em `docs/evidence/fase-8/8.1/`.
 
 ---
 
