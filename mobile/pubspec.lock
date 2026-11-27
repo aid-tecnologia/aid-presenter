@@ -797,6 +797,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "4.1.0"
+  quds_office_engine:
+    dependency: "direct main"
+    description:
+      name: quds_office_engine
+      sha256: "406f9df43f9a6f8ffd389778474c1faa76eed3e493c53e95b11674d3e9cd0e70"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.5.1"
   recase:
     dependency: transitive
     description:

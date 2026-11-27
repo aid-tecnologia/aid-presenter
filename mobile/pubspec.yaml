@@ -44,6 +44,7 @@ dependencies:
   shelf: ^1.4.3
   shelf_web_socket: ^3.0.0
   pdfrx: ^3.1.0
+  quds_office_engine: ^1.5.1
   file_picker: ^13.4.1
   qr_flutter: ^4.1.0
   mobile_scanner: ^7.5.0
@@ -77,6 +78,7 @@ flutter:
 
   assets:
     - assets/pocs/sample.pdf
+    - assets/fonts/Roboto-Regular.ttf
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

@@ -964,15 +964,30 @@ Dois dispositivos em redes distintas deverão conseguir estabelecer uma sessão 
 
 **Objetivo:** ampliar os formatos e a experiência de apresentação.
 
+### Divisão em cortes
+
+| Corte | Escopo | Entregável |
+|---|---|---|
+| 9.1 | Pesquisa de opções/licenças e decisão documentada de PPTX | ADR 0007 com estratégia e limitações |
+| 9.2 | POC de conversão PPTX → PDF com arquivos de referência e comparação visual | Conversor provado em teste, com relatório de fidelidade |
+| 9.3 | Integração no app: importar `.pptx`, converter para PDF e apresentar | Regressão PDF/imagem intacta + validação em dispositivo |
+| 9.4 | Anotações do apresentador (por slide, persistidas) | Testes + validação em dispositivo |
+| 9.5 | Cronômetro avançado (tempo por slide e alertas) | Testes + validação em dispositivo |
+| 9.6 | Histórico de apresentações (listar, filtrar, retomar) | Testes + validação em dispositivo |
+| 9.7 | Acessibilidade e golden tests (semântica, contraste, regressão) | Testes de acessibilidade e golden passando |
+| 9.8 | Múltiplos displays (avaliar viabilidade antes de prometer) | Decisão documentada, POC se viável |
+
+Cada corte terá testes, validação e entregáveis próprios. A estratégia de PPTX será decidida antes de qualquer promessa de compatibilidade com animações/transições.
+
 ### PowerPoint
 
-- [ ] Pesquisar opções de renderização PPTX.
-- [ ] Avaliar bibliotecas e licenças.
-- [ ] Realizar prova de conceito.
-- [ ] Validar fidelidade visual.
-- [ ] Validar imagens, fontes e elementos.
-- [ ] Avaliar conversão para PDF.
-- [ ] Definir estratégia de suporte.
+- [x] Pesquisar opções de renderização PPTX.
+- [x] Avaliar bibliotecas e licenças.
+- [x] Realizar prova de conceito (conversão PPTX → PDF com 3 arquivos de referência).
+- [x] Validar fidelidade visual (parcial: texto/tabelas OK; transparência e cores de tema limitadas).
+- [x] Validar imagens, fontes e elementos (limitações documentadas em `docs/evidence/fase-9/9.2/`).
+- [x] Avaliar conversão para PDF (aprovada para suporte limitado, pendente revisão do dono do produto).
+- [x] Definir estratégia de suporte (ADR 0007 — conversão PPTX → PDF no dispositivo).
 
 Não prometer compatibilidade completa com animações e transições do PowerPoint antes dessa validação.
 
