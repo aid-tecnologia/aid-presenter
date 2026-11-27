@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:aid_presenter/app/providers.dart';
 import 'package:aid_presenter/infrastructure/transport/relay/relay_transport.dart';
+import 'package:aid_presenter/shared/protocols/presentation_message.dart';
 import 'package:aid_presenter/shared/protocols/transport_contract.dart'
     as proto;
 import 'package:flutter/services.dart';
@@ -23,9 +24,13 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
   final _urlController = TextEditingController(
     text: RelayTransport.defaultBaseUrl,
   );
+  final _indexController = TextEditingController(text: '0');
   RelayRoom? _room;
   String? _error;
+  String _lastCommand = 'Nenhum';
+  int _index = 0;
   bool _busy = false;
+  Timer? _syncTimer;
 
   @override
   void initState() {
@@ -36,12 +41,50 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
         setState(() => _urlController.text = saved);
       }
     });
+    _syncTimer = Timer.periodic(const Duration(seconds: 10), (_) {
+      unawaited(_sendSync());
+    });
   }
 
   @override
   void dispose() {
+    _syncTimer?.cancel();
     _urlController.dispose();
+    _indexController.dispose();
     super.dispose();
+  }
+
+  Future<void> _sendSync() async {
+    if (_room == null) return;
+    try {
+      await ref
+          .read(relayTransportProvider)
+          .sendEvent(PresentationEvent.syncState, payload: {'index': _index});
+    } on Object {
+      // Sem conexão: o próximo ciclo tenta novamente.
+    }
+  }
+
+  Future<void> _sendCommand(PresentationEvent type) async {
+    switch (type) {
+      case PresentationEvent.slideNext:
+        _index++;
+      case PresentationEvent.slidePrevious:
+        if (_index > 0) _index--;
+      case PresentationEvent.slideGoto:
+        _index = int.tryParse(_indexController.text) ?? 0;
+        if (_index < 0) _index = 0;
+      default:
+        break;
+    }
+    final transport = ref.read(relayTransportProvider);
+    try {
+      await transport.sendEvent(type, index: _index);
+      await _sendSync();
+      if (mounted) setState(() => _lastCommand = type.wireName);
+    } on Object catch (error) {
+      if (mounted) setState(() => _error = error.toString());
+    }
   }
 
   Future<void> _create() async {
@@ -139,6 +182,42 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
                     ),
                   ),
                 ),
+                const SizedBox(height: AppSpacing.md),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () =>
+                            _sendCommand(PresentationEvent.slidePrevious),
+                        child: const Text('Anterior'),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () =>
+                            _sendCommand(PresentationEvent.slideNext),
+                        child: const Text('Próximo'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  controller: _indexController,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'Índice do slide',
+                    border: OutlineInputBorder(),
+                  ),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                OutlinedButton(
+                  onPressed: () => _sendCommand(PresentationEvent.slideGoto),
+                  child: const Text('Ir para slide'),
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text('Último comando: $_lastCommand · Slide $_index'),
               ],
               if (_error != null)
                 Padding(

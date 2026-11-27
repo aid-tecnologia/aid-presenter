@@ -844,6 +844,32 @@ Dois dispositivos em redes distintas deverão conseguir estabelecer uma sessão 
 - `RelayTransport`, providers, rotas e telas HOST/DISPLAY no app.
 - Evidências em `docs/evidence/fase-8/8.2/`.
 
+### 8.3 — Comandos e sincronização pelo Relay
+
+**Objetivo:** o HOST controla o índice de slides do DISPLAY usando o mesmo protocolo v1, agora sobre o Relay.
+
+#### Funcionalidades
+
+- [x] HOST envia `SLIDE_NEXT`, `SLIDE_PREVIOUS` e `SLIDE_GOTO` pelo `RelayTransport`.
+- [x] HOST envia `SYNC_STATE` após cada comando e a cada 10 s (mantém o vínculo e corrige perdas).
+- [x] DISPLAY trata os comandos, guarda o último evento recebido e atualiza o contador.
+- [x] DISPLAY renderiza o slide do cache local enquanto a transferência de arquivos pelo Relay não é entregue (8.4).
+
+#### Testes
+
+- Unitários e de integração existentes do protocolo continuam passando com o novo transporte.
+
+#### Validação
+
+- `flutter analyze` limpo e `flutter test` passando.
+- Com HOST e DISPLAY na sala `QK3XHF`, três `SLIDE_NEXT` levaram o DISPLAY a `Slide 3` com `Última mensagem: SYNC_STATE`.
+- `SLIDE_GOTO` com índice 1 levou o DISPLAY a `Slide 1` e renderizou `AID POC - pagina 2`.
+
+#### Entregáveis
+
+- Comandos e sincronização no app pelo Relay.
+- Evidências em `docs/evidence/fase-8/8.3/`.
+
 ---
 
 ## Fase 9 — PowerPoint e recursos avançados
