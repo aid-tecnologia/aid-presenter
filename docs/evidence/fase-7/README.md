@@ -33,4 +33,10 @@ Para atender ao requisito de que cada conexão funcione sem depender da outra, o
 
 Durante a validação, o DISPLAY abria a tela sem mostrar o celular pareado embora o `bondedDevices()` nativo retornasse 1 dispositivo. A causa era o layout da lista (`ListView` horizontal dentro de `SizedBox(height: 64)`), que não renderizava o botão; a seleção foi movida para uma seção visível no topo com `Wrap`. Evidência: `06-display-dispositivos.png`.
 
-Validação da transferência de arquivos em dispositivo ainda pendente: repetir o pareamento manual, iniciar o servidor, tocar em **Iniciar apresentação (envia arquivos)** no celular, selecionar **Moto Z3 Play** no tablet e conferir o slide recebido.
+## Estado da conexão ao reabrir a tela
+
+Durante a validação da transferência, o tablet exibia `connected · HEARTBEAT` e o slide recebido, enquanto o celular mostrava `idle` porque a tela HOST tinha sido fechada e reaberta: o `StreamBuilder` usava `initialData: idle` e o evento `connected` já havia sido emitido (stream broadcast não repete eventos antigos). `BluetoothTransport` agora retém `lastConnectionState` e ambas as telas o usam como estado inicial. Evidência: `07-host-connected-reentry.png`.
+
+## Transferência de arquivos validada
+
+A apresentação **Conexoes_que_movemv** foi enviada pelo RFCOMM: o tablet renderizou `AID POC - pagina 1` e exibiu `963f0f88-aa07-4589-9813-f2f8a2eed43e recebido e validado`, com ambos os lados em `connected`. Evidência: `08-display-slide-bluetooth.png`.
