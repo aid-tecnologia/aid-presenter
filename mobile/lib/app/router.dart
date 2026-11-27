@@ -2,10 +2,12 @@ import 'package:go_router/go_router.dart';
 
 import '../core/widgets/placeholder_page.dart';
 import '../features/display/bluetooth_display_page.dart';
+import '../features/display/relay_display_page.dart';
 import '../features/display/display_entry_page.dart';
 import '../features/display/display_session_page.dart';
 import '../features/home/home_page.dart';
 import '../features/host/bluetooth_host_page.dart';
+import '../features/host/relay_host_page.dart';
 import '../features/host/devices_page.dart';
 import '../features/host/host_control_page.dart';
 import '../features/host/host_session_page.dart';
@@ -95,6 +97,14 @@ final GoRouter appRouter = GoRouter(
     GoRoute(
       path: '/bluetooth/display',
       builder: (context, state) => const BluetoothDisplayPage(),
+    ),
+    GoRoute(
+      path: '/relay/host',
+      builder: (context, state) => const RelayHostPage(),
+    ),
+    GoRoute(
+      path: '/relay/display',
+      builder: (context, state) => const RelayDisplayPage(),
     ),
     GoRoute(
       path: '/host/session',

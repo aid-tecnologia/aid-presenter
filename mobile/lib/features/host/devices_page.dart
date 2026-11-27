@@ -80,12 +80,13 @@ class DevicesPage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              const Card(
+              Card(
                 child: ListTile(
-                  leading: Icon(Icons.public),
-                  title: Text('Internet'),
-                  subtitle: Text('Em breve'),
-                  enabled: false,
+                  leading: const Icon(Icons.public),
+                  title: const Text('Internet'),
+                  subtitle: const Text('VIA RELAY — MESMA REDE OU REDES DISTINTAS'),
+                  trailing: const Icon(Icons.arrow_forward),
+                  onTap: () => _showRelaySheet(context),
                 ),
               ),
             ],
@@ -133,6 +134,53 @@ class DevicesPage extends ConsumerWidget {
                   final router = GoRouter.of(context);
                   Navigator.pop(context);
                   router.push('/bluetooth/display');
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showRelaySheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Conectar pelo Relay',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              const Text(
+                '1. Os dois dispositivos precisam de conexão com a internet.\n'
+                '2. No celular, crie uma sala e copie o código.\n'
+                '3. No tablet, informe o código e entre na sala.\n'
+                '4. Comandos e slides trafegam pelo Relay.',
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              ListTile(
+                leading: const Icon(Icons.phone_android),
+                title: const Text('Criar sessão (HOST)'),
+                onTap: () {
+                  final router = GoRouter.of(context);
+                  Navigator.pop(context);
+                  router.push('/relay/host');
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.tablet_android),
+                title: const Text('Entrar como DISPLAY'),
+                onTap: () {
+                  final router = GoRouter.of(context);
+                  Navigator.pop(context);
+                  router.push('/relay/display');
                 },
               ),
             ],

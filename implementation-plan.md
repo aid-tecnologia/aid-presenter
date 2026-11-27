@@ -814,6 +814,36 @@ Dois dispositivos em redes distintas deverão conseguir estabelecer uma sessão 
 - Gateway WebSocket, Session Manager e gestão de salas/tokens em memória.
 - Evidências em `docs/evidence/fase-8/8.1/`.
 
+### 8.2 — Transporte e ingresso no app
+
+**Objetivo:** HOST e DISPLAY conseguem criar/entrar em uma sala do Relay e estabelecer a conexão WebSocket em dispositivos reais.
+
+#### Funcionalidades
+
+- [x] `RelayTransport` implementando `PresentationTransport`.
+- [x] `POST /rooms` e `POST /rooms/{code}/authorize` pelo transporte.
+- [x] Conexão WebSocket com `role` e token, convertendo `http` → `ws` e `https` → `wss`.
+- [x] Envio e recebimento do envelope v1 pelo canal.
+- [x] Estado de conexão retido para reabertura da tela.
+- [x] Tela HOST: cria sala, mostra e copia o código.
+- [x] Tela DISPLAY: informa o código e entra na sala.
+- [x] Opção “Internet” ativa na tela de dispositivos.
+- [x] Endereço do Relay configurável e persistido (padrão local).
+
+#### Testes
+
+- Unitários: capacidades, normalização da URL, criação/autorização de sala e tradução de erros HTTP.
+
+#### Validação
+
+- `flutter analyze` limpo e `flutter test` passando.
+- APK instalado nos dois aparelhos; HOST cria sala e conecta; DISPLAY informa o código e conecta.
+
+#### Entregáveis
+
+- `RelayTransport`, providers, rotas e telas HOST/DISPLAY no app.
+- Evidências em `docs/evidence/fase-8/8.2/`.
+
 ---
 
 ## Fase 9 — PowerPoint e recursos avançados

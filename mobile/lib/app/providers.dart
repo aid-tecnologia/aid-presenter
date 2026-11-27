@@ -8,6 +8,7 @@ import 'package:aid_presenter/domain/repositories/presentation_repository.dart';
 import 'package:aid_presenter/domain/usecases/presentation_engine.dart';
 import 'package:aid_presenter/features/library/import_media_service.dart';
 import 'package:aid_presenter/infrastructure/transport/bluetooth/bluetooth_transport.dart';
+import 'package:aid_presenter/infrastructure/transport/relay/relay_transport.dart';
 import 'package:aid_presenter/infrastructure/transport/wifi/wifi_display_client.dart';
 import 'package:aid_presenter/infrastructure/transport/wifi/wifi_host_session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -56,6 +57,14 @@ final displayClientProvider = Provider<WifiDisplayClient>((ref) {
 
 final bluetoothTransportProvider = Provider<BluetoothTransport>((ref) {
   final transport = BluetoothTransport();
+  ref.onDispose(() {
+    transport.dispose();
+  });
+  return transport;
+});
+
+final relayTransportProvider = Provider<RelayTransport>((ref) {
+  final transport = RelayTransport();
   ref.onDispose(() {
     transport.dispose();
   });
