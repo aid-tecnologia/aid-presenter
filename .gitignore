@@ -24,6 +24,7 @@ local.properties
 
 # Kotlin / Relay
 relay/build/
+relay/bin/
 relay/.gradle/
 
 # IDEs
