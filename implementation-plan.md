@@ -1001,6 +1001,32 @@ Já entregues no MVP por aparecerem nas specs das fases iniciais: pré-visualiza
 - [ ] Histórico de apresentações.
 - [ ] Melhorias de acessibilidade.
 
+### 9.3 — Importação de PPTX no app
+
+**Objetivo:** permitir importar `.pptx` pelo SAF, convertendo para PDF no dispositivo e reaproveitando todo o pipeline já validado.
+
+#### Funcionalidades
+
+- [x] `ImportMediaService` aceita `pptx`, converte com `PptxConverter` e grava o PDF resultante.
+- [x] Metadados coerentes: tipo PDF, nome com extensão `.pdf`, páginas e SHA-256 do arquivo convertido.
+- [x] Aviso explícito na biblioteca e SnackBar após importar PPTX sobre a fidelidade parcial.
+- [x] `FileStorage.writeBytes` para arquivos já processados.
+
+#### Testes
+
+- Integração: importar PPTX de referência gera PDF com metadados coerentes; importar PDF não conta como conversão.
+- Regressão: fluxo de PDF/imagens existente continua passando.
+
+#### Validação
+
+- `flutter analyze` limpo e 40 testes passando.
+- No M8 4G, `teste-pptx.pptx` foi importado e apareceu como `teste-pptx.pdf · 1 páginas · 7 KB`; ao abrir, o slide renderizou corretamente conforme a fidelidade documentada.
+
+#### Entregáveis
+
+- Importação de PPTX com aviso de limitações.
+- Evidências em `docs/evidence/fase-9/9.3/`.
+
 ### Critério de conclusão
 
 A estratégia de suporte a PPTX deverá estar decidida e documentada, com a POC aprovada ou explicitamente descontinuada. Os recursos adicionais entregues deverão ter testes e validação registrados.

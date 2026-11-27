@@ -32,10 +32,21 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
   Future<void> _import() async {
     setState(() => _importing = true);
     try {
-      await ref.read(importServiceProvider).pickAndImport();
+      final service = ref.read(importServiceProvider);
+      await service.pickAndImport();
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('Arquivos importados')));
+        if (service.lastPptxConversions > 0) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'PPTX convertido para PDF. Alguns elementos podem mudar de aparência.',
+              ),
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context)
+              .showSnackBar(const SnackBar(content: Text('Arquivos importados')));
+        }
       }
     } catch (error) {
       if (mounted) {
@@ -211,6 +222,15 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
                     _importing ? 'Importando arquivos…' : 'Importar arquivos',
                   ),
                 ),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Text(
+                'PPTX é convertido em PDF com fidelidade parcial: cores de tema '
+                'e imagens com transparência podem mudar.',
+                style: Theme.of(context).textTheme.bodySmall,
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
