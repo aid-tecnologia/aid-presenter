@@ -181,7 +181,7 @@ class _BluetoothHostPageState extends ConsumerState<BluetoothHostPage> {
             children: [
               StreamBuilder<proto.ConnectionState>(
                 stream: transport.connectionState,
-                initialData: proto.ConnectionState.idle,
+                initialData: transport.lastConnectionState,
                 builder: (context, snapshot) => Card(
                   child: ListTile(
                     leading: const Icon(Icons.bluetooth),

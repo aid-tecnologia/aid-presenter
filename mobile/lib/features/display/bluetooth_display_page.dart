@@ -205,7 +205,7 @@ class _BluetoothDisplayPageState extends ConsumerState<BluetoothDisplayPage> {
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: StreamBuilder<proto.ConnectionState>(
                 stream: transport.connectionState,
-                initialData: proto.ConnectionState.idle,
+                initialData: transport.lastConnectionState,
                 builder: (context, snapshot) {
                   final state = snapshot.data!;
                   if (state == proto.ConnectionState.connected) {

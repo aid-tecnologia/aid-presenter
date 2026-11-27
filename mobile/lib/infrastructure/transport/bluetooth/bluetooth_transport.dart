@@ -39,6 +39,10 @@ class BluetoothTransport implements proto.PresentationTransport {
   final StreamController<proto.ConnectionState> _states =
       StreamController<proto.ConnectionState>.broadcast();
   bool _listening = false;
+  proto.ConnectionState _lastState = proto.ConnectionState.idle;
+
+  /// Último estado conhecido, usado como estado inicial ao reabrir uma tela.
+  proto.ConnectionState get lastConnectionState => _lastState;
 
   @override
   Stream<PresentationMessage> get messages => _messages.stream;
@@ -64,12 +68,13 @@ class BluetoothTransport implements proto.PresentationTransport {
       }
     });
     _stateEvents.receiveBroadcastStream().listen((raw) {
-      _states.add(switch (raw.toString()) {
+      _lastState = switch (raw.toString()) {
         'connected' => proto.ConnectionState.connected,
         'disconnected' => proto.ConnectionState.disconnected,
         'failed' => proto.ConnectionState.failed,
         _ => proto.ConnectionState.idle,
-      });
+      };
+      _states.add(_lastState);
     });
   }
 

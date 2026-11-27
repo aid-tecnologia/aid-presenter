@@ -28,4 +28,27 @@ void main() {
       expect(await transport.isEnabled(), isTrue);
     },
   );
+
+  test('BluetoothTransport retém o último estado de conexão', () async {
+    final transport = BluetoothTransport();
+    addTearDown(transport.dispose);
+
+    const stateChannel = EventChannel(
+      'com.aidtecnologia.aid_presenter/bluetooth_state',
+    );
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockStreamHandler(
+          stateChannel,
+          MockStreamHandler.inline(
+            onListen: (arguments, sink) {
+              sink.success('connected');
+            },
+          ),
+        );
+
+    await transport.bondedDevices();
+    await Future<void>.delayed(Duration.zero);
+
+    expect(transport.lastConnectionState.toString(), 'ConnectionState.connected');
+  });
 }
