@@ -870,6 +870,32 @@ Dois dispositivos em redes distintas deverão conseguir estabelecer uma sessão 
 - Comandos e sincronização no app pelo Relay.
 - Evidências em `docs/evidence/fase-8/8.3/`.
 
+### 8.4 — Transferência de arquivos pelo Relay
+
+**Objetivo:** o DISPLAY receba a apresentação completa pelo próprio Relay, sem depender de cache vindo de Wi-Fi ou Bluetooth.
+
+#### Funcionalidades
+
+- [x] HOST envia `PRESENTATION_CHANGED` com o descriptor.
+- [x] HOST envia arquivos em blocos de 2 KB em base64 (`TRANSFER_PROGRESS`) e `TRANSFER_COMPLETE` por arquivo.
+- [x] DISPLAY remonta os blocos, valida SHA-256, grava no `DisplayCache` e renderiza o slide.
+- [x] Botão **Iniciar apresentação (envia arquivos)** na tela HOST do Relay.
+
+#### Testes
+
+- Unitários e de integração existentes continuam passando; integridade de arquivos já coberta pelo teste `file_integrity_poc_test.dart`.
+
+#### Validação
+
+- Cache do tablet limpo com `pm clear` antes do teste.
+- Sala `QZVJV4`: HOST exibiu `Transferência concluída`; DISPLAY exibiu `963f0f88-… recebido e validado` e renderizou `AID POC - pagina 1`.
+- Comando posterior `SLIDE_NEXT` atualizou para `Slide 1` / `AID POC - pagina 2`, confirmando que transferência e comandos coexistem.
+
+#### Entregáveis
+
+- Transferência em blocos pelo Relay no app.
+- Evidências em `docs/evidence/fase-8/8.4/`.
+
 ---
 
 ## Fase 9 — PowerPoint e recursos avançados

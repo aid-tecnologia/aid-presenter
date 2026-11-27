@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:aid_presenter/app/providers.dart';
+import 'package:crypto/crypto.dart';
 import 'package:aid_presenter/infrastructure/media/pdf_page_renderer.dart';
 import 'package:aid_presenter/infrastructure/storage/display_cache.dart';
 import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
@@ -35,6 +36,8 @@ class _RelayDisplayPageState extends ConsumerState<RelayDisplayPage> {
   int _pageNumber = 1;
   bool _isPdf = false;
   String _last = 'Nenhuma';
+  String _transferStatus = '';
+  final Map<String, Map<int, String>> _chunks = {};
   String? _error;
   bool _busy = false;
 
@@ -57,6 +60,10 @@ class _RelayDisplayPageState extends ConsumerState<RelayDisplayPage> {
           if (target is int) setState(() => _index = target);
         case PresentationEvent.presentationChanged:
           unawaited(_handlePresentationChanged(message));
+        case PresentationEvent.transferProgress:
+          _handleChunk(message);
+        case PresentationEvent.transferComplete:
+          unawaited(_finishTransfer(message));
         default:
           break;
       }
@@ -102,10 +109,54 @@ class _RelayDisplayPageState extends ConsumerState<RelayDisplayPage> {
       jsonEncode(descriptor.toJson()),
     );
     if (!mounted) return;
+    _chunks.clear();
     setState(() {
       _descriptor = descriptor;
       _index = descriptor.initialIndex;
+      _transferStatus = 'Recebendo arquivos…';
     });
+  }
+
+  void _handleChunk(PresentationMessage message) {
+    final assetId = message.payload['assetId'] as String?;
+    final chunkIndex = message.payload['chunkIndex'] as int?;
+    final data = message.payload['data'] as String?;
+    if (assetId == null || chunkIndex == null || data == null) return;
+    final chunks = _chunks.putIfAbsent(assetId, () => {});
+    chunks[chunkIndex] = data;
+    if (mounted) {
+      setState(() => _transferStatus = '$assetId: ${chunks.length} blocos');
+    }
+  }
+
+  Future<void> _finishTransfer(PresentationMessage message) async {
+    final assetId = message.payload['assetId'] as String?;
+    final checksum = message.payload['checksum'] as String?;
+    final type = message.payload['type'] as String? ?? 'image';
+    if (assetId == null || checksum == null) return;
+    final chunks = _chunks.remove(assetId);
+    if (chunks == null) return;
+
+    final bytes = <int>[];
+    for (final index in chunks.keys.toList()..sort()) {
+      bytes.addAll(base64Decode(chunks[index]!));
+    }
+    final actual = sha256.convert(bytes).toString();
+    if (actual != checksum) {
+      if (mounted) {
+        setState(() => _transferStatus = 'Checksum inválido: $assetId');
+      }
+      return;
+    }
+    await _cache.put(
+      assetId,
+      bytes,
+      extension: type == 'pdf' ? '.pdf' : '.img',
+    );
+    if (mounted) {
+      setState(() => _transferStatus = '$assetId recebido e validado');
+    }
+    await _updateSlide();
   }
 
   Future<void> _updateSlide() async {
@@ -204,6 +255,11 @@ class _RelayDisplayPageState extends ConsumerState<RelayDisplayPage> {
                   subtitle: Text('Última mensagem: $_last'),
                 ),
               ),
+              if (_transferStatus.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  child: Text(_transferStatus),
+                ),
               const SizedBox(height: AppSpacing.md),
               SizedBox(
                 height: 360,

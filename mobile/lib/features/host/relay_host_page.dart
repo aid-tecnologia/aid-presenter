@@ -1,6 +1,9 @@
 import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
 
 import 'package:aid_presenter/app/providers.dart';
+import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
 import 'package:aid_presenter/infrastructure/transport/relay/relay_transport.dart';
 import 'package:aid_presenter/shared/protocols/presentation_message.dart';
 import 'package:aid_presenter/shared/protocols/transport_contract.dart'
@@ -29,6 +32,8 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
   String? _error;
   String _lastCommand = 'Nenhum';
   int _index = 0;
+  String _transferStatus = '';
+  bool _transferring = false;
   bool _busy = false;
   Timer? _syncTimer;
 
@@ -116,6 +121,103 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
     }
   }
 
+  /// Envia a apresentação e seus arquivos em blocos pelo próprio Relay.
+  Future<void> _startPresentation() async {
+    setState(() => _transferring = true);
+    final transport = ref.read(relayTransportProvider);
+    try {
+      final repository = ref.read(presentationRepositoryProvider);
+      final mediaRepository = ref.read(mediaRepositoryProvider);
+      final presentations = await repository.getAll();
+      if (presentations.isEmpty) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Crie uma apresentação antes.')),
+          );
+        }
+        return;
+      }
+
+      final presentation = presentations.first;
+      final items = await repository.getItems(presentation.id);
+      final assets = await mediaRepository.getAll();
+      final paths = <String, String>{
+        for (final asset in assets) asset.id: asset.localPath,
+      };
+
+      final descriptors = <SlideAssetDescriptor>[];
+      for (final item in items) {
+        final asset = assets.where((a) => a.id == item.mediaAssetId).toList();
+        if (asset.isEmpty) continue;
+        descriptors.add(
+          SlideAssetDescriptor(
+            assetId: asset.first.id,
+            name: asset.first.name,
+            type: asset.first.isPdf ? 'pdf' : 'image',
+            url: '',
+            checksum: asset.first.checksum,
+            pageCount: asset.first.pageCount,
+            pageStart: item.pageStart,
+            pageEnd: item.pageEnd,
+          ),
+        );
+      }
+      final descriptor = PresentationDescriptor(
+        id: presentation.id,
+        name: presentation.name,
+        items: descriptors,
+        initialIndex: presentation.lastSlideIndex,
+      );
+
+      await transport.sendEvent(
+        PresentationEvent.presentationChanged,
+        payload: descriptor.toJson(),
+      );
+
+      const chunkSize = 2000;
+      for (final slideAsset in descriptors) {
+        final path = paths[slideAsset.assetId];
+        if (path == null) continue;
+        final bytes = await File(path).readAsBytes();
+        final chunks = <String>[];
+        for (var offset = 0; offset < bytes.length; offset += chunkSize) {
+          final end = (offset + chunkSize).clamp(0, bytes.length);
+          chunks.add(base64Encode(bytes.sublist(offset, end)));
+        }
+        for (var i = 0; i < chunks.length; i++) {
+          if (mounted) {
+            setState(
+              () => _transferStatus =
+                  '${slideAsset.name}: ${i + 1}/${chunks.length}',
+            );
+          }
+          await transport.sendEvent(PresentationEvent.transferProgress, payload: {
+            'assetId': slideAsset.assetId,
+            'chunkIndex': i,
+            'totalChunks': chunks.length,
+            'data': chunks[i],
+          });
+        }
+        await transport.sendEvent(PresentationEvent.transferComplete, payload: {
+          'assetId': slideAsset.assetId,
+          'name': slideAsset.name,
+          'type': slideAsset.type,
+          'checksum': slideAsset.checksum,
+          'pageCount': slideAsset.pageCount,
+          'pageStart': slideAsset.pageStart,
+          'pageEnd': slideAsset.pageEnd,
+        });
+      }
+      _index = descriptor.initialIndex;
+      await transport.sendEvent(PresentationEvent.slideGoto, index: _index);
+      if (mounted) setState(() => _transferStatus = 'Transferência concluída');
+    } catch (error) {
+      if (mounted) setState(() => _transferStatus = 'Falha: $error');
+    } finally {
+      if (mounted) setState(() => _transferring = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final transport = ref.watch(relayTransportProvider);
@@ -152,6 +254,18 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
                 onPressed: _busy ? null : _create,
                 child: Text(_busy ? 'Conectando…' : 'Criar sala e conectar'),
               ),
+              const SizedBox(height: AppSpacing.sm),
+              OutlinedButton(
+                onPressed: _room == null || _transferring
+                    ? null
+                    : _startPresentation,
+                child: const Text('Iniciar apresentação (envia arquivos)'),
+              ),
+              if (_transferStatus.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  child: Text(_transferStatus),
+                ),
               if (_room != null) ...[
                 const SizedBox(height: AppSpacing.lg),
                 Card(
