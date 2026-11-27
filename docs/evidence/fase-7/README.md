@@ -12,9 +12,11 @@
 
 Após o pareamento manual pelo usuário, o HOST vê `M8_4G` e o DISPLAY vê `Moto Z3 Play`. Inicialmente a lista no app ainda vinha vazia porque a checagem de `BLUETOOTH_CONNECT` (permissão introduzida no Android 12) era feita também no Android 10; a verificação agora só ocorre em API 31+. A tela `Bluetooth DISPLAY` passou a listar o celular pareado corretamente.
 
-## Pendência
+## Validação dos comandos
 
-A troca de comandos ponta a ponta (HOST envia Próximo/Ir para slide → DISPLAY atualiza o contador) não foi concluída por limitações na automação de toque via ADB na folha de opções do celular. O servidor RFCOMM foi criado com sucesso e o cliente já lista o dispositivo pareado; falta apenas repetir a sequência com interação manual na tela.
+Com pareamento manual, o usuário iniciou o servidor no celular e selecionou o celular pareado no tablet. Ambos exibiram `Estado: connected`; o HOST registrou `Último comando: SLIDE_GOTO` e o DISPLAY exibiu `Estado: connected · SLIDE_GOTO` com o contador atualizado. Evidências: `04-host-connected.png` e `05-display-contador.png`.
+
+Após alguns segundos o link RFCOMM caiu (o HOST passou a exibir `disconnected`). Para reduzir esse comportamento, o HOST passou a enviar heartbeat a cada 10 s e o DISPLAY tenta reconectar automaticamente ao último MAC pareado (até 10 tentativas com intervalo de 3 s).
 
 ## Comando
 

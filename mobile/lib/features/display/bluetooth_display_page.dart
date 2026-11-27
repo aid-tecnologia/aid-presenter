@@ -25,6 +25,9 @@ class _BluetoothDisplayPageState extends ConsumerState<BluetoothDisplayPage> {
   int _index = 0;
   String _last = 'Nenhum';
   String? _error;
+  String? _lastAddress;
+  Timer? _reconnectTimer;
+  int _attempts = 0;
 
   @override
   void initState() {
@@ -66,6 +69,7 @@ class _BluetoothDisplayPageState extends ConsumerState<BluetoothDisplayPage> {
   @override
   void dispose() {
     _subscription?.cancel();
+    _reconnectTimer?.cancel();
     super.dispose();
   }
 
@@ -84,13 +88,29 @@ class _BluetoothDisplayPageState extends ConsumerState<BluetoothDisplayPage> {
               StreamBuilder<proto.ConnectionState>(
                 stream: transport.connectionState,
                 initialData: proto.ConnectionState.idle,
-                builder: (context, snapshot) => Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.bluetooth),
-                    title: Text('Slide $_index'),
-                    subtitle: Text('Estado: ${snapshot.data!.name} · $_last'),
-                  ),
-                ),
+                builder: (context, snapshot) {
+                  final state = snapshot.data!;
+                  if (state == proto.ConnectionState.connected) {
+                    _attempts = 0;
+                  } else if (_lastAddress != null &&
+                      _attempts < 10 &&
+                      _reconnectTimer == null) {
+                    _attempts++;
+                    _reconnectTimer = Timer(const Duration(seconds: 3), () {
+                      _reconnectTimer = null;
+                      ref
+                          .read(bluetoothTransportProvider)
+                          .connectToAddress(_lastAddress!);
+                    });
+                  }
+                  return Card(
+                    child: ListTile(
+                      leading: const Icon(Icons.bluetooth),
+                      title: Text('Slide $_index'),
+                      subtitle: Text('Estado: ${state.name} · $_last'),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: AppSpacing.md),
               const Text('Dispositivos pareados (toque para conectar):'),

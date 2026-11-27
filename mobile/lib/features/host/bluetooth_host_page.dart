@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:aid_presenter/app/providers.dart';
 import 'package:aid_presenter/shared/protocols/presentation_message.dart';
 import 'package:aid_presenter/shared/protocols/transport_contract.dart'
@@ -19,14 +21,28 @@ class _BluetoothHostPageState extends ConsumerState<BluetoothHostPage> {
   final _indexController = TextEditingController(text: '0');
   int _sequence = 0;
   String _lastCommand = 'Nenhum';
+  Timer? _heartbeat;
+
+  @override
+  void initState() {
+    super.initState();
+    _heartbeat = Timer.periodic(const Duration(seconds: 10), (_) {
+      unawaited(_send(PresentationEvent.heartbeat, silent: true));
+    });
+  }
 
   @override
   void dispose() {
+    _heartbeat?.cancel();
     _indexController.dispose();
     super.dispose();
   }
 
-  Future<void> _send(PresentationEvent type, {int? index}) async {
+  Future<void> _send(
+    PresentationEvent type, {
+    int? index,
+    bool silent = false,
+  }) async {
     final message = PresentationMessage(
       version: PresentationMessage.currentVersion,
       type: type,
@@ -38,7 +54,7 @@ class _BluetoothHostPageState extends ConsumerState<BluetoothHostPage> {
       payload: index == null ? const {} : {'index': index},
     );
     await ref.read(bluetoothTransportProvider).send(message);
-    if (mounted) setState(() => _lastCommand = type.wireName);
+    if (mounted && !silent) setState(() => _lastCommand = type.wireName);
   }
 
   @override
