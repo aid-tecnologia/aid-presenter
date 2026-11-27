@@ -733,30 +733,30 @@ Backend independente:
 
 ### Funcionalidades
 
-- [ ] Criar serviço Relay.
-- [ ] Criar gerenciamento de salas.
-- [ ] Gerar códigos temporários.
-- [ ] Implementar autorização do DISPLAY.
-- [ ] Implementar tokens de curta duração.
-- [ ] Implementar WebSocket Gateway.
-- [ ] Implementar Session Manager.
-- [ ] Implementar comunicação entre dispositivos.
-- [ ] Implementar expiração de sessões.
-- [ ] Implementar transferência segura de arquivos.
-- [ ] Implementar URLs assinadas.
-- [ ] Implementar armazenamento temporário e TTL.
-- [ ] Implementar monitoramento e logs.
+- [x] Criar serviço Relay.
+- [x] Criar gerenciamento de salas.
+- [x] Gerar códigos temporários.
+- [x] Implementar autorização do DISPLAY.
+- [x] Implementar tokens de curta duração.
+- [x] Implementar WebSocket Gateway.
+- [x] Implementar Session Manager.
+- [x] Implementar comunicação entre dispositivos.
+- [x] Implementar expiração de sessões.
+- [x] Implementar transferência segura de arquivos (TLS via reverse proxy; app usa `wss://`).
+- [ ] Implementar URLs assinadas (adiado: arquivos trafegam pelo próprio WebSocket).
+- [ ] Implementar armazenamento temporário e TTL em storage compatível com S3 (adiado; TTL em memória já implementado).
+- [x] Implementar monitoramento e logs (health check e logs do Ktor).
 
 O Relay deverá reutilizar o protocolo da Fase 3 sem alterar o contrato: `version`, `sessionId`, `deviceId`, `sessionToken`, `sequence` e os mesmos eventos. Tokens de curta duração e URLs assinadas são extensões do modelo de autenticação já definido para o pareamento local.
 
 ### Aplicativo
 
-- [ ] Implementar transporte Internet.
-- [ ] Conectar HOST ao Relay.
-- [ ] Conectar DISPLAY ao Relay.
-- [ ] Sincronizar sessões.
-- [ ] Tratar desconexões.
-- [ ] Implementar fallback para transportes locais.
+- [x] Implementar transporte Internet.
+- [x] Conectar HOST ao Relay.
+- [x] Conectar DISPLAY ao Relay.
+- [x] Sincronizar sessões.
+- [x] Tratar desconexões.
+- [x] Implementar fallback para transportes locais.
 
 ### Critério de conclusão
 
@@ -924,6 +924,39 @@ Dois dispositivos em redes distintas deverão conseguir estabelecer uma sessão 
 
 - Expiração ativa no servidor, reconexão no transporte e fallback nas telas.
 - Evidências em `docs/evidence/fase-8/8.5/`.
+
+### 8.6 — Preparação para deploy
+
+**Objetivo:** permitir publicar o Relay em um servidor sem alterar código e sem mudar o contrato do protocolo.
+
+#### Funcionalidades
+
+- [x] Configuração por variáveis de ambiente (`PORT`, `HOST`).
+- [x] Distribuição executável via `installDist` e `Dockerfile` multi-stage.
+- [x] Conversão automática `http` → `ws` e `https` → `wss` extraída para `RelayEndpoints` e testada.
+- [x] URL base configurável e persistida no app para apontar para o servidor publicado.
+- [x] Exemplo de reverse proxy nginx com TLS para WebSocket.
+- [x] Documentação de deploy e verificação por `/health`.
+
+#### Testes
+
+- Unitários: `RelayEndpoints` gera `ws://` a partir de `http://` e `wss://` a partir de `https://`.
+- `./gradlew test` e `flutter test` passando.
+
+#### Validação
+
+- `./gradlew installDist` gera `build/install/aid-relay/bin/aid-relay`.
+- Executando a distribuição com `PORT=8099`, `GET /health` respondeu na porta configurada.
+
+#### Entregáveis
+
+- `relay/Dockerfile`, `relay/.env.example`, `relay/deploy/nginx.conf.example`.
+- Documentação de deploy no README do Relay.
+- Evidências em `docs/evidence/fase-8/8.6/`.
+
+#### Itens adiados (sem impacto no contrato)
+
+- URLs assinadas e storage compatível com S3: os arquivos hoje trafegam pelo próprio WebSocket, com SHA-256 validado no DISPLAY.
 
 ---
 

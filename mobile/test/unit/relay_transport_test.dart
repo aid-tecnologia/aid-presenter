@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:aid_presenter/infrastructure/transport/relay/fallback_policy.dart';
+import 'package:aid_presenter/infrastructure/transport/relay/relay_endpoints.dart';
 import 'package:aid_presenter/infrastructure/transport/relay/relay_transport.dart';
 import 'package:aid_presenter/shared/protocols/transport_contract.dart'
     as proto;
@@ -83,6 +84,32 @@ void main() {
     expect(room.code, 'ABC123');
     expect(room.displayToken, 'd-1');
     expect(client.urls.single.path, '/rooms/ABC123/authorize');
+  });
+
+  test('endpoint WebSocket converte http para ws', () {
+    final uri = RelayEndpoints.webSocketUri(
+      'http://192.168.18.75:8080/',
+      role: 'host',
+      token: 'abc',
+    );
+
+    expect(uri.scheme, 'ws');
+    expect(uri.host, '192.168.18.75');
+    expect(uri.port, 8080);
+    expect(uri.path, '/ws');
+    expect(uri.queryParameters, {'role': 'host', 'token': 'abc'});
+  });
+
+  test('endpoint WebSocket converte https para wss', () {
+    final uri = RelayEndpoints.webSocketUri(
+      'https://relay.example.com',
+      role: 'display',
+      token: 'xyz',
+    );
+
+    expect(uri.scheme, 'wss');
+    expect(uri.host, 'relay.example.com');
+    expect(uri.path, '/ws');
   });
 
   test('política de fallback aponta para dispositivos quando Relay falha', () {

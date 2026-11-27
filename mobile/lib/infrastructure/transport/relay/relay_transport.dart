@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:aid_presenter/infrastructure/transport/relay/relay_endpoints.dart';
 import 'package:aid_presenter/shared/protocols/message_codec.dart';
 import 'package:aid_presenter/shared/protocols/presentation_message.dart';
 import 'package:aid_presenter/shared/protocols/protocol_limits.dart';
@@ -174,14 +175,10 @@ class RelayTransport implements proto.PresentationTransport {
     if (request == null) return;
     _role = request.role;
     _emit(proto.ConnectionState.connecting);
-    final base = Uri.parse(_baseUrl);
-    final uri = base.replace(
-      scheme: base.scheme == 'https' ? 'wss' : 'ws',
-      path: '/ws',
-      queryParameters: {
-        'role': request.role == proto.DeviceRole.host ? 'host' : 'display',
-        'token': request.endpoint,
-      },
+    final uri = RelayEndpoints.webSocketUri(
+      _baseUrl,
+      role: request.role == proto.DeviceRole.host ? 'host' : 'display',
+      token: request.endpoint!,
     );
 
     try {

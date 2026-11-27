@@ -56,7 +56,8 @@ private class SessionRegistry {
 
 fun main() {
     val port = System.getenv("PORT")?.toIntOrNull() ?: 8080
-    embeddedServer(Netty, port = port, host = "0.0.0.0") {
+    val host = System.getenv("HOST")?.takeIf { it.isNotBlank() } ?: "0.0.0.0"
+    embeddedServer(Netty, port = port, host = host) {
         module()
     }.start(wait = true)
 }

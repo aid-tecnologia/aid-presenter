@@ -1,6 +1,6 @@
 # AID Presenter Relay
 
-Servidor Relay da Fase 8. Neste corte (8.1) ele roda localmente, com salas e tokens em memória, e retransmite mensagens do protocolo v1 entre HOST e DISPLAY.
+Servidor Relay da Fase 8. Roda localmente ou em servidor, com salas e tokens em memória, e retransmite mensagens do protocolo v1 entre HOST e DISPLAY.
 
 ## Requisitos
 
@@ -20,7 +20,18 @@ O servidor escuta em `http://0.0.0.0:8080`. Para rodar em outra porta:
 PORT=9090 ./gradlew run
 ```
 
-A variável `PORT` é opcional e permite trocar a porta sem alterar código.
+As variáveis `PORT` e `HOST` são opcionais e permitem trocar porta/interface sem alterar código:
+
+```bash
+PORT=9090 HOST=127.0.0.1 ./gradlew run
+```
+
+Também é possível gerar uma distribuição e executá-la diretamente:
+
+```bash
+./gradlew installDist
+PORT=8080 ./build/install/aid-relay/bin/aid-relay
+```
 
 ## Testes
 
@@ -74,8 +85,40 @@ Valida o token e associa a conexão à sala. Mensagens de texto com o envelope v
 | Item | Valor |
 |---|---|
 | Código da sala | 5 minutos |
-| Token do DISPLAY | 5 minutos |
+| Token do DISPLAY para entrar | 5 minutos |
+| Token do DISPLAY após conectar | até o fim da sessão (permite reconectar) |
 | Sessão autorizada | 8 horas |
 | Limpeza periódica | 30 segundos |
+| Verificação de expiração em WebSocket | 5 segundos |
 
-Os TTLs espelham o protocolo local (`SessionManager` do app). Persistência e storage compatível com S3 entram nos cortes 8.5/8.6.
+Os TTLs espelham o protocolo local (`SessionManager` do app). As salas ficam em memória: persistência em PostgreSQL e storage compatível com S3 são evoluções futuras e **não alteram o contrato do protocolo**.
+
+## Deploy
+
+### Docker
+
+```bash
+docker build -t aid-relay .
+docker run -d -p 8080:8080 --name aid-relay aid-relay
+```
+
+### TLS / `wss://`
+
+O Relay não termina TLS: use um reverse proxy (ex.: nginx/Caddy) com certificado. O app converte automaticamente `http://` → `ws://` e `https://` → `wss://`, então basta informar a URL pública no campo **Endereço do Relay**:
+
+```bash
+https://relay.example.com
+```
+
+Exemplo de configuração nginx: `deploy/nginx.conf.example`. Ela inclui os cabeçalhos `Upgrade`/`Connection` e timeouts longos para o WebSocket.
+
+### Configuração do app
+
+No HOST e no DISPLAY, o campo **Endereço do Relay** aceita `http(s)://host:porta` e fica salvo no dispositivo. Sem barra final é o formato recomendado; barras finais são removidas automaticamente.
+
+### Verificação
+
+```bash
+curl https://relay.example.com/health
+# {"status":"ok","uptimeSeconds":...}
+```
