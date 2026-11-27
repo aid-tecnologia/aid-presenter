@@ -25,7 +25,8 @@ class PairingCredentials {
     required this.code,
     required this.issuedAt,
     required this.expiresAt,
-  });
+    DateTime? tokenExpiresAt,
+  }) : tokenExpiresAt = tokenExpiresAt ?? expiresAt;
 
   final String sessionId;
   final String secret;
@@ -33,8 +34,11 @@ class PairingCredentials {
   final String code;
   final DateTime issuedAt;
   final DateTime expiresAt;
+  final DateTime tokenExpiresAt;
 
   bool isExpired(DateTime now) => !now.isBefore(expiresAt);
+
+  bool isTokenExpired(DateTime now) => !now.isBefore(tokenExpiresAt);
 }
 
 /// Gerencia pareamento, autenticação, sequência e expiração da sessão.
@@ -42,12 +46,14 @@ class ProtocolSession {
   ProtocolSession({
     required this.deviceId,
     this.codeTtl = const Duration(minutes: 5),
+    this.sessionTtl = const Duration(hours: 8),
     this.maxAttempts = 5,
     DateTime Function()? now,
   }) : _now = now ?? DateTime.now;
 
   final String deviceId;
   final Duration codeTtl;
+  final Duration sessionTtl;
   final int maxAttempts;
   final DateTime Function() _now;
 
@@ -97,6 +103,7 @@ class ProtocolSession {
       code: code,
       issuedAt: issued,
       expiresAt: issued.add(codeTtl),
+      tokenExpiresAt: issued.add(sessionTtl),
     );
     _lastApplied = 0;
     _lastSent = 0;
@@ -134,7 +141,7 @@ class ProtocolSession {
   MessageAcceptance accept(PresentationMessage message) {
     final creds = credentials;
 
-    if (creds.isExpired(_now())) return MessageAcceptance.expired;
+    if (creds.isTokenExpired(_now())) return MessageAcceptance.expired;
     if (message.sessionId != creds.sessionId) return MessageAcceptance.invalid;
     if (!validateToken(message.sessionToken)) {
       return MessageAcceptance.unauthorized;

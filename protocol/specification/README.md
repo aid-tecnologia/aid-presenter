@@ -40,7 +40,7 @@ Contrato de mensagens entre HOST (celular que controla) e DISPLAY (tablet que ex
 ## Pareamento e autenticação
 
 1. O HOST gera um segredo aleatório de **128 bits** e um código de **6 dígitos** derivado por SHA-256 do par `(sessionId, secret)`.
-2. O QR Code contém o segredo; o código de 6 dígitos é uma credencial curta com validade de 5 minutos, no máximo 5 tentativas e uso único.
+2. O QR Code contém o segredo; o código de 6 dígitos é uma credencial curta com validade de 5 minutos, no máximo 5 tentativas e uso único. O **token da sessão** vale por 8 horas (ou até o encerramento), para não expirar durante uma apresentação longa ou um pareamento manual demorado.
 3. O DISPLAY envia `DEVICE_CONNECTED` com `deviceId` e `sessionToken`.
 4. Mensagens com token inválido/ausente são rejeitadas com `AUTH_FAILED`.
 5. `sequence` repetida ou menor que a última aplicada é rejeitada (duplicata/fora de ordem).

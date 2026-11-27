@@ -76,12 +76,24 @@ void main() {
     },
   );
 
-  test('sessão expirada rejeita mensagens', () {
+  test('sessão expirada rejeita mensagens, mas o código expira antes', () {
     session.createPairing();
     final message = session.sync(1);
-    now = now.add(const Duration(minutes: 6));
 
-    expect(session.accept(message), MessageAcceptance.expired);
+    now = now.add(const Duration(minutes: 6));
+    expect(session.accept(message), MessageAcceptance.applied);
+
+    final shortSession = ProtocolSession(
+      deviceId: 'host',
+      now: () => now,
+      sessionTtl: const Duration(minutes: 1),
+    );
+    shortSession.createPairing();
+    now = now.add(const Duration(minutes: 2));
+    expect(
+      shortSession.accept(shortSession.sync(2)),
+      MessageAcceptance.expired,
+    );
   });
 
   test('SYNC_STATE carrega o índice do slide', () {

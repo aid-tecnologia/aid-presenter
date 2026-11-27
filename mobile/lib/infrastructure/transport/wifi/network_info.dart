@@ -7,7 +7,13 @@ abstract final class NetworkInfo {
       includeLoopback: false,
       type: InternetAddressType.IPv4,
     );
-    for (final interface in interfaces) {
+    // Prefere a interface Wi-Fi (wlan0) para não devolver o IP da rede móvel.
+    final sorted = [...interfaces]
+      ..sort(
+        (a, b) =>
+            (a.name == 'wlan0' ? 0 : 1).compareTo(b.name == 'wlan0' ? 0 : 1),
+      );
+    for (final interface in sorted) {
       for (final address in interface.addresses) {
         if (!address.isLoopback) return address.address;
       }

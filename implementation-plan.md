@@ -622,7 +622,7 @@ Uma interrupção temporária de conexão não deverá exigir que o usuário rei
 - [x] Orientar a conexão do tablet à rede criada pelo celular.
 - [x] Descobrir o endereço do HOST (já implementado na Fase 4 e incluído no QR Code).
 - [x] Permitir conexão por QR Code ou endereço local.
-- [ ] Testar comunicação e transferência em rede de hotspot real (o transporte base já foi validado em Wi-Fi local).
+- [x] Testar comunicação e transferência em rede de hotspot real: HOST em 192.168.43.35 e DISPLAY em 192.168.43.243, com download e navegação.
 
 ### Observação
 
@@ -636,14 +636,14 @@ HOST e DISPLAY deverão funcionar em uma rede criada pelo ponto de acesso do cel
 
 - [x] Unitário: `HotspotTransport` expõe capacidades e delega ao servidor HOST.
 - [x] Integração: transporte Wi-Fi compartilhado com QR Code, download e comandos (Fase 4).
-- [ ] Dispositivo real: hotspot manual ativado no celular e tablet conectado, sem internet.
+- [x] Dispositivo real: hotspot manual ativado no celular e tablet conectado à rede, sem internet.
 - [ ] Golden: tela de conexão com instruções de hotspot e estados de erro.
 
 ### Validação
 
 - [x] Tela de conexão exibe Wi-Fi local disponível, Hotspot com instruções manuais e Bluetooth/Internet como “em breve” (validado no Moto Z3 Play).
-- [ ] Ativar o hotspot manualmente, conectar o tablet e executar uma apresentação curta com navegação.
-- [ ] Confirmar a descoberta do endereço do HOST na sub-rede criada.
+- [x] Ativar o hotspot manualmente, conectar o tablet e executar uma apresentação curta com navegação (slide 1/3 → 2/3).
+- [x] Confirmar a descoberta do endereço do HOST na sub-rede criada (`192.168.43.35`) e inclusão no QR Code/dados de pareamento.
 - [ ] Validar o fluxo de erro quando o tablet não consegue alcançar o HOST.
 
 ### Entregáveis
