@@ -1,9 +1,11 @@
 import 'package:go_router/go_router.dart';
 
 import '../core/widgets/placeholder_page.dart';
+import '../features/display/bluetooth_display_page.dart';
 import '../features/display/display_entry_page.dart';
 import '../features/display/display_session_page.dart';
 import '../features/home/home_page.dart';
+import '../features/host/bluetooth_host_page.dart';
 import '../features/host/devices_page.dart';
 import '../features/host/host_control_page.dart';
 import '../features/host/host_session_page.dart';
@@ -85,6 +87,14 @@ final GoRouter appRouter = GoRouter(
       path: '/presentation/edit/:id',
       builder: (context, state) =>
           CreatePresentationPage(presentationId: state.pathParameters['id']),
+    ),
+    GoRoute(
+      path: '/bluetooth/host',
+      builder: (context, state) => const BluetoothHostPage(),
+    ),
+    GoRoute(
+      path: '/bluetooth/display',
+      builder: (context, state) => const BluetoothDisplayPage(),
     ),
     GoRoute(
       path: '/host/session',

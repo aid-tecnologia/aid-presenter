@@ -661,13 +661,13 @@ HOST e DISPLAY deverão funcionar em uma rede criada pelo ponto de acesso do cel
 
 ### Atividades
 
-- [ ] Realizar prova de conceito de Bluetooth Classic.
-- [ ] Validar RFCOMM no Android.
-- [ ] Desenvolver integração nativa Kotlin via Platform Channels, caso necessária.
-- [ ] Implementar descoberta e pareamento.
-- [ ] Implementar transporte de comandos.
-- [ ] Implementar transferência de pequenos blocos.
-- [ ] Implementar sincronização e reconexão.
+- [x] Realizar prova de conceito de Bluetooth Classic: servidor RFCOMM criado no Moto Z3 Play (log `RFCOMM_CreateConnection`).
+- [x] Validar RFCOMM no Android (UUID SPP padrão e escuta via `listenUsingRfcommWithServiceRecord`).
+- [x] Desenvolver integração nativa Kotlin via MethodChannel/EventChannels.
+- [ ] Validar descoberta e pareamento em dispositivos reais (sem dispositivos pareados durante o teste; requer pareamento manual).
+- [x] Implementar transporte de comandos (`BluetoothTransport` com `PresentationTransport`).
+- [x] Implementar transferência de pequenos blocos (uma mensagem por linha, limite de 4 KB).
+- [ ] Validar sincronização e reconexão sobre Bluetooth especificamente (cobertas no protocolo/Wi-Fi).
 
 ### Diretriz
 
@@ -681,22 +681,23 @@ O celular deverá controlar a navegação do tablet por Bluetooth, sem necessida
 
 ### Testes
 
-- POC: RFCOMM no Android, descoberta e pareamento com dispositivos reais.
-- Integração: envio de comandos, metadados e reconexão pelo transporte Bluetooth.
-- Integração: degradação quando o transporte não suporta transferência de arquivos (`TransportCapabilities`).
-- Golden: estado “Bluetooth desativado” da spec 04 e mensagens de falha.
+- [x] POC: servidor RFCOMM criado em dispositivo real.
+- [ ] Integração: envio de comandos, metadados e reconexão pelo transporte Bluetooth (depende de pareamento).
+- [x] Unitário: degradação declarada por `TransportCapabilities` (`supportsFileTransfer = false`).
+- [ ] Golden: estado “Bluetooth desativado” da spec 04 e mensagens de falha.
 
 ### Validação
 
-- Com Bluetooth como único meio, navegar slides no tablet a partir do celular.
-- Confirmar que arquivos grandes foram transferidos previamente ou que a limitação está clara para o usuário.
-- Registrar a decisão da POC: seguir com Bluetooth ou manter apenas como conceito.
+- [ ] Com Bluetooth como único meio, navegar slides no tablet a partir do celular — pendente de pareamento manual dos dispositivos.
+- [x] Confirmar que a limitação de arquivos grandes está clara na interface e no ADR.
+- [x] Registrar a decisão da POC: manter Bluetooth como transporte de comandos/metadados, sem transferência de arquivos.
 
 ### Entregáveis
 
-- `BluetoothTransport` integrado, se a POC for aprovada.
-- ADR com viabilidade, limitações e decisão sobre RFCOMM vs. alternativas.
-- Testes de comandos e reconexão em dispositivos reais.
+- `BluetoothTransport` integrado ao protocolo existente.
+- Serviço nativo Kotlin `BluetoothService` (RFCOMM/SPP) com MethodChannel e EventChannels.
+- ADR 0006 com viabilidade e limitações.
+- Telas HOST/DISPLAY para comandos por Bluetooth; validação final de comandos pendente de pareamento.
 
 ---
 

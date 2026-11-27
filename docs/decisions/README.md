@@ -9,3 +9,4 @@ Registros curtos das decisões que afetam a arquitetura. Uma decisão só muda d
 | 0003 | Modelo de intervalo de páginas e identidade do slide | Proposta |
 | 0004 | Autenticação do pareamento | Proposta |
 | 0005 | Servidor local em segundo plano | Aceita em API 28/29; revisar API 34+ |
+| 0006 | Bluetooth Classic (RFCOMM/SPP) | Aceito para comandos; arquivos por Wi-Fi |

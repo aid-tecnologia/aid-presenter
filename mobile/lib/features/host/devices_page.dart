@@ -70,12 +70,13 @@ class DevicesPage extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
-              const Card(
+              Card(
                 child: ListTile(
-                  leading: Icon(Icons.bluetooth),
-                  title: Text('Bluetooth'),
-                  subtitle: Text('Em breve'),
-                  enabled: false,
+                  leading: const Icon(Icons.bluetooth),
+                  title: const Text('Bluetooth'),
+                  subtitle: const Text('COMANDOS POR RFCOMM'),
+                  trailing: const Icon(Icons.arrow_forward),
+                  onTap: () => _showBluetoothSheet(context),
                 ),
               ),
               const SizedBox(height: AppSpacing.md),
@@ -86,6 +87,51 @@ class DevicesPage extends ConsumerWidget {
                   subtitle: Text('Em breve'),
                   enabled: false,
                 ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showBluetoothSheet(BuildContext context) {
+    showModalBottomSheet<void>(
+      context: context,
+      builder: (context) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Conectar por Bluetooth',
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: AppSpacing.md),
+              const Text(
+                '1. Pareie os dois dispositivos nas configurações do Android.\n'
+                '2. No celular, inicie o servidor e envie os comandos.\n'
+                '3. No tablet, selecione o celular pareado para receber.\n'
+                '4. Arquivos grandes devem ser transferidos por Wi-Fi antes.',
+              ),
+              const SizedBox(height: AppSpacing.lg),
+              ListTile(
+                leading: const Icon(Icons.phone_android),
+                title: const Text('Criar sessão (HOST)'),
+                onTap: () {
+                  Navigator.pop(context);
+                  context.push('/bluetooth/host');
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.tablet_android),
+                title: const Text('Entrar como DISPLAY'),
+                onTap: () {
+                  Navigator.pop(context);
+                  context.push('/bluetooth/display');
+                },
               ),
             ],
           ),
