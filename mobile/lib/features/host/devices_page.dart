@@ -112,9 +112,9 @@ class DevicesPage extends ConsumerWidget {
               const SizedBox(height: AppSpacing.md),
               const Text(
                 '1. Pareie os dois dispositivos nas configurações do Android.\n'
-                '2. No celular, inicie o servidor e envie os comandos.\n'
+                '2. No celular, inicie o servidor e envie a apresentação.\n'
                 '3. No tablet, selecione o celular pareado para receber.\n'
-                '4. Arquivos grandes devem ser transferidos por Wi-Fi antes.',
+                '4. Slides e comandos trafegam pelo próprio Bluetooth.',
               ),
               const SizedBox(height: AppSpacing.lg),
               ListTile(

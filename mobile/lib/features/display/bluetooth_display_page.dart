@@ -231,6 +231,38 @@ class _BluetoothDisplayPageState extends ConsumerState<BluetoothDisplayPage> {
                 },
               ),
             ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Dispositivos pareados',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
+                  if (_devices.isEmpty)
+                    const Text('Nenhum dispositivo pareado encontrado.')
+                  else
+                    Wrap(
+                      spacing: AppSpacing.sm,
+                      children: [
+                        for (final device in _devices)
+                          OutlinedButton.icon(
+                            icon: const Icon(Icons.bluetooth),
+                            label: Text(device.name),
+                            onPressed: () {
+                              _lastAddress = device.address;
+                              _attempts = 0;
+                              transport.connectToAddress(device.address);
+                            },
+                          ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: AppSpacing.md),
             Expanded(
               child: _currentFile == null
                   ? const Center(child: Text('Aguardando conteúdo em cache…'))
@@ -251,31 +283,6 @@ class _BluetoothDisplayPageState extends ConsumerState<BluetoothDisplayPage> {
                     )
                   : FittedBox(child: Image.file(_currentFile!)),
             ),
-            if (_devices.isNotEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-                child: SizedBox(
-                  height: 64,
-                  child: ListView(
-                    scrollDirection: Axis.horizontal,
-                    children: [
-                      for (final device in _devices)
-                        Padding(
-                          padding: const EdgeInsets.only(right: AppSpacing.sm),
-                          child: OutlinedButton.icon(
-                            icon: const Icon(Icons.bluetooth),
-                            label: Text(device.name),
-                            onPressed: () {
-                              _lastAddress = device.address;
-                              _attempts = 0;
-                              transport.connectToAddress(device.address);
-                            },
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              ),
             if (_transferStatus.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
