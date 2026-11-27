@@ -1,6 +1,9 @@
 import 'dart:convert';
 
+import 'package:aid_presenter/infrastructure/transport/relay/fallback_policy.dart';
 import 'package:aid_presenter/infrastructure/transport/relay/relay_transport.dart';
+import 'package:aid_presenter/shared/protocols/transport_contract.dart'
+    as proto;
 import 'package:http/http.dart' as http;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -80,6 +83,21 @@ void main() {
     expect(room.code, 'ABC123');
     expect(room.displayToken, 'd-1');
     expect(client.urls.single.path, '/rooms/ABC123/authorize');
+  });
+
+  test('política de fallback aponta para dispositivos quando Relay falha', () {
+    expect(
+      FallbackPolicy.targetFor(proto.ConnectionState.failed),
+      FallbackTarget.deviceList,
+    );
+    expect(
+      FallbackPolicy.targetFor(proto.ConnectionState.idle, error: 'HTTP 500'),
+      FallbackTarget.deviceList,
+    );
+    expect(
+      FallbackPolicy.targetFor(proto.ConnectionState.connected),
+      isNull,
+    );
   });
 
   test('traduz erro de sala inexistente', () async {

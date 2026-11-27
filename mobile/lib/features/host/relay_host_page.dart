@@ -4,12 +4,14 @@ import 'dart:io';
 
 import 'package:aid_presenter/app/providers.dart';
 import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
+import 'package:aid_presenter/infrastructure/transport/relay/fallback_policy.dart';
 import 'package:aid_presenter/infrastructure/transport/relay/relay_transport.dart';
 import 'package:aid_presenter/shared/protocols/presentation_message.dart';
 import 'package:aid_presenter/shared/protocols/transport_contract.dart'
     as proto;
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -233,13 +235,34 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
               StreamBuilder<proto.ConnectionState>(
                 stream: transport.connectionState,
                 initialData: transport.lastConnectionState,
-                builder: (context, snapshot) => Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.public),
-                    title: Text('Estado: ${snapshot.data!.name}'),
-                    subtitle: Text('Servidor: ${transport.baseUrl}'),
-                  ),
-                ),
+                builder: (context, snapshot) {
+                  final state = snapshot.data!;
+                  final fallback = FallbackPolicy.targetFor(
+                    state,
+                    error: _error,
+                  );
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Card(
+                        child: ListTile(
+                          leading: const Icon(Icons.public),
+                          title: Text('Estado: ${state.name}'),
+                          subtitle: Text('Servidor: ${transport.baseUrl}'),
+                        ),
+                      ),
+                      if (fallback != null)
+                        Padding(
+                          padding: const EdgeInsets.only(top: AppSpacing.sm),
+                          child: OutlinedButton.icon(
+                            icon: const Icon(Icons.wifi),
+                            label: const Text('Usar conexão local'),
+                            onPressed: () => context.go('/devices'),
+                          ),
+                        ),
+                    ],
+                  );
+                },
               ),
               const SizedBox(height: AppSpacing.md),
               TextField(

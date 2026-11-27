@@ -896,6 +896,35 @@ Dois dispositivos em redes distintas deverão conseguir estabelecer uma sessão 
 - Transferência em blocos pelo Relay no app.
 - Evidências em `docs/evidence/fase-8/8.4/`.
 
+### 8.5 — Expiração, reconexão e fallback
+
+**Objetivo:** sessões expiram conforme o TTL, conexões se recuperam de quedas e o usuário tem um caminho de volta aos transportes locais quando o Relay falha.
+
+#### Funcionalidades
+
+- [x] Servidor encerra conexões WebSocket quando a sessão expira (verificação a cada 5 s).
+- [x] Token do DISPLAY passa a valer até o fim da sessão após o primeiro connect, permitindo reconexão.
+- [x] `RelayTransport` reconecta automaticamente (até 20 tentativas, 2 s entre elas) com tentativas silenciosas.
+- [x] Estado `failed` após esgotar as tentativas, sem exceções não tratadas.
+- [x] Política `FallbackPolicy` testável oferece **Usar conexão local** quando há falha.
+- [x] Telas HOST e DISPLAY exibem o botão de fallback.
+
+#### Testes
+
+- Unitários (Ktor): `markConnected` estende o token do DISPLAY até o fim da sessão; HOST não altera validade.
+- Unitários (Flutter): política de fallback para `failed`/erro, e nenhum fallback em `connected`.
+- `./gradlew test` e `flutter test` passando.
+
+#### Validação
+
+- Com o servidor fora por alguns minutos, o HOST exibiu `failed` e o botão **Usar conexão local**.
+- Wi-Fi do tablet desativado por 4 s: DISPLAY passou a `disconnected` e voltou a `connected` sozinho em ~12 s, com `SYNC_STATE` recebido e nenhuma exceção no logcat.
+
+#### Entregáveis
+
+- Expiração ativa no servidor, reconexão no transporte e fallback nas telas.
+- Evidências em `docs/evidence/fase-8/8.5/`.
+
 ---
 
 ## Fase 9 — PowerPoint e recursos avançados

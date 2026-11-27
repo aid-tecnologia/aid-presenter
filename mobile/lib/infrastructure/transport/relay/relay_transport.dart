@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:aid_presenter/shared/protocols/message_codec.dart';
 import 'package:aid_presenter/shared/protocols/presentation_message.dart';
+import 'package:aid_presenter/shared/protocols/protocol_limits.dart';
 import 'package:aid_presenter/shared/protocols/transport_contract.dart'
     as proto;
 import 'package:http/http.dart' as http;
@@ -64,8 +65,13 @@ class RelayTransport implements proto.PresentationTransport {
   String _baseUrl;
   WebSocketChannel? _channel;
   RelayRoom? _room;
+  proto.ConnectionRequest? _request;
   proto.DeviceRole? _role;
   int _sequence = 0;
+  int _attempt = 0;
+  bool _shouldReconnect = true;
+  Timer? _reconnectTimer;
+  String? _lastError;
   proto.ConnectionState _lastState = proto.ConnectionState.idle;
 
   final StreamController<PresentationMessage> _messages =
@@ -81,6 +87,9 @@ class RelayTransport implements proto.PresentationTransport {
 
   /// Último estado conhecido, usado como estado inicial ao reabrir uma tela.
   proto.ConnectionState get lastConnectionState => _lastState;
+
+  /// Último erro de conexão, para orientar o fallback para transportes locais.
+  String? get lastError => _lastError;
 
   String get baseUrl => _baseUrl;
 
@@ -98,6 +107,14 @@ class RelayTransport implements proto.PresentationTransport {
 
   Uri _uri(String path) => Uri.parse('$_baseUrl$path');
 
+  Future<http.Response> _post(String path) async {
+    try {
+      return await _http.post(_uri(path)).timeout(const Duration(seconds: 10));
+    } on Object {
+      throw const RelayException('Servidor do Relay não respondeu');
+    }
+  }
+
   Map<String, dynamic> _decode(String body) {
     try {
       return Map<String, dynamic>.from(jsonDecode(body) as Map);
@@ -108,9 +125,7 @@ class RelayTransport implements proto.PresentationTransport {
 
   /// Cria uma sala no Relay e devolve o código e o token do HOST.
   Future<RelayRoom> createRoom() async {
-    final response = await _http.post(_uri('/rooms')).timeout(
-      const Duration(seconds: 10),
-    );
+    final response = await _post('/rooms');
     if (response.statusCode != 200) {
       throw RelayException('Falha ao criar sala (HTTP ${response.statusCode})');
     }
@@ -123,9 +138,7 @@ class RelayTransport implements proto.PresentationTransport {
     if (normalized.isEmpty) {
       throw const RelayException('Informe o código da sala');
     }
-    final response = await _http
-        .post(_uri('/rooms/$normalized/authorize'))
-        .timeout(const Duration(seconds: 10));
+    final response = await _post('/rooms/$normalized/authorize');
     if (response.statusCode == 404) {
       throw const RelayException('Sala não encontrada');
     }
@@ -143,15 +156,22 @@ class RelayTransport implements proto.PresentationTransport {
 
   @override
   Future<void> connect(proto.ConnectionRequest request) async {
-    final room = _room;
-    if (room == null) {
+    if (_room == null) {
       throw const RelayException('Crie ou entre em uma sala antes de conectar');
     }
-    final token = request.endpoint;
-    if (token == null || token.isEmpty) {
+    if (request.endpoint == null || request.endpoint!.isEmpty) {
       throw const RelayException('Token de conexão obrigatório');
     }
+    _request = request;
+    _shouldReconnect = true;
+    _attempt = 0;
+    _lastError = null;
+    await _connectOnce();
+  }
 
+  Future<void> _connectOnce({bool silent = false}) async {
+    final request = _request;
+    if (request == null) return;
     _role = request.role;
     _emit(proto.ConnectionState.connecting);
     final base = Uri.parse(_baseUrl);
@@ -160,13 +180,15 @@ class RelayTransport implements proto.PresentationTransport {
       path: '/ws',
       queryParameters: {
         'role': request.role == proto.DeviceRole.host ? 'host' : 'display',
-        'token': token,
+        'token': request.endpoint,
       },
     );
 
     try {
       _channel = WebSocketChannel.connect(uri);
-      await _channel!.ready.timeout(const Duration(seconds: 10));
+      await _channel!.ready.timeout(
+        silent ? const Duration(seconds: 2) : ProtocolLimits.handshakeTimeout,
+      );
       _channel!.stream.listen(
         (raw) {
           try {
@@ -178,10 +200,14 @@ class RelayTransport implements proto.PresentationTransport {
         onDone: () => _onConnectionLost(),
         onError: (_) => _onConnectionLost(),
       );
+      _attempt = 0;
+      _lastError = null;
       _emit(proto.ConnectionState.connected);
     } on Object {
       _onConnectionLost();
-      throw const RelayException('Não foi possível conectar ao Relay');
+      if (!silent) {
+        throw const RelayException('Não foi possível conectar ao Relay');
+      }
     }
   }
 
@@ -199,10 +225,23 @@ class RelayTransport implements proto.PresentationTransport {
   void _onConnectionLost() {
     _channel = null;
     _emit(proto.ConnectionState.disconnected);
+    if (!_shouldReconnect) return;
+    if (_attempt >= ProtocolLimits.maxReconnectAttempts) {
+      _lastError = 'Não foi possível reconectar ao Relay';
+      _emit(proto.ConnectionState.failed);
+      return;
+    }
+    _attempt++;
+    _reconnectTimer?.cancel();
+    _reconnectTimer = Timer(ProtocolLimits.reconnectDelay, () {
+      unawaited(_connectOnce(silent: true));
+    });
   }
 
   @override
   Future<void> disconnect() async {
+    _shouldReconnect = false;
+    _reconnectTimer?.cancel();
     final channel = _channel;
     _channel = null;
     if (channel != null) {

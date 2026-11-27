@@ -61,7 +61,7 @@ fun main() {
     }.start(wait = true)
 }
 
-fun Application.module() {
+fun Application.module(manager: RoomManager = roomManager) {
     val sessions = SessionRegistry()
 
     install(ContentNegotiation) {
@@ -72,7 +72,7 @@ fun Application.module() {
     launch(Dispatchers.Default) {
         while (isActive) {
             delay(30_000)
-            roomManager.cleanup()
+            manager.cleanup()
         }
     }
 
@@ -87,7 +87,7 @@ fun Application.module() {
         }
 
         post("/rooms") {
-            val room = roomManager.create()
+            val room = manager.create()
             call.respond(
                 CreateRoomResponse(
                     code = room.code,
@@ -101,7 +101,7 @@ fun Application.module() {
 
         post("/rooms/{code}/authorize") {
             val code = call.parameters["code"].orEmpty()
-            when (val result = roomManager.authorize(code)) {
+            when (val result = manager.authorize(code)) {
                 is AuthorizeResult.Success -> call.respond(
                     AuthorizeResponse(
                         sessionId = result.room.sessionId,
@@ -137,12 +137,25 @@ fun Application.module() {
                 return@webSocket
             }
 
-            val resolved = roomManager.resolve(token)
+            val resolved = manager.resolve(token)
             if (resolved == null || resolved.second != requestedRole) {
                 close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "Token inválido ou expirado"))
                 return@webSocket
             }
             val (room, role) = resolved
+
+            // Uma vez conectado, o DISPLAY pode reconectar durante toda a sessão.
+            manager.markConnected(room, role)
+
+            val expiryWatcher = launch {
+                while (isActive) {
+                    delay(5_000)
+                    if (!room.expiresAt.isAfter(Instant.now())) {
+                        close(CloseReason(CloseReason.Codes.VIOLATED_POLICY, "Sessão expirada"))
+                        break
+                    }
+                }
+            }
 
             sessions.register(room.sessionId, role, this)
             try {
@@ -153,6 +166,7 @@ fun Application.module() {
                     sessions.peer(room.sessionId, role)?.send(Frame.Text(text))
                 }
             } finally {
+                expiryWatcher.cancel()
                 sessions.unregister(room.sessionId, role, this)
             }
         }

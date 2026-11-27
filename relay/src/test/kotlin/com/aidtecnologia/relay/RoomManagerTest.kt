@@ -99,6 +99,31 @@ class RoomManagerTest {
     }
 
     @Test
+    fun `display conectado pode reconectar ate o fim da sessao`() {
+        val manager = manager()
+        val room = manager.create()
+        manager.authorize(room.code)
+        val joinExpiry = room.displayTokenExpiresAt
+
+        manager.markConnected(room, Role.DISPLAY)
+
+        assertEquals(room.expiresAt, room.displayTokenExpiresAt)
+        assertTrue(room.displayTokenExpiresAt!!.isAfter(joinExpiry))
+        assertEquals(room to Role.DISPLAY, manager.resolve(room.displayToken!!))
+    }
+
+    @Test
+    fun `host conectado nao altera validade do token`() {
+        val manager = manager()
+        val room = manager.create()
+        val hostExpiry = room.expiresAt
+
+        manager.markConnected(room, Role.HOST)
+
+        assertEquals(hostExpiry, room.expiresAt)
+    }
+
+    @Test
     fun `limpeza remove sala expirada`() {
         val manager = manager()
         val room = manager.create()

@@ -69,6 +69,13 @@ class RoomManager(
         }
     }
 
+    /// Ao conectar, o DISPLAY passa a poder reconectar até o fim da sessão.
+    fun markConnected(room: Room, role: Role) {
+        if (role == Role.DISPLAY) {
+            room.displayTokenExpiresAt = room.expiresAt
+        }
+    }
+
     /// Remove salas cuja sessão já expirou.
     fun cleanup() {
         val now = clock.instant()
