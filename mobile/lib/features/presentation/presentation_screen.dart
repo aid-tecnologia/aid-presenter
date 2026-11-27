@@ -27,6 +27,8 @@ class _PresentationScreenState extends ConsumerState<PresentationScreen> {
   PresentationEngine? _engine;
   Timer? _timer;
   int _seconds = 0;
+  String? _currentNote;
+  bool _hasNotes = false;
 
   @override
   void initState() {
@@ -47,12 +49,74 @@ class _PresentationScreenState extends ConsumerState<PresentationScreen> {
 
   void _onEngineChanged() {
     if (mounted) setState(() {});
+    unawaited(_loadCurrentNote());
+  }
+
+  Future<void> _loadCurrentNote() async {
+    final engine = _engine;
+    if (engine == null) return;
+    final repository = await ref.read(presenterNotesRepositoryProvider.future);
+    final note = await repository.get(widget.presentationId, engine.index);
+    if (!mounted || _engine != engine) return;
+    setState(() {
+      _currentNote = note;
+      _hasNotes = note != null && note.trim().isNotEmpty;
+    });
   }
 
   String get _clock {
     final minutes = (_seconds ~/ 60).toString().padLeft(2, '0');
     final seconds = (_seconds % 60).toString().padLeft(2, '0');
     return '$minutes:$seconds';
+  }
+
+  Future<void> _showNotes(PresentationEngine engine) async {
+    final repository = await ref.read(presenterNotesRepositoryProvider.future);
+    final initial =
+        await repository.get(widget.presentationId, engine.index) ?? '';
+    if (!mounted) return;
+    final controller = TextEditingController(text: initial);
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => PopScope(
+        canPop: false,
+        child: AlertDialog(
+        title: Text('Anotações do slide ${engine.index + 1}'),
+        content: SizedBox(
+          width: double.maxFinite,
+          child: TextField(
+            controller: controller,
+            maxLines: 5,
+            decoration: const InputDecoration(
+              hintText: 'Escreva suas anotações para este slide…',
+              border: OutlineInputBorder(),
+            ),
+            onChanged: (text) => unawaited(
+              repository.set(widget.presentationId, engine.index, text),
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              controller.clear();
+              unawaited(
+                repository.set(widget.presentationId, engine.index, ''),
+              );
+            },
+            child: const Text('Limpar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Concluir'),
+          ),
+        ],
+        ),
+      ),
+    );
+    controller.dispose();
+    await _loadCurrentNote();
   }
 
   Future<void> _confirmEnd() async {
@@ -141,7 +205,10 @@ class _PresentationScreenState extends ConsumerState<PresentationScreen> {
 
     if (async.hasValue) {
       final loaded = async.requireValue;
-      _engine ??= loaded..addListener(_onEngineChanged);
+      if (_engine == null) {
+        _engine = loaded..addListener(_onEngineChanged);
+        unawaited(_loadCurrentNote());
+      }
       final engine = _engine!;
       final slide = engine.current;
 
@@ -167,6 +234,11 @@ class _PresentationScreenState extends ConsumerState<PresentationScreen> {
               onPressed: () => _showSlideGrid(engine),
             ),
             IconButton(
+              tooltip: 'Anotações',
+              icon: Icon(_hasNotes ? Icons.notes : Icons.note_add),
+              onPressed: () => _showNotes(engine),
+            ),
+            IconButton(
               tooltip: engine.paused ? 'Retomar' : 'Pausar',
               icon: Icon(engine.paused ? Icons.play_arrow : Icons.pause),
               onPressed: engine.togglePause,
@@ -182,6 +254,22 @@ class _PresentationScreenState extends ConsumerState<PresentationScreen> {
           fit: StackFit.expand,
           children: [
             Positioned.fill(child: _SlideContent(slide: slide)),
+            if (_currentNote != null && _currentNote!.trim().isNotEmpty)
+              Positioned(
+                left: AppSpacing.lg,
+                right: AppSpacing.lg,
+                bottom: AppSpacing.lg,
+                child: Card(
+                  color: Colors.black87,
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    child: Text(
+                      _currentNote!,
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  ),
+                ),
+              ),
             if (engine.paused)
               Center(
                 child: Card(

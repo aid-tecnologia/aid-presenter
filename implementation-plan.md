@@ -995,7 +995,7 @@ Não prometer compatibilidade completa com animações e transições do PowerPo
 
 Já entregues no MVP por aparecerem nas specs das fases iniciais: pré-visualização do próximo slide, navegação por grade, cronômetro e indicador de progresso de slides.
 
-- [ ] Anotações do apresentador.
+- [x] Anotações do apresentador.
 - [ ] Cronômetro avançado (tempo por slide e alertas).
 - [ ] Suporte a múltiplos displays.
 - [ ] Histórico de apresentações.
@@ -1026,6 +1026,32 @@ Já entregues no MVP por aparecerem nas specs das fases iniciais: pré-visualiza
 
 - Importação de PPTX com aviso de limitações.
 - Evidências em `docs/evidence/fase-9/9.3/`.
+
+### 9.4 — Anotações do apresentador
+
+**Objetivo:** permitir notas privadas por slide, visíveis apenas no dispositivo de quem apresenta.
+
+#### Funcionalidades
+
+- [x] `PresenterNotesRepository` com implementação em SharedPreferences, separando por apresentação e índice.
+- [x] Botão **Anotações** na barra da tela de apresentação, com indicador quando há nota no slide.
+- [x] Diálogo de edição por slide, com salvar/limpar e persistência imediata.
+- [x] Overlay com a nota do slide sobre a apresentação.
+- [x] Diálogo protegido contra dispensa acidental pelo botão voltar.
+
+#### Testes
+
+- Unitários: guardar/recuperar, remover com texto vazio, listar por apresentação e limpar apenas a apresentação informada.
+
+#### Validação
+
+- `flutter analyze` limpo e 44 testes passando.
+- No M8 4G, a nota digitada persistiu entre sessões (`Explicar`), foi editada (`Destacar`) e apareceu como overlay sobre o slide, sem erro no logcat.
+
+#### Entregáveis
+
+- Repositório de anotações, provider, diálogo e overlay na tela de apresentação.
+- Evidências em `docs/evidence/fase-9/9.4/`.
 
 ### Critério de conclusão
 

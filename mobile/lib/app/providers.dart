@@ -4,6 +4,7 @@ import 'package:aid_presenter/data/repositories/drift_presentation_repository.da
 import 'package:aid_presenter/domain/entities/media_asset.dart';
 import 'package:aid_presenter/domain/entities/presentation.dart';
 import 'package:aid_presenter/domain/repositories/media_asset_repository.dart';
+import 'package:aid_presenter/domain/repositories/presenter_notes_repository.dart';
 import 'package:aid_presenter/domain/repositories/presentation_repository.dart';
 import 'package:aid_presenter/domain/usecases/presentation_engine.dart';
 import 'package:aid_presenter/features/library/import_media_service.dart';
@@ -11,6 +12,8 @@ import 'package:aid_presenter/infrastructure/transport/bluetooth/bluetooth_trans
 import 'package:aid_presenter/infrastructure/transport/relay/relay_transport.dart';
 import 'package:aid_presenter/infrastructure/transport/wifi/wifi_display_client.dart';
 import 'package:aid_presenter/infrastructure/transport/wifi/wifi_host_session.dart';
+import 'package:aid_presenter/infrastructure/storage/presenter_notes_repository.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 final databaseProvider = Provider<db.AppDatabase>((ref) {
@@ -61,6 +64,13 @@ final bluetoothTransportProvider = Provider<BluetoothTransport>((ref) {
     transport.dispose();
   });
   return transport;
+});
+
+final presenterNotesRepositoryProvider = FutureProvider<PresenterNotesRepository>((
+  ref,
+) async {
+  final prefs = await SharedPreferences.getInstance();
+  return SharedPreferencesPresenterNotesRepository(prefs);
 });
 
 final relayTransportProvider = Provider<RelayTransport>((ref) {
