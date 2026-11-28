@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:aid_presenter/app/providers.dart';
+import 'package:aid_presenter/features/presentation/host_ink_preview.dart';
 import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
 import 'package:aid_presenter/infrastructure/transport/relay/fallback_policy.dart';
 import 'package:aid_presenter/infrastructure/transport/relay/relay_transport.dart';
@@ -38,6 +39,9 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
   bool _transferring = false;
   bool _busy = false;
   Timer? _syncTimer;
+  String? _previewPath;
+  int _previewPage = 1;
+  bool _previewIsPdf = true;
 
   @override
   void initState() {
@@ -50,6 +54,24 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
     });
     _syncTimer = Timer.periodic(const Duration(seconds: 10), (_) {
       unawaited(_sendSync());
+    });
+    unawaited(_loadPreview());
+  }
+
+  Future<void> _loadPreview() async {
+    final repository = ref.read(presentationRepositoryProvider);
+    final presentations = await repository.getAll();
+    if (presentations.isEmpty) return;
+    final items = await repository.getItems(presentations.first.id);
+    final assets = await ref.read(mediaRepositoryProvider).getAll();
+    if (items.isEmpty || !mounted) return;
+    final item = items.first;
+    final asset = assets.where((a) => a.id == item.mediaAssetId).firstOrNull;
+    if (asset == null) return;
+    setState(() {
+      _previewPath = asset.localPath;
+      _previewPage = item.pageStart;
+      _previewIsPdf = asset.isPdf;
     });
   }
 
@@ -288,6 +310,21 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.sm),
                   child: Text(_transferStatus),
+                ),
+              if (_previewPath != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
+                  child: HostInkPreview(
+                    assetPath: _previewPath!,
+                    pageNumber: _previewPage,
+                    isPdf: _previewIsPdf,
+                    onStroke: (stroke) => unawaited(
+                      ref.read(relayTransportProvider).sendEvent(
+                        PresentationEvent.inkStroke,
+                        payload: stroke.toPayload(),
+                      ),
+                    ),
+                  ),
                 ),
               if (_room != null) ...[
                 const SizedBox(height: AppSpacing.lg),

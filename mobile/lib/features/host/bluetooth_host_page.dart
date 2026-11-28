@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:aid_presenter/app/providers.dart';
+import 'package:aid_presenter/features/presentation/host_ink_preview.dart';
 import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
 import 'package:aid_presenter/shared/protocols/presentation_message.dart';
 import 'package:aid_presenter/shared/protocols/transport_contract.dart'
@@ -27,12 +28,33 @@ class _BluetoothHostPageState extends ConsumerState<BluetoothHostPage> {
   String _transferStatus = '';
   bool _transferring = false;
   Timer? _heartbeat;
+  String? _previewPath;
+  int _previewPage = 1;
+  bool _previewIsPdf = true;
 
   @override
   void initState() {
     super.initState();
     _heartbeat = Timer.periodic(const Duration(seconds: 10), (_) {
       unawaited(_send(PresentationEvent.heartbeat, silent: true));
+    });
+    unawaited(_loadPreview());
+  }
+
+  Future<void> _loadPreview() async {
+    final repository = ref.read(presentationRepositoryProvider);
+    final presentations = await repository.getAll();
+    if (presentations.isEmpty) return;
+    final items = await repository.getItems(presentations.first.id);
+    final assets = await ref.read(mediaRepositoryProvider).getAll();
+    if (items.isEmpty || !mounted) return;
+    final item = items.first;
+    final asset = assets.where((a) => a.id == item.mediaAssetId).firstOrNull;
+    if (asset == null) return;
+    setState(() {
+      _previewPath = asset.localPath;
+      _previewPage = item.pageStart;
+      _previewIsPdf = asset.isPdf;
     });
   }
 
@@ -204,6 +226,22 @@ class _BluetoothHostPageState extends ConsumerState<BluetoothHostPage> {
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.sm),
                   child: Text(_transferStatus),
+                ),
+              if (_previewPath != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
+                  child: HostInkPreview(
+                    assetPath: _previewPath!,
+                    pageNumber: _previewPage,
+                    isPdf: _previewIsPdf,
+                    onStroke: (stroke) => unawaited(
+                      _sendPayload(
+                        PresentationEvent.inkStroke,
+                        stroke.toPayload(),
+                        silent: true,
+                      ),
+                    ),
+                  ),
                 ),
               const SizedBox(height: AppSpacing.md),
               Row(

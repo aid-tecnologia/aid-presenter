@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:aid_presenter/infrastructure/platform/local_server_service.dart';
+import 'package:aid_presenter/shared/models/ink_stroke.dart';
 import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
 import 'package:aid_presenter/shared/protocols/message_codec.dart';
 import 'package:aid_presenter/shared/protocols/presentation_message.dart';
@@ -236,6 +237,10 @@ class WifiHostSession {
 
   Future<void> sync(int index) =>
       send(_message(PresentationEvent.syncState, {'index': index}));
+
+  /// Envia um traço temporário ao DISPLAY (rabisco do apresentador).
+  Future<void> sendInk(InkStroke stroke) =>
+      send(_message(PresentationEvent.inkStroke, stroke.toPayload()));
 
   Future<void> dispose() async {
     _heartbeatTimer?.cancel();

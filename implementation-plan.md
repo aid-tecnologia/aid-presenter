@@ -975,6 +975,7 @@ Dois dispositivos em redes distintas deverão conseguir estabelecer uma sessão 
 | 9.4a | Padronização da visualização DISPLAY entre transportes | `PresentationStage` compartilhado, validado em dispositivo |
 | 9.4b | Consolidação em uma única tela de DISPLAY | `DisplaySessionPage` única; telas de transporte viram configuração |
 | 9.4c | Consolidação das configurações em uma tela | `DisplayConnectPage` com seletor de transporte; 3 arquivos removidos |
+| 9.4d | Monitor do slide e rabisco ao vivo | Preview no HOST + `INK_STROKE` temporário no DISPLAY |
 | 9.5 | Cronômetro avançado (tempo por slide e alertas) | Testes + validação em dispositivo |
 | 9.6 | Histórico de apresentações (listar, filtrar, retomar) | Testes + validação em dispositivo |
 | 9.7 | Acessibilidade e golden tests (semântica, contraste, regressão) | Testes de acessibilidade e golden passando |
@@ -1132,6 +1133,31 @@ Já entregues no MVP por aparecerem nas specs das fases iniciais: pré-visualiza
 
 - `DisplayConnectPage` + `DisplayScanPage`; três arquivos removidos.
 - Evidências em `docs/evidence/fase-9/9.4c/`.
+
+### 9.4d — Monitor do slide e rabisco ao vivo
+
+**Objetivo:** permitir que o apresentador veja o slide atual no HOST e rabisque sobre ele, com o traço aparecendo ao vivo no DISPLAY e desaparecendo após alguns segundos.
+
+#### Funcionalidades
+
+- [x] Evento aditivo `INK_STROKE` no protocolo v1 (clientes antigos ignoram).
+- [x] `HostInkPreview`: monitor do slide com canvas de tinta e botão **Limpar rabisco**, integrado ao HOST Wi-Fi, Bluetooth e Relay.
+- [x] `InkController`/`InkCanvas`: traços normalizados (0..1), enviados a cada atualização e expirados em 5 s com fade.
+- [x] DISPLAY renderiza os traços recebidos sobre o `PresentationStage`, sem interceptar toques.
+
+#### Testes
+
+- Unitários: serialização do traço, opacidade/expiração pelo TTL e snapshots do controller.
+
+#### Validação
+
+- `flutter analyze` limpo e 49 testes passando.
+- Pelo Relay, um traço desenhado no preview do HOST apareceu no slide do DISPLAY com o cabeçalho `INK_STROKE · 3/3`; após 7 s, desapareceu nos dois aparelhos.
+
+#### Entregáveis
+
+- Monitor, canvas de tinta e suporte a `INK_STROKE` em todos os transportes.
+- Evidências em `docs/evidence/fase-9/9.4d/`.
 
 ### Critério de conclusão
 

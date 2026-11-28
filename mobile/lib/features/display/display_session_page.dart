@@ -3,8 +3,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:aid_presenter/app/providers.dart';
+import 'package:aid_presenter/features/presentation/ink_canvas.dart';
+import 'package:aid_presenter/features/presentation/ink_controller.dart';
 import 'package:aid_presenter/infrastructure/storage/display_cache.dart';
 import 'package:aid_presenter/infrastructure/transport/wifi/wifi_display_client.dart';
+import 'package:aid_presenter/shared/models/ink_stroke.dart';
 import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
 import 'package:aid_presenter/shared/protocols/display_transport_source.dart';
 import 'package:aid_presenter/shared/protocols/presentation_message.dart';
@@ -33,6 +36,7 @@ class DisplaySessionPage extends ConsumerStatefulWidget {
 
 class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
   final DisplayCache _cache = DisplayCache();
+  final InkController _ink = InkController();
   final Map<String, Map<int, String>> _chunks = {};
 
   PresentationDescriptor? _descriptor;
@@ -53,6 +57,7 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
   void dispose() {
     _subscription?.cancel();
     _stateSubscription?.cancel();
+    _ink.dispose();
     super.dispose();
   }
 
@@ -103,6 +108,8 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
       case PresentationEvent.syncState:
         final target = message.payload['index'];
         if (target is int) await _goTo(target);
+      case PresentationEvent.inkStroke:
+        _ink.apply(InkStroke.fromPayload(Map<String, dynamic>.from(message.payload)));
       case PresentationEvent.transferProgress:
         _handleChunk(message);
       case PresentationEvent.transferComplete:
@@ -265,6 +272,7 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
       paused: _paused,
       error: _error,
       status: _status.isEmpty ? null : _status,
+      inkOverlay: InkCanvas(controller: _ink, interactive: false),
     );
   }
 }

@@ -1,4 +1,7 @@
+import 'dart:async';
+
 import 'package:aid_presenter/app/providers.dart';
+import 'package:aid_presenter/features/presentation/host_ink_preview.dart';
 import 'package:aid_presenter/domain/usecases/presentation_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -120,6 +123,15 @@ class _HostControlPageState extends ConsumerState<HostControlPage> {
                           ),
                         ],
                       ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  HostInkPreview(
+                    assetPath: slide.asset.localPath,
+                    pageNumber: slide.pageNumber,
+                    isPdf: slide.asset.isPdf,
+                    onStroke: (stroke) => unawaited(
+                      ref.read(hostSessionProvider).sendInk(stroke),
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),

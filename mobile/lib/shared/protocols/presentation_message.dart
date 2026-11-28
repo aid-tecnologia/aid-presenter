@@ -19,6 +19,7 @@ enum PresentationEvent {
   transferComplete('TRANSFER_COMPLETE'),
   transferError('TRANSFER_ERROR'),
   heartbeat('HEARTBEAT'),
+  inkStroke('INK_STROKE'),
   error('ERROR'),
   authFailed('AUTH_FAILED');
 

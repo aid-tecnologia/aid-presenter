@@ -23,6 +23,7 @@ class PresentationStage extends StatelessWidget {
     this.error,
     this.status,
     this.onBack,
+    this.inkOverlay,
   });
 
   final File? file;
@@ -35,6 +36,7 @@ class PresentationStage extends StatelessWidget {
   final String? error;
   final String? status;
   final VoidCallback? onBack;
+  final Widget? inkOverlay;
 
   @override
   Widget build(BuildContext context) {
@@ -42,6 +44,7 @@ class PresentationStage extends StatelessWidget {
       fit: StackFit.expand,
       children: [
         Positioned.fill(child: _Slide(file: file, isPdf: isPdf, page: pageNumber)),
+        if (inkOverlay != null) Positioned.fill(child: inkOverlay!),
         Positioned(
           top: 0,
           left: 0,
