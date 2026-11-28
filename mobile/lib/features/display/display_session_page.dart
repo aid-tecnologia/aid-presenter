@@ -1,10 +1,8 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:aid_presenter/app/providers.dart';
-import 'package:aid_presenter/infrastructure/media/pdf_page_renderer.dart';
 import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
 import 'package:aid_presenter/shared/protocols/presentation_message.dart';
 import 'package:aid_presenter/shared/protocols/transport_contract.dart'
@@ -15,6 +13,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_spacing.dart';
+import 'presentation_stage.dart';
 
 /// DISPLAY: aguarda o HOST e exibe os slides recebidos em tela cheia.
 class DisplaySessionPage extends ConsumerStatefulWidget {
@@ -32,7 +31,6 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
   bool _isPdf = true;
   bool _paused = false;
   bool _ended = false;
-  bool _loading = false;
   String? _error;
 
   StreamSubscription<PresentationMessage>? _subscription;
@@ -100,7 +98,6 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
   Future<void> _loadSlide() async {
     final descriptor = _descriptor;
     if (descriptor == null) return;
-    setState(() => _loading = true);
     try {
       final resolved = descriptor.resolve(_index);
       final file = await ref
@@ -112,7 +109,6 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
           _currentPage = resolved.pageNumber;
           _isPdf = resolved.asset.isPdf;
           _error = null;
-          _loading = false;
         });
       }
       // Pré-carrega o próximo slide sem bloquear a interface.
@@ -129,7 +125,6 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
       if (mounted) {
         setState(() {
           _error = error.toString();
-          _loading = false;
         });
       }
     }
@@ -188,83 +183,15 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
       );
     }
 
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        Positioned.fill(child: _buildSlide()),
-        _buildHeader(descriptor),
-        if (_paused)
-          const Center(
-            child: Card(
-              child: Padding(
-                padding: EdgeInsets.all(AppSpacing.xl),
-                child: Text(
-                  'Apresentação pausada',
-                  style: TextStyle(fontSize: 22),
-                ),
-              ),
-            ),
-          ),
-        if (_error != null)
-          Positioned(
-            left: AppSpacing.lg,
-            right: AppSpacing.lg,
-            bottom: AppSpacing.lg,
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Text(_error!),
-              ),
-            ),
-          ),
-      ],
-    );
-  }
-
-  Widget _buildSlide() {
-    if (_loading || _currentFile == null) {
-      return const Center(child: CircularProgressIndicator());
-    }
-    if (!_isPdf) {
-      return FittedBox(child: Image.file(_currentFile!));
-    }
-    return FutureBuilder<Uint8List>(
-      future: PdfPageRenderer.render(_currentFile!.path, _currentPage),
-      builder: (context, snapshot) {
-        if (!snapshot.hasData) {
-          return const Center(child: CircularProgressIndicator());
-        }
-        return FittedBox(child: Image.memory(snapshot.data!));
-      },
-    );
-  }
-
-  Widget _buildHeader(PresentationDescriptor descriptor) {
-    return Positioned(
-      top: 0,
-      left: 0,
-      right: 0,
-      child: Container(
-        color: const Color(0x88000000),
-        padding: const EdgeInsets.all(AppSpacing.sm),
-        child: Row(
-          children: [
-            const Icon(Icons.desktop_windows, color: Colors.white),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                descriptor.name,
-                style: const TextStyle(color: Colors.white),
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-            Text(
-              '${_index + 1}/${descriptor.totalSlides}',
-              style: const TextStyle(color: Colors.white),
-            ),
-          ],
-        ),
-      ),
+    return PresentationStage(
+      file: _currentFile,
+      isPdf: _isPdf,
+      pageNumber: _currentPage,
+      name: descriptor.name,
+      index: _index,
+      total: descriptor.totalSlides,
+      paused: _paused,
+      error: _error,
     );
   }
 }

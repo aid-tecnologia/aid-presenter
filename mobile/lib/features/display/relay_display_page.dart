@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/app_spacing.dart';
+import 'presentation_stage.dart';
 
 /// DISPLAY: informa o código da sala, autoriza e conecta ao Relay.
 class RelayDisplayPage extends ConsumerStatefulWidget {
@@ -37,6 +38,7 @@ class _RelayDisplayPageState extends ConsumerState<RelayDisplayPage> {
   int _index = 0;
   int _pageNumber = 1;
   bool _isPdf = false;
+  bool _presentationMode = false;
   String _last = 'Nenhuma';
   String _transferStatus = '';
   final Map<String, Map<int, String>> _chunks = {};
@@ -116,6 +118,7 @@ class _RelayDisplayPageState extends ConsumerState<RelayDisplayPage> {
       _descriptor = descriptor;
       _index = descriptor.initialIndex;
       _transferStatus = 'Recebendo arquivos…';
+      _presentationMode = true;
     });
   }
 
@@ -208,6 +211,24 @@ class _RelayDisplayPageState extends ConsumerState<RelayDisplayPage> {
   Widget build(BuildContext context) {
     final transport = ref.watch(relayTransportProvider);
 
+    if (_presentationMode && _descriptor != null) {
+      return Scaffold(
+        body: SafeArea(
+          child: PresentationStage(
+            file: _currentFile,
+            isPdf: _isPdf,
+            pageNumber: _pageNumber,
+            name: _descriptor!.name,
+            index: _index,
+            total: _descriptor!.totalSlides,
+            error: _error,
+            status: 'Relay · $_last',
+            onBack: () => setState(() => _presentationMode = false),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('Relay DISPLAY')),
       body: SafeArea(
@@ -282,6 +303,15 @@ class _RelayDisplayPageState extends ConsumerState<RelayDisplayPage> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: AppSpacing.md),
                   child: Text(_transferStatus),
+                ),
+              if (_descriptor != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.play_arrow),
+                    label: const Text('Exibir apresentação'),
+                    onPressed: () => setState(() => _presentationMode = true),
+                  ),
                 ),
               const SizedBox(height: AppSpacing.md),
               SizedBox(

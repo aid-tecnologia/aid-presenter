@@ -972,6 +972,7 @@ Dois dispositivos em redes distintas deverão conseguir estabelecer uma sessão 
 | 9.2 | POC de conversão PPTX → PDF com arquivos de referência e comparação visual | Conversor provado em teste, com relatório de fidelidade |
 | 9.3 | Integração no app: importar `.pptx`, converter para PDF e apresentar | Regressão PDF/imagem intacta + validação em dispositivo |
 | 9.4 | Anotações do apresentador (por slide, persistidas) | Testes + validação em dispositivo |
+| 9.4a | Padronização da visualização DISPLAY entre transportes | `PresentationStage` compartilhado, validado em dispositivo |
 | 9.5 | Cronômetro avançado (tempo por slide e alertas) | Testes + validação em dispositivo |
 | 9.6 | Histórico de apresentações (listar, filtrar, retomar) | Testes + validação em dispositivo |
 | 9.7 | Acessibilidade e golden tests (semântica, contraste, regressão) | Testes de acessibilidade e golden passando |
@@ -1052,6 +1053,31 @@ Já entregues no MVP por aparecerem nas specs das fases iniciais: pré-visualiza
 
 - Repositório de anotações, provider, diálogo e overlay na tela de apresentação.
 - Evidências em `docs/evidence/fase-9/9.4/`.
+
+### 9.4a — Padronização da visualização DISPLAY
+
+**Objetivo:** garantir que a apresentação vista no DISPLAY tenha o mesmo padrão em Wi-Fi/Hotspot, Bluetooth e Relay.
+
+#### Funcionalidades
+
+- [x] Widget `PresentationStage` compartilhado: slide em tela cheia, cabeçalho translúcido com nome/contador/status, overlays de pausa e erro e botão opcional de voltar aos controles.
+- [x] `DisplaySessionPage` (Wi-Fi/Hotspot) migrada para o widget compartilhado.
+- [x] `BluetoothDisplayPage` e `RelayDisplayPage` com modo apresentação: ao receber `PRESENTATION_CHANGED`, entram automaticamente no `PresentationStage`; o botão de voltar leva aos controles de conexão.
+- [x] Botão **Exibir apresentação** nos controles para retomar a tela cheia.
+
+#### Testes
+
+- Widget: cabeçalho com nome/contador/status e callback do botão de voltar.
+
+#### Validação
+
+- `flutter analyze` limpo e 46 testes passando.
+- No Relay, o DISPLAY entrou automaticamente no modo apresentação com slide em tela cheia, cabeçalho `Conexoes_que_movemv · Relay · SYNC_STATE · 3/3`; o botão de voltar retornou aos controles.
+
+#### Entregáveis
+
+- `PresentationStage` compartilhado e integrado às três telas de DISPLAY.
+- Evidências em `docs/evidence/fase-9/9.4a/`.
 
 ### Critério de conclusão
 

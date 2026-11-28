@@ -17,6 +17,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/app_spacing.dart';
+import 'presentation_stage.dart';
 
 /// POC do DISPLAY sobre Bluetooth: comandos por RFCOMM e slides do cache local.
 class BluetoothDisplayPage extends ConsumerStatefulWidget {
@@ -35,6 +36,7 @@ class _BluetoothDisplayPageState extends ConsumerState<BluetoothDisplayPage> {
   File? _currentFile;
   int _currentPage = 1;
   bool _isPdf = true;
+  bool _presentationMode = false;
   int _index = 0;
   String _last = 'Nenhum';
   String _transferStatus = '';
@@ -95,6 +97,7 @@ class _BluetoothDisplayPageState extends ConsumerState<BluetoothDisplayPage> {
       _descriptor = descriptor;
       _index = descriptor.initialIndex;
       _transferStatus = 'Recebendo arquivos…';
+      _presentationMode = true;
     });
     unawaited(_updateSlide());
   }
@@ -196,6 +199,24 @@ class _BluetoothDisplayPageState extends ConsumerState<BluetoothDisplayPage> {
   Widget build(BuildContext context) {
     final transport = ref.watch(bluetoothTransportProvider);
 
+    if (_presentationMode && _descriptor != null) {
+      return Scaffold(
+        body: SafeArea(
+          child: PresentationStage(
+            file: _currentFile,
+            isPdf: _isPdf,
+            pageNumber: _currentPage,
+            name: _descriptor!.name,
+            index: _index,
+            total: _descriptor!.totalSlides,
+            error: _error,
+            status: 'Bluetooth · $_last',
+            onBack: () => setState(() => _presentationMode = false),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       appBar: AppBar(title: const Text('Bluetooth DISPLAY')),
       body: SafeArea(
@@ -287,6 +308,15 @@ class _BluetoothDisplayPageState extends ConsumerState<BluetoothDisplayPage> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
                 child: Text(_transferStatus),
+              ),
+            if (_descriptor != null)
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.play_arrow),
+                  label: const Text('Exibir apresentação'),
+                  onPressed: () => setState(() => _presentationMode = true),
+                ),
               ),
             if (_error != null)
               Padding(
