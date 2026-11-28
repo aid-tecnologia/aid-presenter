@@ -7,6 +7,7 @@ import 'package:aid_presenter/domain/repositories/media_asset_repository.dart';
 import 'package:aid_presenter/domain/repositories/presenter_notes_repository.dart';
 import 'package:aid_presenter/domain/repositories/presentation_repository.dart';
 import 'package:aid_presenter/domain/usecases/presentation_engine.dart';
+import 'package:aid_presenter/shared/protocols/display_transport_source.dart';
 import 'package:aid_presenter/features/library/import_media_service.dart';
 import 'package:aid_presenter/infrastructure/transport/bluetooth/bluetooth_transport.dart';
 import 'package:aid_presenter/infrastructure/transport/relay/relay_transport.dart';
@@ -65,6 +66,19 @@ final bluetoothTransportProvider = Provider<BluetoothTransport>((ref) {
   });
   return transport;
 });
+
+/// Transporte ativo do DISPLAY, selecionado pela tela de configuração.
+class ActiveDisplayTransport extends Notifier<DisplayTransportSource?> {
+  @override
+  DisplayTransportSource? build() => null;
+
+  void select(DisplayTransportSource? source) => state = source;
+}
+
+final activeDisplayTransportProvider = NotifierProvider<
+  ActiveDisplayTransport,
+  DisplayTransportSource?
+>(ActiveDisplayTransport.new);
 
 final presenterNotesRepositoryProvider = FutureProvider<PresenterNotesRepository>((
   ref,

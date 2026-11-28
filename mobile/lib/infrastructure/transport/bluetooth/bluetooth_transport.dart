@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:aid_presenter/shared/protocols/display_transport_source.dart';
 import 'package:aid_presenter/shared/protocols/message_codec.dart';
 import 'package:aid_presenter/shared/protocols/presentation_message.dart';
 import 'package:aid_presenter/shared/protocols/transport_contract.dart'
@@ -21,7 +22,8 @@ class BluetoothDeviceInfo {
 }
 
 /// Transporte Bluetooth Classic (RFCOMM/SPP) para comandos e metadados.
-class BluetoothTransport implements proto.PresentationTransport {
+class BluetoothTransport
+    implements proto.PresentationTransport, DisplayTransportSource {
   BluetoothTransport();
 
   static const _method = MethodChannel(

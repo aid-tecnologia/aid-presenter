@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:aid_presenter/infrastructure/storage/display_cache.dart';
 import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
+import 'package:aid_presenter/shared/protocols/display_transport_source.dart';
 import 'package:aid_presenter/shared/protocols/message_codec.dart';
 import 'package:aid_presenter/shared/protocols/presentation_message.dart';
 import 'package:aid_presenter/shared/protocols/protocol_limits.dart';
@@ -15,7 +16,7 @@ import 'package:web_socket_channel/web_socket_channel.dart';
 import 'pairing_info.dart';
 
 /// Cliente DISPLAY: handshake, comandos, download e reconexão automática.
-class WifiDisplayClient {
+class WifiDisplayClient implements DisplayTransportSource {
   WifiDisplayClient({http.Client? httpClient, DisplayCache? cache})
     : _protocol = ProtocolSession(deviceId: 'DISPLAY'),
       _httpClient = httpClient ?? http.Client(),
@@ -37,7 +38,10 @@ class WifiDisplayClient {
   final StreamController<ConnectionState> _state =
       StreamController<ConnectionState>.broadcast();
 
+  @override
   Stream<PresentationMessage> get messages => _messages.stream;
+
+  @override
   Stream<ConnectionState> get connectionState => _state.stream;
   bool get isConnected => _channel != null;
 
@@ -132,6 +136,7 @@ class WifiDisplayClient {
     });
   }
 
+  @override
   Future<void> disconnect() async {
     _shouldReconnect = false;
     _reconnectTimer?.cancel();

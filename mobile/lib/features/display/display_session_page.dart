@@ -3,10 +3,14 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:aid_presenter/app/providers.dart';
+import 'package:aid_presenter/infrastructure/storage/display_cache.dart';
+import 'package:aid_presenter/infrastructure/transport/wifi/wifi_display_client.dart';
 import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
+import 'package:aid_presenter/shared/protocols/display_transport_source.dart';
 import 'package:aid_presenter/shared/protocols/presentation_message.dart';
 import 'package:aid_presenter/shared/protocols/transport_contract.dart'
     as proto;
+import 'package:crypto/crypto.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:go_router/go_router.dart';
@@ -15,7 +19,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/theme/app_spacing.dart';
 import 'presentation_stage.dart';
 
-/// DISPLAY: aguarda o HOST e exibe os slides recebidos em tela cheia.
+/// Única tela de DISPLAY, compartilhada por Wi-Fi, Bluetooth e Relay.
+///
+/// O transporte ativo é escolhido pela tela de configuração; aqui a origem
+/// do conteúdo é irrelevante: mensagens chegam pelo mesmo protocolo v1 e os
+/// arquivos já estão no `DisplayCache` (ou podem ser baixados pelo Wi-Fi).
 class DisplaySessionPage extends ConsumerStatefulWidget {
   const DisplaySessionPage({super.key});
 
@@ -24,6 +32,9 @@ class DisplaySessionPage extends ConsumerStatefulWidget {
 }
 
 class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
+  final DisplayCache _cache = DisplayCache();
+  final Map<String, Map<int, String>> _chunks = {};
+
   PresentationDescriptor? _descriptor;
   int _index = 0;
   File? _currentFile;
@@ -32,9 +43,11 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
   bool _paused = false;
   bool _ended = false;
   String? _error;
+  String _status = '';
 
   StreamSubscription<PresentationMessage>? _subscription;
   StreamSubscription<proto.ConnectionState>? _stateSubscription;
+  DisplayTransportSource? _source;
 
   @override
   void dispose() {
@@ -43,8 +56,29 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
     super.dispose();
   }
 
+  void _bind(DisplayTransportSource source) {
+    if (_source == source) return;
+    _subscription?.cancel();
+    _stateSubscription?.cancel();
+    _source = source;
+    _subscription = source.messages.listen(
+      (message) => unawaited(_onMessage(message)),
+    );
+    _stateSubscription = source.connectionState.listen((state) {
+      if (!mounted) return;
+      setState(() {
+        if (state == proto.ConnectionState.disconnected) {
+          _error = 'Conexão com o HOST perdida';
+        } else if (state == proto.ConnectionState.connected) {
+          _error = null;
+        }
+      });
+    });
+  }
+
   Future<void> _onMessage(PresentationMessage message) async {
     if (_error != null) setState(() => _error = null);
+    setState(() => _status = message.type.wireName);
     switch (message.type) {
       case PresentationEvent.presentationChanged:
         final json = Map<String, dynamic>.from(message.payload as Map);
@@ -54,6 +88,7 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
           'last_presentation_descriptor',
           jsonEncode(descriptor.toJson()),
         );
+        _chunks.clear();
         setState(() {
           _descriptor = descriptor;
           _index = descriptor.initialIndex;
@@ -68,6 +103,10 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
       case PresentationEvent.syncState:
         final target = message.payload['index'];
         if (target is int) await _goTo(target);
+      case PresentationEvent.transferProgress:
+        _handleChunk(message);
+      case PresentationEvent.transferComplete:
+        await _finishTransfer(message);
       case PresentationEvent.presentationPaused:
         setState(() => _paused = true);
       case PresentationEvent.presentationResumed:
@@ -79,6 +118,38 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
       default:
         break;
     }
+  }
+
+  void _handleChunk(PresentationMessage message) {
+    final assetId = message.payload['assetId'] as String?;
+    final chunkIndex = message.payload['chunkIndex'] as int?;
+    final data = message.payload['data'] as String?;
+    if (assetId == null || chunkIndex == null || data == null) return;
+    _chunks.putIfAbsent(assetId, () => {})[chunkIndex] = data;
+  }
+
+  Future<void> _finishTransfer(PresentationMessage message) async {
+    final assetId = message.payload['assetId'] as String?;
+    final checksum = message.payload['checksum'] as String?;
+    final type = message.payload['type'] as String? ?? 'image';
+    if (assetId == null || checksum == null) return;
+    final chunks = _chunks.remove(assetId);
+    if (chunks == null) return;
+
+    final bytes = <int>[];
+    for (final index in chunks.keys.toList()..sort()) {
+      bytes.addAll(base64Decode(chunks[index]!));
+    }
+    if (sha256.convert(bytes).toString() != checksum) {
+      setState(() => _error = 'Checksum inválido: $assetId');
+      return;
+    }
+    await _cache.put(
+      assetId,
+      bytes,
+      extension: type == 'pdf' ? '.pdf' : '.img',
+    );
+    await _loadSlide();
   }
 
   Future<void> _changeIndex(int delta) async {
@@ -100,52 +171,53 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
     if (descriptor == null) return;
     try {
       final resolved = descriptor.resolve(_index);
-      final file = await ref
-          .read(displayClientProvider)
-          .download(resolved.asset);
-      if (mounted) {
-        setState(() {
-          _currentFile = file;
-          _currentPage = resolved.pageNumber;
-          _isPdf = resolved.asset.isPdf;
-          _error = null;
-        });
+      final extension = resolved.asset.isPdf ? '.pdf' : '.img';
+      var file = await _cache.get(resolved.asset.assetId, extension: extension);
+
+      // Somente o Wi-Fi pode baixar do HOST; Bluetooth/Relay já receberam os bytes.
+      final source = ref.read(activeDisplayTransportProvider);
+      if (file == null && source is WifiDisplayClient) {
+        file = await source.download(resolved.asset);
       }
-      // Pré-carrega o próximo slide sem bloquear a interface.
-      if (_index + 1 < descriptor.totalSlides) {
-        final next = descriptor.resolve(_index + 1);
-        unawaited(
-          ref
-              .read(displayClientProvider)
-              .download(next.asset)
-              .catchError((_) => File('')),
-        );
-      }
+      if (!mounted) return;
+      setState(() {
+        _currentFile = file;
+        _currentPage = resolved.pageNumber;
+        _isPdf = resolved.asset.isPdf;
+        _error = null;
+      });
     } catch (error) {
-      if (mounted) {
-        setState(() {
-          _error = error.toString();
-        });
-      }
+      if (mounted) setState(() => _error = error.toString());
+    }
+  }
+
+  Future<void> _loadSavedDescriptor() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('last_presentation_descriptor');
+    if (raw == null || !mounted) return;
+    try {
+      final descriptor = PresentationDescriptor.fromJson(
+        Map<String, dynamic>.from(jsonDecode(raw) as Map),
+      );
+      setState(() => _descriptor ??= descriptor);
+      await _loadSlide();
+    } on Object {
+      // Descriptor corrompido é ignorado.
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final client = ref.watch(displayClientProvider);
-    _subscription ??= client.messages.listen(
-      (message) => unawaited(_onMessage(message)),
-    );
-    _stateSubscription ??= client.connectionState.listen((state) {
-      if (!mounted) return;
-      if (state == proto.ConnectionState.disconnected) {
-        setState(() => _error = 'Conexão com o HOST perdida');
-      } else if (state == proto.ConnectionState.connected) {
-        setState(() => _error = null);
-      }
-    });
+    final source = ref.watch(activeDisplayTransportProvider);
+    if (source != null) _bind(source);
 
     return Scaffold(body: SafeArea(child: _buildBody()));
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_loadSavedDescriptor());
   }
 
   Widget _buildBody() {
@@ -192,6 +264,7 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
       total: descriptor.totalSlides,
       paused: _paused,
       error: _error,
+      status: _status.isEmpty ? null : _status,
     );
   }
 }

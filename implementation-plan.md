@@ -973,6 +973,7 @@ Dois dispositivos em redes distintas deverão conseguir estabelecer uma sessão 
 | 9.3 | Integração no app: importar `.pptx`, converter para PDF e apresentar | Regressão PDF/imagem intacta + validação em dispositivo |
 | 9.4 | Anotações do apresentador (por slide, persistidas) | Testes + validação em dispositivo |
 | 9.4a | Padronização da visualização DISPLAY entre transportes | `PresentationStage` compartilhado, validado em dispositivo |
+| 9.4b | Consolidação em uma única tela de DISPLAY | `DisplaySessionPage` única; telas de transporte viram configuração |
 | 9.5 | Cronômetro avançado (tempo por slide e alertas) | Testes + validação em dispositivo |
 | 9.6 | Histórico de apresentações (listar, filtrar, retomar) | Testes + validação em dispositivo |
 | 9.7 | Acessibilidade e golden tests (semântica, contraste, regressão) | Testes de acessibilidade e golden passando |
@@ -1078,6 +1079,32 @@ Já entregues no MVP por aparecerem nas specs das fases iniciais: pré-visualiza
 
 - `PresentationStage` compartilhado e integrado às três telas de DISPLAY.
 - Evidências em `docs/evidence/fase-9/9.4a/`.
+
+### 9.4b — Uma única tela de DISPLAY
+
+**Objetivo:** eliminar telas de exibição por transporte. Cada transporte mantém apenas sua configuração; a apresentação acontece em uma única tela.
+
+#### Funcionalidades
+
+- [x] `DisplayTransportSource`: contrato mínimo (`messages`, `connectionState`, `disconnect`) implementado por `WifiDisplayClient`, `BluetoothTransport` e `RelayTransport`.
+- [x] `activeDisplayTransportProvider` guarda o transporte escolhido na configuração.
+- [x] `DisplaySessionPage` (`/display/session`) é a única tela de exibição: trata comandos, `SYNC_STATE`, blocos de arquivo com SHA-256 e renderiza via `PresentationStage` para qualquer origem.
+- [x] `BluetoothDisplayPage` e `RelayDisplayPage` passaram a ser apenas configuração e navegam para `/display/session` após conectar.
+- [x] Fluxo Wi-Fi/Hotspot também registra o transporte ativo antes de navegar.
+
+#### Testes
+
+- `flutter analyze` limpo e 46 testes passando (inclui widget do `PresentationStage`).
+
+#### Validação
+
+- Relay: após informar a sala, o DISPLAY foi direto para `/display/session` e exibiu `Conexoes_que_movemv · SYNC_STATE · 1/3`; após o HOST enviar, o slide apareceu em tela cheia com `3/3`.
+- Bluetooth: após selecionar **Moto Z3 Play**, o DISPLAY abriu a **mesma** `/display/session` com o mesmo cabeçalho (`Conexoes_que_movemv · 1/3`).
+
+#### Entregáveis
+
+- Uma única tela de exibição para todos os transportes.
+- Evidências em `docs/evidence/fase-9/9.4b/`.
 
 ### Critério de conclusão
 

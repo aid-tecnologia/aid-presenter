@@ -35,7 +35,9 @@ class _DisplayEntryPageState extends ConsumerState<DisplayEntryPage> {
 
   Future<void> _connect(PairingInfo info) async {
     try {
-      await ref.read(displayClientProvider).connect(info);
+      final client = ref.read(displayClientProvider);
+      await client.connect(info);
+      ref.read(activeDisplayTransportProvider.notifier).select(client);
       if (mounted) context.go('/display/session');
     } catch (error) {
       if (mounted) setState(() => _error = 'Falha na conexão: $error');
@@ -178,7 +180,9 @@ class DisplayScanPage extends ConsumerWidget {
           if (value == null) return;
           try {
             final info = PairingInfo.fromQr(value);
-            await ref.read(displayClientProvider).connect(info);
+            final client = ref.read(displayClientProvider);
+            await client.connect(info);
+            ref.read(activeDisplayTransportProvider.notifier).select(client);
             if (context.mounted) context.go('/display/session');
           } catch (error) {
             if (context.mounted) {

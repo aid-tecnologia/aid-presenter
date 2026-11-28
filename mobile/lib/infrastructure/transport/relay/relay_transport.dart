@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:aid_presenter/infrastructure/transport/relay/relay_endpoints.dart';
+import 'package:aid_presenter/shared/protocols/display_transport_source.dart';
 import 'package:aid_presenter/shared/protocols/message_codec.dart';
 import 'package:aid_presenter/shared/protocols/presentation_message.dart';
 import 'package:aid_presenter/shared/protocols/protocol_limits.dart';
@@ -54,7 +55,8 @@ class RelayRoom {
 }
 
 /// Transporte pela internet usando o Relay centralizado.
-class RelayTransport implements proto.PresentationTransport {
+class RelayTransport
+    implements proto.PresentationTransport, DisplayTransportSource {
   RelayTransport({http.Client? httpClient, String? baseUrl})
     : _http = httpClient ?? http.Client(),
       _baseUrl = baseUrl ?? defaultBaseUrl;
