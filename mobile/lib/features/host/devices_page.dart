@@ -133,7 +133,7 @@ class DevicesPage extends ConsumerWidget {
                 onTap: () {
                   final router = GoRouter.of(context);
                   Navigator.pop(context);
-                  router.push('/bluetooth/display');
+                  router.push('/display/connect?transport=bluetooth');
                 },
               ),
             ],
@@ -180,7 +180,7 @@ class DevicesPage extends ConsumerWidget {
                 onTap: () {
                   final router = GoRouter.of(context);
                   Navigator.pop(context);
-                  router.push('/relay/display');
+                  router.push('/display/connect?transport=relay');
                 },
               ),
             ],
@@ -234,7 +234,9 @@ class DevicesPage extends ConsumerWidget {
                 onTap: () {
                   final router = GoRouter.of(context);
                   Navigator.pop(context);
-                  router.push('/display/entry');
+                  router.push(
+                    '/display/connect?transport=${hotspot ? 'hotspot' : 'wifi'}',
+                  );
                 },
               ),
             ],

@@ -1,9 +1,8 @@
 import 'package:go_router/go_router.dart';
 
 import '../core/widgets/placeholder_page.dart';
-import '../features/display/bluetooth_display_page.dart';
-import '../features/display/relay_display_page.dart';
-import '../features/display/display_entry_page.dart';
+import '../features/display/display_connect_page.dart';
+import '../features/display/display_scan_page.dart';
 import '../features/display/display_session_page.dart';
 import '../features/home/home_page.dart';
 import '../features/host/bluetooth_host_page.dart';
@@ -18,6 +17,13 @@ import '../features/presentation/create_presentation_page.dart';
 import '../features/presentation/presentation_screen.dart';
 import '../features/host/poc_screen.dart';
 import 'app_shell.dart';
+
+DisplayTransportKind _initialDisplayTransport(String? value) => switch (value) {
+  'hotspot' => DisplayTransportKind.hotspot,
+  'bluetooth' => DisplayTransportKind.bluetooth,
+  'relay' => DisplayTransportKind.relay,
+  _ => DisplayTransportKind.wifi,
+};
 
 /// Roteamento principal. As rotas de apresentação/pareamento serão telas
 /// cheias nas fases seguintes; aqui existem como marcadores navegáveis.
@@ -96,7 +102,10 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/bluetooth/display',
-      builder: (context, state) => const BluetoothDisplayPage(),
+      builder:
+          (context, state) => const DisplayConnectPage(
+            initial: DisplayTransportKind.bluetooth,
+          ),
     ),
     GoRoute(
       path: '/relay/host',
@@ -104,7 +113,10 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/relay/display',
-      builder: (context, state) => const RelayDisplayPage(),
+      builder:
+          (context, state) => const DisplayConnectPage(
+            initial: DisplayTransportKind.relay,
+          ),
     ),
     GoRoute(
       path: '/host/session',
@@ -117,7 +129,16 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/display/entry',
-      builder: (context, state) => const DisplayEntryPage(),
+      builder: (context, state) => const DisplayConnectPage(),
+    ),
+    GoRoute(
+      path: '/display/connect',
+      builder:
+          (context, state) => DisplayConnectPage(
+            initial: _initialDisplayTransport(
+              state.uri.queryParameters['transport'],
+            ),
+          ),
     ),
     GoRoute(
       path: '/display/scan',

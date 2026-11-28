@@ -974,6 +974,7 @@ Dois dispositivos em redes distintas deverão conseguir estabelecer uma sessão 
 | 9.4 | Anotações do apresentador (por slide, persistidas) | Testes + validação em dispositivo |
 | 9.4a | Padronização da visualização DISPLAY entre transportes | `PresentationStage` compartilhado, validado em dispositivo |
 | 9.4b | Consolidação em uma única tela de DISPLAY | `DisplaySessionPage` única; telas de transporte viram configuração |
+| 9.4c | Consolidação das configurações em uma tela | `DisplayConnectPage` com seletor de transporte; 3 arquivos removidos |
 | 9.5 | Cronômetro avançado (tempo por slide e alertas) | Testes + validação em dispositivo |
 | 9.6 | Histórico de apresentações (listar, filtrar, retomar) | Testes + validação em dispositivo |
 | 9.7 | Acessibilidade e golden tests (semântica, contraste, regressão) | Testes de acessibilidade e golden passando |
@@ -1105,6 +1106,32 @@ Já entregues no MVP por aparecerem nas specs das fases iniciais: pré-visualiza
 
 - Uma única tela de exibição para todos os transportes.
 - Evidências em `docs/evidence/fase-9/9.4b/`.
+
+### 9.4c — Configuração única do DISPLAY
+
+**Objetivo:** eliminar as três telas de configuração (Wi-Fi/Bluetooth/Relay), restando apenas uma tela de exibição e uma de conexão.
+
+#### Funcionalidades
+
+- [x] `DisplayConnectPage` com seletor Wi-Fi / Hotspot / Bluetooth / Relay e formulário correspondente.
+- [x] Rota única `/display/connect?transport=...`; rotas antigas mantidas como atalhos.
+- [x] `DisplayScanPage` extraído para arquivo próprio (QR do HOST).
+- [x] Removidos `display_entry_page.dart`, `bluetooth_display_page.dart` e `relay_display_page.dart`.
+- [x] `features/display/` agora tem apenas 4 arquivos: conexão, exibição, palco e scanner.
+
+#### Testes
+
+- `flutter analyze` limpo e 46 testes passando.
+
+#### Validação
+
+- No M8 4G, a tela **Entrar como DISPLAY** abriu com Bluetooth selecionado ao vir da folha Bluetooth e exibiu os pareados; ao trocar para Relay, o formulário de URL/código apareceu.
+- Com a sala `5XP4UC`, o DISPLAY conectou pela tela única e abriu `/display/session`, exibindo o slide recebido com `SYNC_STATE · 3/3`.
+
+#### Entregáveis
+
+- `DisplayConnectPage` + `DisplayScanPage`; três arquivos removidos.
+- Evidências em `docs/evidence/fase-9/9.4c/`.
 
 ### Critério de conclusão
 
