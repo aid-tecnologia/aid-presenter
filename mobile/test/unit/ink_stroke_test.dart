@@ -24,6 +24,7 @@ void main() {
     expect(decoded.width, 6);
     expect(decoded.ttl, const Duration(seconds: 5));
     expect(decoded.done, isTrue);
+    expect(decoded.effectiveExpiry, stroke.effectiveExpiry);
   });
 
   test('opacidade cai a zero após o TTL', () {

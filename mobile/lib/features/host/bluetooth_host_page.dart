@@ -41,6 +41,12 @@ class _BluetoothHostPageState extends ConsumerState<BluetoothHostPage> {
     unawaited(_loadPreview());
   }
 
+  void _changeIndex(int delta) {
+    final current = int.tryParse(_indexController.text) ?? 0;
+    final next = (current + delta).clamp(0, 9999);
+    setState(() => _indexController.text = '$next');
+  }
+
   Future<void> _loadPreview() async {
     final repository = ref.read(presentationRepositoryProvider);
     final presentations = await repository.getAll();
@@ -196,7 +202,7 @@ class _BluetoothHostPageState extends ConsumerState<BluetoothHostPage> {
     return Scaffold(
       appBar: AppBar(title: const Text('Bluetooth HOST')),
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.lg),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -262,13 +268,24 @@ class _BluetoothHostPageState extends ConsumerState<BluetoothHostPage> {
                 ],
               ),
               const SizedBox(height: AppSpacing.sm),
-              TextField(
-                controller: _indexController,
-                keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'Índice do slide',
-                  border: OutlineInputBorder(),
-                ),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  IconButton(
+                    tooltip: 'Diminuir índice',
+                    icon: const Icon(Icons.remove_circle_outline),
+                    onPressed: () => _changeIndex(-1),
+                  ),
+                  Text(
+                    'Slide ${_indexController.text}',
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  IconButton(
+                    tooltip: 'Aumentar índice',
+                    icon: const Icon(Icons.add_circle_outline),
+                    onPressed: () => _changeIndex(1),
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.sm),
               OutlinedButton(
@@ -278,7 +295,7 @@ class _BluetoothHostPageState extends ConsumerState<BluetoothHostPage> {
                 ),
                 child: const Text('Ir para slide'),
               ),
-              const Spacer(),
+              const SizedBox(height: AppSpacing.md),
               Text('Último comando: $_lastCommand'),
             ],
           ),

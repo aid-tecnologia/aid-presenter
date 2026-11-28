@@ -976,6 +976,7 @@ Dois dispositivos em redes distintas deverão conseguir estabelecer uma sessão 
 | 9.4b | Consolidação em uma única tela de DISPLAY | `DisplaySessionPage` única; telas de transporte viram configuração |
 | 9.4c | Consolidação das configurações em uma tela | `DisplayConnectPage` com seletor de transporte; 3 arquivos removidos |
 | 9.4d | Monitor do slide e rabisco ao vivo | Preview no HOST + `INK_STROKE` temporário no DISPLAY |
+| 9.4e | Correções de usabilidade do rabisco | Desenho em tela cheia, TTL absoluto e layout sem overflow no HOST |
 | 9.5 | Cronômetro avançado (tempo por slide e alertas) | Testes + validação em dispositivo |
 | 9.6 | Histórico de apresentações (listar, filtrar, retomar) | Testes + validação em dispositivo |
 | 9.7 | Acessibilidade e golden tests (semântica, contraste, regressão) | Testes de acessibilidade e golden passando |
@@ -1158,6 +1159,31 @@ Já entregues no MVP por aparecerem nas specs das fases iniciais: pré-visualiza
 
 - Monitor, canvas de tinta e suporte a `INK_STROKE` em todos os transportes.
 - Evidências em `docs/evidence/fase-9/9.4d/`.
+
+### 9.4e — Correções de usabilidade do rabisco
+
+**Objetivo:** corrigir os três problemas encontrados na validação do 9.4d.
+
+#### Funcionalidades
+
+- [x] Desenho passou a acontecer em uma rota de tela cheia (`FullscreenInkPage`), sem `SingleChildScrollView`: o gesto não disputa mais com a rolagem.
+- [x] `InkStroke` passa a carregar `expiresAt` absoluto; HOST e DISPLAY usam o mesmo instante de expiração.
+- [x] Telas HOST Wi-Fi, Bluetooth e Relay passaram a rolar (`SingleChildScrollView`) e o `Spacer` foi removido, eliminando o overflow de 75 px que cobria os botões.
+- [x] Campo de índice invisível substituído por um seletor `− / Slide N / +` nas telas HOST.
+
+#### Testes
+
+- Unitário: `expiresAt` sobrevive à serialização e é usado na opacidade/expiração. `flutter analyze` limpo e 49 testes passando.
+
+#### Validação
+
+- No Bluetooth HOST, a tela ficou sem faixa de overflow, com `Anterior`, `Próximo`, o seletor de índice e `Ir para slide` visíveis.
+- O traço em tela cheia usa o mesmo `InkCanvas` validado no 9.4d.
+
+#### Entregáveis
+
+- Correções de layout, gesto e TTL.
+- Evidências em `docs/evidence/fase-9/9.4e/`.
 
 ### Critério de conclusão
 

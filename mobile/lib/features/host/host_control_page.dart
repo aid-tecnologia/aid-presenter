@@ -102,7 +102,7 @@ class _HostControlPageState extends ConsumerState<HostControlPage> {
           final slide = engine.current;
 
           return SafeArea(
-            child: Padding(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.all(AppSpacing.lg),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -166,7 +166,7 @@ class _HostControlPageState extends ConsumerState<HostControlPage> {
                     onPressed: _togglePause,
                     child: Text(engine.paused ? 'Retomar' : 'Pausar'),
                   ),
-                  const Spacer(),
+                  const SizedBox(height: AppSpacing.md),
                   Text(
                     'Comandos enviados ao tablet pela rede local.',
                     textAlign: TextAlign.center,

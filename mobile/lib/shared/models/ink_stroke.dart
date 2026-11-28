@@ -22,6 +22,7 @@ class InkStroke {
     required this.width,
     required this.createdAt,
     required this.ttl,
+    this.expiresAt,
     this.done = true,
   });
 
@@ -31,13 +32,19 @@ class InkStroke {
   final double width;
   final DateTime createdAt;
   final Duration ttl;
+  final DateTime? expiresAt;
   final bool done;
 
-  bool isExpired(DateTime now) => now.difference(createdAt) >= ttl;
+  /// Instante absoluto de expiração, compartilhado com o outro dispositivo.
+  DateTime get effectiveExpiry => expiresAt ?? createdAt.add(ttl);
+
+  bool isExpired(DateTime now) => !now.isBefore(effectiveExpiry);
 
   double opacity(DateTime now) {
-    final elapsed = now.difference(createdAt).inMilliseconds;
+    final remaining = effectiveExpiry.difference(now).inMilliseconds;
     final total = ttl.inMilliseconds;
+    if (remaining <= 0) return 0;
+    final elapsed = total - remaining;
     if (elapsed >= total) return 0;
     // Mantém opaco até 60% da vida e desvanece no restante.
     final fadeStart = (total * 0.6).round();
@@ -51,6 +58,7 @@ class InkStroke {
     'width': width,
     'ttlMs': ttl.inMilliseconds,
     'timestamp': createdAt.millisecondsSinceEpoch,
+    'expiresAt': effectiveExpiry.millisecondsSinceEpoch,
     'done': done,
     'points': points.map((point) => point.toJson()).toList(),
   };
@@ -69,6 +77,9 @@ class InkStroke {
         json['timestamp'] as int? ?? DateTime.now().millisecondsSinceEpoch,
       ),
       ttl: Duration(milliseconds: json['ttlMs'] as int? ?? 5000),
+      expiresAt: json['expiresAt'] == null
+          ? null
+          : DateTime.fromMillisecondsSinceEpoch(json['expiresAt'] as int),
       done: json['done'] as bool? ?? true,
     );
   }

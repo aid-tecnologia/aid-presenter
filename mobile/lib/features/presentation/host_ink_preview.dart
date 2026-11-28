@@ -8,8 +8,11 @@ import 'package:aid_presenter/infrastructure/media/pdf_page_renderer.dart';
 import 'package:aid_presenter/shared/models/ink_stroke.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Monitor do slide atual no HOST, com rabisco temporário enviado ao DISPLAY.
-class HostInkPreview extends StatefulWidget {
+/// Monitor do slide atual no HOST, com acesso ao modo de rabisco em tela cheia.
+///
+/// O desenho acontece em uma rota própria, sem rolagem, para que o gesto não
+/// dispute com o `SingleChildScrollView` da tela de controle.
+class HostInkPreview extends StatelessWidget {
   const HostInkPreview({
     required this.assetPath,
     required this.pageNumber,
@@ -23,29 +26,17 @@ class HostInkPreview extends StatefulWidget {
   final bool isPdf;
   final void Function(InkStroke stroke) onStroke;
 
-  @override
-  State<HostInkPreview> createState() => _HostInkPreviewState();
-}
-
-class _HostInkPreviewState extends State<HostInkPreview> {
-  final _ink = InkController();
-
-  @override
-  void initState() {
-    super.initState();
-    _ink.onSnapshot = widget.onStroke;
-  }
-
-  @override
-  void didUpdateWidget(covariant HostInkPreview oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _ink.onSnapshot = widget.onStroke;
-  }
-
-  @override
-  void dispose() {
-    _ink.dispose();
-    super.dispose();
+  void _openFullscreen(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => FullscreenInkPage(
+          assetPath: assetPath,
+          pageNumber: pageNumber,
+          isPdf: isPdf,
+          onStroke: onStroke,
+        ),
+      ),
+    );
   }
 
   @override
@@ -57,16 +48,10 @@ class _HostInkPreviewState extends State<HostInkPreview> {
         children: [
           AspectRatio(
             aspectRatio: 4 / 3,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                _PreviewSlide(
-                  path: widget.assetPath,
-                  page: widget.pageNumber,
-                  isPdf: widget.isPdf,
-                ),
-                InkCanvas(controller: _ink),
-              ],
+            child: _PreviewSlide(
+              path: assetPath,
+              page: pageNumber,
+              isPdf: isPdf,
             ),
           ),
           Padding(
@@ -78,19 +63,94 @@ class _HostInkPreviewState extends State<HostInkPreview> {
               children: [
                 const Expanded(
                   child: Text(
-                    'Desenhe sobre o slide — some em 5 s no tablet.',
+                    'Monitor do slide · traço some em 5 s no tablet.',
                     style: TextStyle(fontSize: 12),
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Limpar rabisco',
-                  icon: const Icon(Icons.cleaning_services),
-                  onPressed: _ink.clear,
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.edit),
+                  label: const Text('Rabiscar'),
+                  onPressed: () => _openFullscreen(context),
                 ),
               ],
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Tela de desenho em tela cheia: sem rolagem, sem disputa de gestos.
+class FullscreenInkPage extends StatefulWidget {
+  const FullscreenInkPage({
+    required this.assetPath,
+    required this.pageNumber,
+    required this.isPdf,
+    required this.onStroke,
+    super.key,
+  });
+
+  final String assetPath;
+  final int pageNumber;
+  final bool isPdf;
+  final void Function(InkStroke stroke) onStroke;
+
+  @override
+  State<FullscreenInkPage> createState() => _FullscreenInkPageState();
+}
+
+class _FullscreenInkPageState extends State<FullscreenInkPage> {
+  final _ink = InkController();
+
+  @override
+  void initState() {
+    super.initState();
+    _ink.onSnapshot = widget.onStroke;
+  }
+
+  @override
+  void dispose() {
+    _ink.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: SafeArea(
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Center(
+              child: _PreviewSlide(
+                path: widget.assetPath,
+                page: widget.pageNumber,
+                isPdf: widget.isPdf,
+              ),
+            ),
+            InkCanvas(controller: _ink),
+            Positioned(
+              top: AppSpacing.sm,
+              left: AppSpacing.sm,
+              child: IconButton(
+                tooltip: 'Voltar',
+                icon: const Icon(Icons.close, color: Colors.white),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+            ),
+            Positioned(
+              top: AppSpacing.sm,
+              right: AppSpacing.sm,
+              child: IconButton(
+                tooltip: 'Limpar rabisco',
+                icon: const Icon(Icons.cleaning_services, color: Colors.white),
+                onPressed: _ink.clear,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
