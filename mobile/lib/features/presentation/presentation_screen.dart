@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:aid_presenter/app/providers.dart';
+import 'package:aid_presenter/domain/repositories/presentation_history_repository.dart';
 import 'package:aid_presenter/domain/usecases/presentation_engine.dart';
 import 'package:aid_presenter/features/presentation/presentation_timer_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,22 +29,73 @@ class _PresentationScreenState extends ConsumerState<PresentationScreen> {
   PresentationEngine? _engine;
   String? _currentNote;
   bool _hasNotes = false;
+  PresentationHistoryRepository? _historyRepository;
+  String? _sessionId;
+  int _lastSessionIndex = 0;
+  bool _startingSession = false;
 
   @override
   void initState() {
     super.initState();
     WakelockPlus.enable();
+    _historyRepository = ref.read(presentationHistoryRepositoryProvider);
   }
 
   @override
   void dispose() {
+    _finishSession();
     _engine?.removeListener(_onEngineChanged);
     WakelockPlus.disable();
     super.dispose();
   }
 
+  Future<void> _startSession(PresentationEngine engine) async {
+    final repository = _historyRepository;
+    if (repository == null || _sessionId != null || _startingSession) return;
+    _startingSession = true;
+    final initialIndex = engine.index;
+    try {
+      final id = await repository.startSession(
+        presentationId: engine.presentation.id,
+        presentationName: engine.presentation.name,
+        totalSlides: engine.total,
+        initialIndex: initialIndex,
+      );
+      _sessionId = id;
+      _lastSessionIndex = initialIndex;
+      if (engine.index != initialIndex) {
+        _lastSessionIndex = engine.index;
+        await repository.updateSlide(id, engine.index);
+      }
+    } on Object {
+      // O histórico não pode impedir a apresentação de abrir.
+    } finally {
+      _startingSession = false;
+    }
+  }
+
+  void _finishSession() {
+    final repository = _historyRepository;
+    final sessionId = _sessionId;
+    if (repository == null || sessionId == null) return;
+    _sessionId = null;
+    unawaited(
+      repository.finishSession(sessionId, lastSlideIndex: _engine?.index),
+    );
+  }
+
   void _onEngineChanged() {
     if (mounted) setState(() {});
+    final engine = _engine;
+    final repository = _historyRepository;
+    final sessionId = _sessionId;
+    if (engine != null &&
+        repository != null &&
+        sessionId != null &&
+        engine.index != _lastSessionIndex) {
+      _lastSessionIndex = engine.index;
+      unawaited(repository.updateSlide(sessionId, engine.index));
+    }
     unawaited(_loadCurrentNote());
   }
 
@@ -129,7 +181,10 @@ class _PresentationScreenState extends ConsumerState<PresentationScreen> {
         ],
       ),
     );
-    if (confirmed == true && mounted) context.go('/');
+    if (confirmed == true && mounted) {
+      _finishSession();
+      context.go('/');
+    }
   }
 
   void _showSlideGrid(PresentationEngine engine) {
@@ -197,6 +252,7 @@ class _PresentationScreenState extends ConsumerState<PresentationScreen> {
       if (_engine == null) {
         _engine = loaded..addListener(_onEngineChanged);
         unawaited(_loadCurrentNote());
+        unawaited(_startSession(loaded));
       }
       final engine = _engine!;
       final slide = engine.current;

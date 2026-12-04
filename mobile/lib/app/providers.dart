@@ -1,9 +1,12 @@
 import 'package:aid_presenter/data/local/app_database.dart' as db;
 import 'package:aid_presenter/data/repositories/drift_media_asset_repository.dart';
+import 'package:aid_presenter/data/repositories/drift_presentation_history_repository.dart';
 import 'package:aid_presenter/data/repositories/drift_presentation_repository.dart';
 import 'package:aid_presenter/domain/entities/media_asset.dart';
 import 'package:aid_presenter/domain/entities/presentation.dart';
+import 'package:aid_presenter/domain/entities/presentation_session.dart';
 import 'package:aid_presenter/domain/repositories/media_asset_repository.dart';
+import 'package:aid_presenter/domain/repositories/presentation_history_repository.dart';
 import 'package:aid_presenter/domain/repositories/presenter_notes_repository.dart';
 import 'package:aid_presenter/domain/repositories/presentation_repository.dart';
 import 'package:aid_presenter/domain/repositories/slide_timing_repository.dart';
@@ -32,6 +35,15 @@ final mediaRepositoryProvider = Provider<MediaAssetRepository>(
 
 final presentationRepositoryProvider = Provider<PresentationRepository>(
   (ref) => DriftPresentationRepository(ref.watch(databaseProvider)),
+);
+
+final presentationHistoryRepositoryProvider =
+    Provider<PresentationHistoryRepository>(
+      (ref) => DriftPresentationHistoryRepository(ref.watch(databaseProvider)),
+    );
+
+final presentationHistoryProvider = StreamProvider<List<PresentationSession>>(
+  (ref) => ref.watch(presentationHistoryRepositoryProvider).watchAll(),
 );
 
 final mediaAssetsProvider = StreamProvider<List<MediaAsset>>(

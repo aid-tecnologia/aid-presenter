@@ -42,8 +42,26 @@ class PresentationItemEntries extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+class PresentationSessionEntries extends Table {
+  TextColumn get id => text()();
+  TextColumn get presentationId => text()();
+  TextColumn get presentationName => text()();
+  IntColumn get startedAt => integer()();
+  IntColumn get endedAt => integer().nullable()();
+  IntColumn get lastSlideIndex => integer()();
+  IntColumn get totalSlides => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 @DriftDatabase(
-  tables: [MediaAssetEntries, PresentationEntries, PresentationItemEntries],
+  tables: [
+    MediaAssetEntries,
+    PresentationEntries,
+    PresentationItemEntries,
+    PresentationSessionEntries,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.e);
@@ -51,5 +69,15 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.defaults() : super(driftDatabase(name: 'aid_presenter'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onCreate: (migrator) => migrator.createAll(),
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) {
+        await migrator.createTable(presentationSessionEntries);
+      }
+    },
+  );
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:aid_presenter/app/providers.dart';
+import 'package:aid_presenter/domain/repositories/presentation_history_repository.dart';
 import 'package:aid_presenter/features/presentation/host_ink_preview.dart';
 import 'package:aid_presenter/features/presentation/presentation_timer_bar.dart';
 import 'package:aid_presenter/domain/usecases/presentation_engine.dart';
@@ -22,15 +23,71 @@ class HostControlPage extends ConsumerStatefulWidget {
 
 class _HostControlPageState extends ConsumerState<HostControlPage> {
   PresentationEngine? _engine;
+  PresentationHistoryRepository? _historyRepository;
+  String? _sessionId;
+  int _lastSessionIndex = 0;
+  bool _startingSession = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _historyRepository = ref.read(presentationHistoryRepositoryProvider);
+  }
 
   @override
   void dispose() {
+    _finishSession();
     _engine?.removeListener(_onEngineChanged);
     super.dispose();
   }
 
+  Future<void> _startSession(PresentationEngine engine) async {
+    final repository = _historyRepository;
+    if (repository == null || _sessionId != null || _startingSession) return;
+    _startingSession = true;
+    final initialIndex = engine.index;
+    try {
+      final id = await repository.startSession(
+        presentationId: engine.presentation.id,
+        presentationName: engine.presentation.name,
+        totalSlides: engine.total,
+        initialIndex: initialIndex,
+      );
+      _sessionId = id;
+      _lastSessionIndex = initialIndex;
+      if (engine.index != initialIndex) {
+        _lastSessionIndex = engine.index;
+        await repository.updateSlide(id, engine.index);
+      }
+    } on Object {
+      // O histórico não pode impedir o controle de abrir.
+    } finally {
+      _startingSession = false;
+    }
+  }
+
+  void _finishSession() {
+    final repository = _historyRepository;
+    final sessionId = _sessionId;
+    if (repository == null || sessionId == null) return;
+    _sessionId = null;
+    unawaited(
+      repository.finishSession(sessionId, lastSlideIndex: _engine?.index),
+    );
+  }
+
   void _onEngineChanged() {
     if (mounted) setState(() {});
+    final engine = _engine;
+    final repository = _historyRepository;
+    final sessionId = _sessionId;
+    if (engine != null &&
+        repository != null &&
+        sessionId != null &&
+        engine.index != _lastSessionIndex) {
+      _lastSessionIndex = engine.index;
+      unawaited(repository.updateSlide(sessionId, engine.index));
+    }
   }
 
   void _navigate(void Function() action) {
@@ -87,6 +144,7 @@ class _HostControlPageState extends ConsumerState<HostControlPage> {
         actions: [
           TextButton(
             onPressed: () {
+              _finishSession();
               ref.read(hostSessionProvider).end();
               context.go('/');
             },
@@ -99,6 +157,9 @@ class _HostControlPageState extends ConsumerState<HostControlPage> {
         error: (error, _) => Center(child: Text('Erro: $error')),
         data: (loaded) {
           _engine ??= loaded..addListener(_onEngineChanged);
+          if (_sessionId == null && !_startingSession) {
+            unawaited(_startSession(loaded));
+          }
           final engine = _engine!;
           final slide = engine.current;
 

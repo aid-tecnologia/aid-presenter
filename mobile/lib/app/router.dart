@@ -4,6 +4,7 @@ import '../core/widgets/placeholder_page.dart';
 import '../features/display/display_connect_page.dart';
 import '../features/display/display_scan_page.dart';
 import '../features/display/display_session_page.dart';
+import '../features/history/history_page.dart';
 import '../features/home/home_page.dart';
 import '../features/host/bluetooth_host_page.dart';
 import '../features/host/relay_host_page.dart';
@@ -63,6 +64,10 @@ final GoRouter appRouter = GoRouter(
           ],
         ),
       ],
+    ),
+    GoRoute(
+      path: '/history',
+      builder: (context, state) => const HistoryPage(),
     ),
     GoRoute(
       path: '/settings',

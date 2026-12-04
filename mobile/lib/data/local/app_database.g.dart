@@ -1369,6 +1369,498 @@ class PresentationItemEntriesCompanion
   }
 }
 
+class $PresentationSessionEntriesTable extends PresentationSessionEntries
+    with TableInfo<$PresentationSessionEntriesTable, PresentationSessionEntry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PresentationSessionEntriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _presentationIdMeta = const VerificationMeta(
+    'presentationId',
+  );
+  @override
+  late final GeneratedColumn<String> presentationId = GeneratedColumn<String>(
+    'presentation_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _presentationNameMeta = const VerificationMeta(
+    'presentationName',
+  );
+  @override
+  late final GeneratedColumn<String> presentationName = GeneratedColumn<String>(
+    'presentation_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startedAtMeta = const VerificationMeta(
+    'startedAt',
+  );
+  @override
+  late final GeneratedColumn<int> startedAt = GeneratedColumn<int>(
+    'started_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endedAtMeta = const VerificationMeta(
+    'endedAt',
+  );
+  @override
+  late final GeneratedColumn<int> endedAt = GeneratedColumn<int>(
+    'ended_at',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _lastSlideIndexMeta = const VerificationMeta(
+    'lastSlideIndex',
+  );
+  @override
+  late final GeneratedColumn<int> lastSlideIndex = GeneratedColumn<int>(
+    'last_slide_index',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _totalSlidesMeta = const VerificationMeta(
+    'totalSlides',
+  );
+  @override
+  late final GeneratedColumn<int> totalSlides = GeneratedColumn<int>(
+    'total_slides',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    presentationId,
+    presentationName,
+    startedAt,
+    endedAt,
+    lastSlideIndex,
+    totalSlides,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'presentation_session_entries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PresentationSessionEntry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('presentation_id')) {
+      context.handle(
+        _presentationIdMeta,
+        presentationId.isAcceptableOrUnknown(
+          data['presentation_id']!,
+          _presentationIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_presentationIdMeta);
+    }
+    if (data.containsKey('presentation_name')) {
+      context.handle(
+        _presentationNameMeta,
+        presentationName.isAcceptableOrUnknown(
+          data['presentation_name']!,
+          _presentationNameMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_presentationNameMeta);
+    }
+    if (data.containsKey('started_at')) {
+      context.handle(
+        _startedAtMeta,
+        startedAt.isAcceptableOrUnknown(data['started_at']!, _startedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startedAtMeta);
+    }
+    if (data.containsKey('ended_at')) {
+      context.handle(
+        _endedAtMeta,
+        endedAt.isAcceptableOrUnknown(data['ended_at']!, _endedAtMeta),
+      );
+    }
+    if (data.containsKey('last_slide_index')) {
+      context.handle(
+        _lastSlideIndexMeta,
+        lastSlideIndex.isAcceptableOrUnknown(
+          data['last_slide_index']!,
+          _lastSlideIndexMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_lastSlideIndexMeta);
+    }
+    if (data.containsKey('total_slides')) {
+      context.handle(
+        _totalSlidesMeta,
+        totalSlides.isAcceptableOrUnknown(
+          data['total_slides']!,
+          _totalSlidesMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_totalSlidesMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  PresentationSessionEntry map(
+    Map<String, dynamic> data, {
+    String? tablePrefix,
+  }) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PresentationSessionEntry(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      presentationId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}presentation_id'],
+      )!,
+      presentationName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}presentation_name'],
+      )!,
+      startedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}started_at'],
+      )!,
+      endedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}ended_at'],
+      ),
+      lastSlideIndex: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}last_slide_index'],
+      )!,
+      totalSlides: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}total_slides'],
+      )!,
+    );
+  }
+
+  @override
+  $PresentationSessionEntriesTable createAlias(String alias) {
+    return $PresentationSessionEntriesTable(attachedDatabase, alias);
+  }
+}
+
+class PresentationSessionEntry extends DataClass
+    implements Insertable<PresentationSessionEntry> {
+  final String id;
+  final String presentationId;
+  final String presentationName;
+  final int startedAt;
+  final int? endedAt;
+  final int lastSlideIndex;
+  final int totalSlides;
+  const PresentationSessionEntry({
+    required this.id,
+    required this.presentationId,
+    required this.presentationName,
+    required this.startedAt,
+    this.endedAt,
+    required this.lastSlideIndex,
+    required this.totalSlides,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['presentation_id'] = Variable<String>(presentationId);
+    map['presentation_name'] = Variable<String>(presentationName);
+    map['started_at'] = Variable<int>(startedAt);
+    if (!nullToAbsent || endedAt != null) {
+      map['ended_at'] = Variable<int>(endedAt);
+    }
+    map['last_slide_index'] = Variable<int>(lastSlideIndex);
+    map['total_slides'] = Variable<int>(totalSlides);
+    return map;
+  }
+
+  PresentationSessionEntriesCompanion toCompanion(bool nullToAbsent) {
+    return PresentationSessionEntriesCompanion(
+      id: Value(id),
+      presentationId: Value(presentationId),
+      presentationName: Value(presentationName),
+      startedAt: Value(startedAt),
+      endedAt: endedAt == null && nullToAbsent
+          ? const Value.absent()
+          : Value(endedAt),
+      lastSlideIndex: Value(lastSlideIndex),
+      totalSlides: Value(totalSlides),
+    );
+  }
+
+  factory PresentationSessionEntry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PresentationSessionEntry(
+      id: serializer.fromJson<String>(json['id']),
+      presentationId: serializer.fromJson<String>(json['presentationId']),
+      presentationName: serializer.fromJson<String>(json['presentationName']),
+      startedAt: serializer.fromJson<int>(json['startedAt']),
+      endedAt: serializer.fromJson<int?>(json['endedAt']),
+      lastSlideIndex: serializer.fromJson<int>(json['lastSlideIndex']),
+      totalSlides: serializer.fromJson<int>(json['totalSlides']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'presentationId': serializer.toJson<String>(presentationId),
+      'presentationName': serializer.toJson<String>(presentationName),
+      'startedAt': serializer.toJson<int>(startedAt),
+      'endedAt': serializer.toJson<int?>(endedAt),
+      'lastSlideIndex': serializer.toJson<int>(lastSlideIndex),
+      'totalSlides': serializer.toJson<int>(totalSlides),
+    };
+  }
+
+  PresentationSessionEntry copyWith({
+    String? id,
+    String? presentationId,
+    String? presentationName,
+    int? startedAt,
+    Value<int?> endedAt = const Value.absent(),
+    int? lastSlideIndex,
+    int? totalSlides,
+  }) => PresentationSessionEntry(
+    id: id ?? this.id,
+    presentationId: presentationId ?? this.presentationId,
+    presentationName: presentationName ?? this.presentationName,
+    startedAt: startedAt ?? this.startedAt,
+    endedAt: endedAt.present ? endedAt.value : this.endedAt,
+    lastSlideIndex: lastSlideIndex ?? this.lastSlideIndex,
+    totalSlides: totalSlides ?? this.totalSlides,
+  );
+  PresentationSessionEntry copyWithCompanion(
+    PresentationSessionEntriesCompanion data,
+  ) {
+    return PresentationSessionEntry(
+      id: data.id.present ? data.id.value : this.id,
+      presentationId: data.presentationId.present
+          ? data.presentationId.value
+          : this.presentationId,
+      presentationName: data.presentationName.present
+          ? data.presentationName.value
+          : this.presentationName,
+      startedAt: data.startedAt.present ? data.startedAt.value : this.startedAt,
+      endedAt: data.endedAt.present ? data.endedAt.value : this.endedAt,
+      lastSlideIndex: data.lastSlideIndex.present
+          ? data.lastSlideIndex.value
+          : this.lastSlideIndex,
+      totalSlides: data.totalSlides.present
+          ? data.totalSlides.value
+          : this.totalSlides,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PresentationSessionEntry(')
+          ..write('id: $id, ')
+          ..write('presentationId: $presentationId, ')
+          ..write('presentationName: $presentationName, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('lastSlideIndex: $lastSlideIndex, ')
+          ..write('totalSlides: $totalSlides')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    presentationId,
+    presentationName,
+    startedAt,
+    endedAt,
+    lastSlideIndex,
+    totalSlides,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PresentationSessionEntry &&
+          other.id == this.id &&
+          other.presentationId == this.presentationId &&
+          other.presentationName == this.presentationName &&
+          other.startedAt == this.startedAt &&
+          other.endedAt == this.endedAt &&
+          other.lastSlideIndex == this.lastSlideIndex &&
+          other.totalSlides == this.totalSlides);
+}
+
+class PresentationSessionEntriesCompanion
+    extends UpdateCompanion<PresentationSessionEntry> {
+  final Value<String> id;
+  final Value<String> presentationId;
+  final Value<String> presentationName;
+  final Value<int> startedAt;
+  final Value<int?> endedAt;
+  final Value<int> lastSlideIndex;
+  final Value<int> totalSlides;
+  final Value<int> rowid;
+  const PresentationSessionEntriesCompanion({
+    this.id = const Value.absent(),
+    this.presentationId = const Value.absent(),
+    this.presentationName = const Value.absent(),
+    this.startedAt = const Value.absent(),
+    this.endedAt = const Value.absent(),
+    this.lastSlideIndex = const Value.absent(),
+    this.totalSlides = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  PresentationSessionEntriesCompanion.insert({
+    required String id,
+    required String presentationId,
+    required String presentationName,
+    required int startedAt,
+    this.endedAt = const Value.absent(),
+    required int lastSlideIndex,
+    required int totalSlides,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       presentationId = Value(presentationId),
+       presentationName = Value(presentationName),
+       startedAt = Value(startedAt),
+       lastSlideIndex = Value(lastSlideIndex),
+       totalSlides = Value(totalSlides);
+  static Insertable<PresentationSessionEntry> custom({
+    Expression<String>? id,
+    Expression<String>? presentationId,
+    Expression<String>? presentationName,
+    Expression<int>? startedAt,
+    Expression<int>? endedAt,
+    Expression<int>? lastSlideIndex,
+    Expression<int>? totalSlides,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (presentationId != null) 'presentation_id': presentationId,
+      if (presentationName != null) 'presentation_name': presentationName,
+      if (startedAt != null) 'started_at': startedAt,
+      if (endedAt != null) 'ended_at': endedAt,
+      if (lastSlideIndex != null) 'last_slide_index': lastSlideIndex,
+      if (totalSlides != null) 'total_slides': totalSlides,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  PresentationSessionEntriesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? presentationId,
+    Value<String>? presentationName,
+    Value<int>? startedAt,
+    Value<int?>? endedAt,
+    Value<int>? lastSlideIndex,
+    Value<int>? totalSlides,
+    Value<int>? rowid,
+  }) {
+    return PresentationSessionEntriesCompanion(
+      id: id ?? this.id,
+      presentationId: presentationId ?? this.presentationId,
+      presentationName: presentationName ?? this.presentationName,
+      startedAt: startedAt ?? this.startedAt,
+      endedAt: endedAt ?? this.endedAt,
+      lastSlideIndex: lastSlideIndex ?? this.lastSlideIndex,
+      totalSlides: totalSlides ?? this.totalSlides,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (presentationId.present) {
+      map['presentation_id'] = Variable<String>(presentationId.value);
+    }
+    if (presentationName.present) {
+      map['presentation_name'] = Variable<String>(presentationName.value);
+    }
+    if (startedAt.present) {
+      map['started_at'] = Variable<int>(startedAt.value);
+    }
+    if (endedAt.present) {
+      map['ended_at'] = Variable<int>(endedAt.value);
+    }
+    if (lastSlideIndex.present) {
+      map['last_slide_index'] = Variable<int>(lastSlideIndex.value);
+    }
+    if (totalSlides.present) {
+      map['total_slides'] = Variable<int>(totalSlides.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PresentationSessionEntriesCompanion(')
+          ..write('id: $id, ')
+          ..write('presentationId: $presentationId, ')
+          ..write('presentationName: $presentationName, ')
+          ..write('startedAt: $startedAt, ')
+          ..write('endedAt: $endedAt, ')
+          ..write('lastSlideIndex: $lastSlideIndex, ')
+          ..write('totalSlides: $totalSlides, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -1378,6 +1870,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
       $PresentationEntriesTable(this);
   late final $PresentationItemEntriesTable presentationItemEntries =
       $PresentationItemEntriesTable(this);
+  late final $PresentationSessionEntriesTable presentationSessionEntries =
+      $PresentationSessionEntriesTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -1386,6 +1880,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     mediaAssetEntries,
     presentationEntries,
     presentationItemEntries,
+    presentationSessionEntries,
   ];
 }
 
@@ -2169,6 +2664,283 @@ typedef $$PresentationItemEntriesTableProcessedTableManager =
       PresentationItemEntry,
       PrefetchHooks Function()
     >;
+typedef $$PresentationSessionEntriesTableCreateCompanionBuilder =
+    PresentationSessionEntriesCompanion Function({
+      required String id,
+      required String presentationId,
+      required String presentationName,
+      required int startedAt,
+      Value<int?> endedAt,
+      required int lastSlideIndex,
+      required int totalSlides,
+      Value<int> rowid,
+    });
+typedef $$PresentationSessionEntriesTableUpdateCompanionBuilder =
+    PresentationSessionEntriesCompanion Function({
+      Value<String> id,
+      Value<String> presentationId,
+      Value<String> presentationName,
+      Value<int> startedAt,
+      Value<int?> endedAt,
+      Value<int> lastSlideIndex,
+      Value<int> totalSlides,
+      Value<int> rowid,
+    });
+
+class $$PresentationSessionEntriesTableFilterComposer
+    extends Composer<_$AppDatabase, $PresentationSessionEntriesTable> {
+  $$PresentationSessionEntriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get presentationId => $composableBuilder(
+    column: $table.presentationId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get presentationName => $composableBuilder(
+    column: $table.presentationName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get lastSlideIndex => $composableBuilder(
+    column: $table.lastSlideIndex,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get totalSlides => $composableBuilder(
+    column: $table.totalSlides,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PresentationSessionEntriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $PresentationSessionEntriesTable> {
+  $$PresentationSessionEntriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get presentationId => $composableBuilder(
+    column: $table.presentationId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get presentationName => $composableBuilder(
+    column: $table.presentationName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startedAt => $composableBuilder(
+    column: $table.startedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get endedAt => $composableBuilder(
+    column: $table.endedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get lastSlideIndex => $composableBuilder(
+    column: $table.lastSlideIndex,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get totalSlides => $composableBuilder(
+    column: $table.totalSlides,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PresentationSessionEntriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PresentationSessionEntriesTable> {
+  $$PresentationSessionEntriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get presentationId => $composableBuilder(
+    column: $table.presentationId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get presentationName => $composableBuilder(
+    column: $table.presentationName,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get startedAt =>
+      $composableBuilder(column: $table.startedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get endedAt =>
+      $composableBuilder(column: $table.endedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get lastSlideIndex => $composableBuilder(
+    column: $table.lastSlideIndex,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get totalSlides => $composableBuilder(
+    column: $table.totalSlides,
+    builder: (column) => column,
+  );
+}
+
+class $$PresentationSessionEntriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PresentationSessionEntriesTable,
+          PresentationSessionEntry,
+          $$PresentationSessionEntriesTableFilterComposer,
+          $$PresentationSessionEntriesTableOrderingComposer,
+          $$PresentationSessionEntriesTableAnnotationComposer,
+          $$PresentationSessionEntriesTableCreateCompanionBuilder,
+          $$PresentationSessionEntriesTableUpdateCompanionBuilder,
+          (
+            PresentationSessionEntry,
+            BaseReferences<
+              _$AppDatabase,
+              $PresentationSessionEntriesTable,
+              PresentationSessionEntry
+            >,
+          ),
+          PresentationSessionEntry,
+          PrefetchHooks Function()
+        > {
+  $$PresentationSessionEntriesTableTableManager(
+    _$AppDatabase db,
+    $PresentationSessionEntriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PresentationSessionEntriesTableFilterComposer(
+                $db: db,
+                $table: table,
+              ),
+          createOrderingComposer: () =>
+              $$PresentationSessionEntriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$PresentationSessionEntriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> presentationId = const Value.absent(),
+                Value<String> presentationName = const Value.absent(),
+                Value<int> startedAt = const Value.absent(),
+                Value<int?> endedAt = const Value.absent(),
+                Value<int> lastSlideIndex = const Value.absent(),
+                Value<int> totalSlides = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => PresentationSessionEntriesCompanion(
+                id: id,
+                presentationId: presentationId,
+                presentationName: presentationName,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                lastSlideIndex: lastSlideIndex,
+                totalSlides: totalSlides,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String presentationId,
+                required String presentationName,
+                required int startedAt,
+                Value<int?> endedAt = const Value.absent(),
+                required int lastSlideIndex,
+                required int totalSlides,
+                Value<int> rowid = const Value.absent(),
+              }) => PresentationSessionEntriesCompanion.insert(
+                id: id,
+                presentationId: presentationId,
+                presentationName: presentationName,
+                startedAt: startedAt,
+                endedAt: endedAt,
+                lastSlideIndex: lastSlideIndex,
+                totalSlides: totalSlides,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<
+                    $PresentationSessionEntriesTable,
+                    PresentationSessionEntry
+                  >(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $PresentationSessionEntriesTable,
+                    PresentationSessionEntry
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PresentationSessionEntriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PresentationSessionEntriesTable,
+      PresentationSessionEntry,
+      $$PresentationSessionEntriesTableFilterComposer,
+      $$PresentationSessionEntriesTableOrderingComposer,
+      $$PresentationSessionEntriesTableAnnotationComposer,
+      $$PresentationSessionEntriesTableCreateCompanionBuilder,
+      $$PresentationSessionEntriesTableUpdateCompanionBuilder,
+      (
+        PresentationSessionEntry,
+        BaseReferences<
+          _$AppDatabase,
+          $PresentationSessionEntriesTable,
+          PresentationSessionEntry
+        >,
+      ),
+      PresentationSessionEntry,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -2181,5 +2953,11 @@ class $AppDatabaseManager {
       $$PresentationItemEntriesTableTableManager(
         _db,
         _db.presentationItemEntries,
+      );
+  $$PresentationSessionEntriesTableTableManager
+  get presentationSessionEntries =>
+      $$PresentationSessionEntriesTableTableManager(
+        _db,
+        _db.presentationSessionEntries,
       );
 }

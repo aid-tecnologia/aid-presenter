@@ -1003,7 +1003,7 @@ Já entregues no MVP por aparecerem nas specs das fases iniciais: pré-visualiza
 - [x] Anotações do apresentador.
 - [x] Cronômetro avançado (tempo por slide e alertas).
 - [ ] Suporte a múltiplos displays.
-- [ ] Histórico de apresentações.
+- [x] Histórico de apresentações.
 - [ ] Melhorias de acessibilidade.
 
 ### 9.3 — Importação de PPTX no app
@@ -1214,6 +1214,35 @@ Já entregues no MVP por aparecerem nas specs das fases iniciais: pré-visualiza
 
 - Cronômetro avançado com alertas e persistência.
 - Evidências em `docs/evidence/fase-9/9.5/`.
+
+### 9.6 — Histórico de apresentações
+
+**Objetivo:** registrar cada sessão de apresentação e permitir consultar, filtrar e retomar apresentações anteriores.
+
+#### Funcionalidades
+
+- [x] Entidade `PresentationSession` e tabela Drift `presentation_session_entries` (schema v2 com migração de bancos v1).
+- [x] `DriftPresentationHistoryRepository`: início, atualização de slide, encerramento, exclusão e limpeza.
+- [x] Sessões órfãs de uma queda são encerradas ao iniciar a próxima.
+- [x] Tela **Histórico** com busca por nome, filtro por período (Todas/Hoje/7/30 dias), status (Concluída/Interrompida/Em andamento) e **Retomar**.
+- [x] Exclusão individual e limpeza total com confirmação.
+- [x] Home com o bloco **Histórico recente** e atalho **Ver tudo**.
+- [x] `PresentationScreen` e `HostControlPage` registram as sessões automaticamente.
+
+#### Testes
+
+- Unitários: início/atualização/fim de sessão, encerramento de sessão ativa anterior, sessão concluída, exclusão/limpeza e stream do histórico.
+
+#### Validação
+
+- `flutter analyze` limpo e 65 testes passando.
+- No M8 4G, a migração v1 → v2 preservou a biblioteca existente.
+- Duas sessões apareceram em ordem decrescente; busca sem resultado mostrou o estado vazio; **Retomar** reabriu a apresentação; exclusão e limpeza atualizaram a lista e o estado vazio.
+
+#### Entregáveis
+
+- Histórico persistido, listagem, filtros, retomada e limpeza.
+- Evidências em `docs/evidence/fase-9/9.6/`.
 
 ### Critério de conclusão
 

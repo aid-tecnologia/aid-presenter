@@ -1,4 +1,6 @@
 import 'package:aid_presenter/app/providers.dart';
+import 'package:aid_presenter/core/utils/date_format.dart';
+import 'package:aid_presenter/core/utils/duration_format.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,11 +16,17 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final presentationsAsync = ref.watch(presentationsProvider);
     final assetsAsync = ref.watch(mediaAssetsProvider);
+    final historyAsync = ref.watch(presentationHistoryProvider);
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('AID Presenter'),
         actions: [
+          IconButton(
+            tooltip: 'Histórico',
+            icon: const Icon(Icons.history),
+            onPressed: () => context.push('/history'),
+          ),
           IconButton(
             tooltip: 'Configurações',
             icon: const Icon(Icons.settings_outlined),
@@ -106,6 +114,64 @@ class HomePage extends ConsumerWidget {
                             ),
                             onTap: () => context.push(
                               '/presentation/edit/${presentation.id}',
+                            ),
+                          ),
+                        ),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: AppSpacing.xl),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text('Histórico recente', style: AppTypography.title),
+                  TextButton(
+                    onPressed: () => context.push('/history'),
+                    child: const Text('Ver tudo'),
+                  ),
+                ],
+              ),
+              const SizedBox(height: AppSpacing.sm),
+              historyAsync.when(
+                loading: () => const SizedBox.shrink(),
+                error: (_, _) => const SizedBox.shrink(),
+                data: (sessions) {
+                  if (sessions.isEmpty) {
+                    return const Card(
+                      child: Padding(
+                        padding: EdgeInsets.all(AppSpacing.lg),
+                        child: Text(
+                          'Nenhuma apresentação realizada ainda. '
+                          'Seu histórico aparecerá aqui.',
+                        ),
+                      ),
+                    );
+                  }
+                  return Column(
+                    children: [
+                      for (final session in sessions.take(3))
+                        Card(
+                          child: ListTile(
+                            leading: const Icon(Icons.history),
+                            title: Text(session.presentationName),
+                            subtitle: Text(
+                              '${formatDateTime(session.startedAt)} · '
+                              '${formatTimerDuration(session.duration)} · '
+                              '${session.lastSlideIndex + 1}/'
+                              '${session.totalSlides} slides',
+                            ),
+                            trailing: IconButton(
+                              tooltip: 'Retomar',
+                              icon: const Icon(Icons.play_arrow),
+                              onPressed: () => context.push(
+                                '/presentation/session/'
+                                '${session.presentationId}',
+                              ),
+                            ),
+                            onTap: () => context.push(
+                              '/presentation/session/'
+                              '${session.presentationId}',
                             ),
                           ),
                         ),
