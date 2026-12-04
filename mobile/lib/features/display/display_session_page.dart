@@ -48,6 +48,7 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
   bool _ended = false;
   String? _error;
   String _status = '';
+  double? _transferProgress;
 
   StreamSubscription<PresentationMessage>? _subscription;
   StreamSubscription<proto.ConnectionState>? _stateSubscription;
@@ -109,7 +110,9 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
         final target = message.payload['index'];
         if (target is int) await _goTo(target);
       case PresentationEvent.inkStroke:
-        _ink.apply(InkStroke.fromPayload(Map<String, dynamic>.from(message.payload)));
+        _ink.apply(
+          InkStroke.fromPayload(Map<String, dynamic>.from(message.payload)),
+        );
       case PresentationEvent.transferProgress:
         _handleChunk(message);
       case PresentationEvent.transferComplete:
@@ -130,9 +133,18 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
   void _handleChunk(PresentationMessage message) {
     final assetId = message.payload['assetId'] as String?;
     final chunkIndex = message.payload['chunkIndex'] as int?;
+    final totalChunks = message.payload['totalChunks'] as int?;
     final data = message.payload['data'] as String?;
     if (assetId == null || chunkIndex == null || data == null) return;
     _chunks.putIfAbsent(assetId, () => {})[chunkIndex] = data;
+    if (totalChunks != null && totalChunks > 0 && mounted) {
+      setState(
+        () => _transferProgress = ((chunkIndex + 1) / totalChunks).clamp(
+          0.0,
+          1.0,
+        ),
+      );
+    }
   }
 
   Future<void> _finishTransfer(PresentationMessage message) async {
@@ -156,6 +168,7 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
       bytes,
       extension: type == 'pdf' ? '.pdf' : '.img',
     );
+    if (mounted) setState(() => _transferProgress = null);
     await _loadSlide();
   }
 
@@ -184,7 +197,13 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
       // Somente o Wi-Fi pode baixar do HOST; Bluetooth/Relay já receberam os bytes.
       final source = ref.read(activeDisplayTransportProvider);
       if (file == null && source is WifiDisplayClient) {
-        file = await source.download(resolved.asset);
+        if (mounted) setState(() => _transferProgress = 0);
+        file = await source.download(
+          resolved.asset,
+          onProgress: (progress) {
+            if (mounted) setState(() => _transferProgress = progress);
+          },
+        );
       }
       if (!mounted) return;
       setState(() {
@@ -192,9 +211,15 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
         _currentPage = resolved.pageNumber;
         _isPdf = resolved.asset.isPdf;
         _error = null;
+        _transferProgress = null;
       });
     } catch (error) {
-      if (mounted) setState(() => _error = error.toString());
+      if (mounted) {
+        setState(() {
+          _error = error.toString();
+          _transferProgress = null;
+        });
+      }
     }
   }
 
@@ -272,6 +297,7 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
       paused: _paused,
       error: _error,
       status: _status.isEmpty ? null : _status,
+      transferProgress: _transferProgress,
       inkOverlay: InkCanvas(controller: _ink, interactive: false),
     );
   }

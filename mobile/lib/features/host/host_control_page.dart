@@ -1,8 +1,9 @@
 import 'dart:async';
 
 import 'package:aid_presenter/app/providers.dart';
-import 'package:aid_presenter/domain/repositories/presentation_history_repository.dart';
+import 'package:aid_presenter/domain/usecases/presentation_session_recorder.dart';
 import 'package:aid_presenter/features/presentation/host_ink_preview.dart';
+import 'package:aid_presenter/infrastructure/transport/wifi/wifi_host_session.dart';
 import 'package:aid_presenter/features/presentation/presentation_timer_bar.dart';
 import 'package:aid_presenter/domain/usecases/presentation_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,70 +24,38 @@ class HostControlPage extends ConsumerStatefulWidget {
 
 class _HostControlPageState extends ConsumerState<HostControlPage> {
   PresentationEngine? _engine;
-  PresentationHistoryRepository? _historyRepository;
-  String? _sessionId;
-  int _lastSessionIndex = 0;
-  bool _startingSession = false;
+  PresentationSessionRecorder? _recorder;
+  StreamSubscription<TransferProgress>? _transferSubscription;
+  TransferProgress? _transfer;
 
   @override
   void initState() {
     super.initState();
-    _historyRepository = ref.read(presentationHistoryRepositoryProvider);
+    _recorder = PresentationSessionRecorder(
+      ref.read(presentationHistoryRepositoryProvider),
+    );
+    _transferSubscription = ref
+        .read(hostSessionProvider)
+        .transferProgress
+        .listen((progress) {
+          if (!mounted) return;
+          setState(() => _transfer = progress.isComplete ? null : progress);
+        });
   }
 
   @override
   void dispose() {
-    _finishSession();
+    unawaited(_transferSubscription?.cancel());
+    unawaited(_recorder?.finish(lastSlideIndex: _engine?.index));
     _engine?.removeListener(_onEngineChanged);
     super.dispose();
-  }
-
-  Future<void> _startSession(PresentationEngine engine) async {
-    final repository = _historyRepository;
-    if (repository == null || _sessionId != null || _startingSession) return;
-    _startingSession = true;
-    final initialIndex = engine.index;
-    try {
-      final id = await repository.startSession(
-        presentationId: engine.presentation.id,
-        presentationName: engine.presentation.name,
-        totalSlides: engine.total,
-        initialIndex: initialIndex,
-      );
-      _sessionId = id;
-      _lastSessionIndex = initialIndex;
-      if (engine.index != initialIndex) {
-        _lastSessionIndex = engine.index;
-        await repository.updateSlide(id, engine.index);
-      }
-    } on Object {
-      // O histórico não pode impedir o controle de abrir.
-    } finally {
-      _startingSession = false;
-    }
-  }
-
-  void _finishSession() {
-    final repository = _historyRepository;
-    final sessionId = _sessionId;
-    if (repository == null || sessionId == null) return;
-    _sessionId = null;
-    unawaited(
-      repository.finishSession(sessionId, lastSlideIndex: _engine?.index),
-    );
   }
 
   void _onEngineChanged() {
     if (mounted) setState(() {});
     final engine = _engine;
-    final repository = _historyRepository;
-    final sessionId = _sessionId;
-    if (engine != null &&
-        repository != null &&
-        sessionId != null &&
-        engine.index != _lastSessionIndex) {
-      _lastSessionIndex = engine.index;
-      unawaited(repository.updateSlide(sessionId, engine.index));
+    if (engine != null) {
+      unawaited(_recorder?.updateSlide(engine.index));
     }
   }
 
@@ -144,7 +113,7 @@ class _HostControlPageState extends ConsumerState<HostControlPage> {
         actions: [
           TextButton(
             onPressed: () {
-              _finishSession();
+              unawaited(_recorder?.finish(lastSlideIndex: _engine?.index));
               ref.read(hostSessionProvider).end();
               context.go('/');
             },
@@ -157,8 +126,16 @@ class _HostControlPageState extends ConsumerState<HostControlPage> {
         error: (error, _) => Center(child: Text('Erro: $error')),
         data: (loaded) {
           _engine ??= loaded..addListener(_onEngineChanged);
-          if (_sessionId == null && !_startingSession) {
-            unawaited(_startSession(loaded));
+          final recorder = _recorder;
+          if (recorder != null && !recorder.isRecording) {
+            unawaited(
+              recorder.start(
+                presentationId: loaded.presentation.id,
+                presentationName: loaded.presentation.name,
+                totalSlides: loaded.total,
+                initialIndex: loaded.index,
+              ),
+            );
           }
           final engine = _engine!;
           final slide = engine.current;
@@ -187,6 +164,13 @@ class _HostControlPageState extends ConsumerState<HostControlPage> {
                       ),
                     ),
                   ),
+                  if (_transfer != null) ...[
+                    const SizedBox(height: AppSpacing.md),
+                    _TransferBar(
+                      progress: _transfer!,
+                      name: _engine?.assets[_transfer!.assetId]?.name,
+                    ),
+                  ],
                   const SizedBox(height: AppSpacing.md),
                   Align(
                     alignment: Alignment.centerLeft,
@@ -248,6 +232,41 @@ class _HostControlPageState extends ConsumerState<HostControlPage> {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+/// Indicador de envio de arquivo do HOST para os displays.
+class _TransferBar extends StatelessWidget {
+  const _TransferBar({required this.progress, this.name});
+
+  final TransferProgress progress;
+  final String? name;
+
+  @override
+  Widget build(BuildContext context) {
+    final percent = (progress.fraction * 100).round();
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              name == null
+                  ? 'Enviando para os displays… $percent%'
+                  : 'Enviando $name… $percent%',
+            ),
+            const SizedBox(height: AppSpacing.sm),
+            Semantics(
+              liveRegion: true,
+              label: 'Transferência $percent por cento',
+              excludeSemantics: true,
+              child: LinearProgressIndicator(value: progress.fraction),
+            ),
+          ],
+        ),
       ),
     );
   }

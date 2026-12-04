@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:aid_presenter/app/providers.dart';
+import 'package:aid_presenter/domain/usecases/presentation_session_recorder.dart';
 import 'package:aid_presenter/features/presentation/host_ink_preview.dart';
 import 'package:aid_presenter/features/presentation/presentation_timer_bar.dart';
 import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
@@ -44,10 +45,15 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
   int _previewPage = 1;
   bool _previewIsPdf = true;
   String? _presentationId;
+  PresentationSessionRecorder? _recorder;
+  int _totalSlides = 0;
 
   @override
   void initState() {
     super.initState();
+    _recorder = PresentationSessionRecorder(
+      ref.read(presentationHistoryRepositoryProvider),
+    );
     SharedPreferences.getInstance().then((prefs) {
       final saved = prefs.getString('relay_base_url');
       if (saved != null && mounted) {
@@ -86,6 +92,7 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
 
   @override
   void dispose() {
+    unawaited(_recorder?.finish(lastSlideIndex: _index));
     _syncTimer?.cancel();
     _urlController.dispose();
     _indexController.dispose();
@@ -106,15 +113,15 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
   Future<void> _sendCommand(PresentationEvent type) async {
     switch (type) {
       case PresentationEvent.slideNext:
-        _index++;
+        _index = _clampIndex(_index + 1);
       case PresentationEvent.slidePrevious:
-        if (_index > 0) _index--;
+        _index = _clampIndex(_index - 1);
       case PresentationEvent.slideGoto:
-        _index = int.tryParse(_indexController.text) ?? 0;
-        if (_index < 0) _index = 0;
+        _index = _clampIndex(int.tryParse(_indexController.text) ?? 0);
       default:
         break;
     }
+    unawaited(_recorder?.updateSlide(_index));
     final transport = ref.read(relayTransportProvider);
     try {
       await transport.sendEvent(type, index: _index);
@@ -123,6 +130,12 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
     } on Object catch (error) {
       if (mounted) setState(() => _error = error.toString());
     }
+  }
+
+  int _clampIndex(int value) {
+    if (value < 0) return 0;
+    if (_totalSlides > 0) return value.clamp(0, _totalSlides - 1);
+    return value;
   }
 
   Future<void> _create() async {
@@ -224,25 +237,40 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
                   '${slideAsset.name}: ${i + 1}/${chunks.length}',
             );
           }
-          await transport.sendEvent(PresentationEvent.transferProgress, payload: {
-            'assetId': slideAsset.assetId,
-            'chunkIndex': i,
-            'totalChunks': chunks.length,
-            'data': chunks[i],
-          });
+          await transport.sendEvent(
+            PresentationEvent.transferProgress,
+            payload: {
+              'assetId': slideAsset.assetId,
+              'chunkIndex': i,
+              'totalChunks': chunks.length,
+              'data': chunks[i],
+            },
+          );
         }
-        await transport.sendEvent(PresentationEvent.transferComplete, payload: {
-          'assetId': slideAsset.assetId,
-          'name': slideAsset.name,
-          'type': slideAsset.type,
-          'checksum': slideAsset.checksum,
-          'pageCount': slideAsset.pageCount,
-          'pageStart': slideAsset.pageStart,
-          'pageEnd': slideAsset.pageEnd,
-        });
+        await transport.sendEvent(
+          PresentationEvent.transferComplete,
+          payload: {
+            'assetId': slideAsset.assetId,
+            'name': slideAsset.name,
+            'type': slideAsset.type,
+            'checksum': slideAsset.checksum,
+            'pageCount': slideAsset.pageCount,
+            'pageStart': slideAsset.pageStart,
+            'pageEnd': slideAsset.pageEnd,
+          },
+        );
       }
       _index = descriptor.initialIndex;
+      _totalSlides = descriptor.totalSlides;
       await transport.sendEvent(PresentationEvent.slideGoto, index: _index);
+      unawaited(
+        _recorder?.start(
+          presentationId: presentation.id,
+          presentationName: presentation.name,
+          totalSlides: descriptor.totalSlides,
+          initialIndex: descriptor.initialIndex,
+        ),
+      );
       if (mounted) setState(() => _transferStatus = 'Transferência concluída');
     } catch (error) {
       if (mounted) setState(() => _transferStatus = 'Falha: $error');
@@ -339,10 +367,12 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
                     pageNumber: _previewPage,
                     isPdf: _previewIsPdf,
                     onStroke: (stroke) => unawaited(
-                      ref.read(relayTransportProvider).sendEvent(
-                        PresentationEvent.inkStroke,
-                        payload: stroke.toPayload(),
-                      ),
+                      ref
+                          .read(relayTransportProvider)
+                          .sendEvent(
+                            PresentationEvent.inkStroke,
+                            payload: stroke.toPayload(),
+                          ),
                     ),
                   ),
                 ),
@@ -429,7 +459,9 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
                   padding: const EdgeInsets.only(top: AppSpacing.md),
                   child: Text(
                     _error!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ),
             ],

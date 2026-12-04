@@ -11,13 +11,29 @@ import 'package:aid_presenter/shared/protocols/protocol_error.dart';
 import 'package:aid_presenter/shared/protocols/protocol_limits.dart';
 import 'package:aid_presenter/shared/protocols/session_manager.dart';
 import 'package:aid_presenter/shared/protocols/transport_contract.dart';
-import 'package:crypto/crypto.dart';
 import 'package:shelf/shelf.dart';
 import 'package:shelf/shelf_io.dart' as shelf_io;
 import 'package:shelf_web_socket/shelf_web_socket.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import 'network_info.dart';
+
+/// Progresso do envio de um arquivo do HOST para um DISPLAY.
+class TransferProgress {
+  const TransferProgress({
+    required this.assetId,
+    required this.sent,
+    required this.total,
+  });
+
+  final String assetId;
+  final int sent;
+  final int total;
+
+  double get fraction => total <= 0 ? 0 : (sent / total).clamp(0.0, 1.0);
+
+  bool get isComplete => total > 0 && sent >= total;
+}
 
 /// Servidor local do HOST: WebSocket de comandos + HTTP de arquivos.
 class WifiHostSession {
@@ -41,6 +57,8 @@ class WifiHostSession {
       StreamController<ConnectionState>.broadcast();
   final StreamController<int> _displayCounts =
       StreamController<int>.broadcast();
+  final StreamController<TransferProgress> _transfers =
+      StreamController<TransferProgress>.broadcast();
 
   Stream<PresentationMessage> get messages => _messages.stream;
   Stream<ConnectionState> get connectionState => _state.stream;
@@ -48,6 +66,9 @@ class WifiHostSession {
   /// Quantidade de DISPLAYs conectados, para a interface do HOST.
   Stream<int> get displayCounts => _displayCounts.stream;
   int get connectedDisplayCount => _connectedDisplays;
+
+  /// Bytes enviados por arquivo, para a barra de progresso do HOST.
+  Stream<TransferProgress> get transferProgress => _transfers.stream;
 
   PairingCredentials get credentials => _protocol.credentials;
   bool get isConnected => _sockets.isNotEmpty;
@@ -197,15 +218,30 @@ class WifiHostSession {
     if (!await file.exists()) {
       return Response.notFound('Arquivo não encontrado');
     }
-    final bytes = await file.readAsBytes();
+    final total = await file.length();
+    _emitTransfer(assetId, 0, total);
+    var sent = 0;
+    // O `map` é preguiçoso: emite progresso conforme o shelf grava a resposta.
+    final stream = file.openRead().map((chunk) {
+      sent += chunk.length;
+      _emitTransfer(assetId, sent, total);
+      return chunk;
+    });
     return Response.ok(
-      bytes,
+      stream,
       headers: {
         HttpHeaders.contentTypeHeader: path.endsWith('.pdf')
             ? 'application/pdf'
             : 'application/octet-stream',
-        'x-checksum': sha256.convert(bytes).toString(),
+        HttpHeaders.contentLengthHeader: '$total',
       },
+    );
+  }
+
+  void _emitTransfer(String assetId, int sent, int total) {
+    if (_transfers.isClosed) return;
+    _transfers.add(
+      TransferProgress(assetId: assetId, sent: sent, total: total),
     );
   }
 
@@ -319,6 +355,7 @@ class WifiHostSession {
     await _messages.close();
     await _state.close();
     await _displayCounts.close();
+    await _transfers.close();
     _wsServer = null;
     _httpServer = null;
   }

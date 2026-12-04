@@ -13,15 +13,28 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Cliente HTTP falso: devolve os bytes do arquivo sem rede real.
+/// Cliente HTTP falso: devolve os bytes do arquivo em blocos, com
+/// `contentLength`, para exercitar o progresso de download.
 class _FakeHttpClient extends http.BaseClient {
   _FakeHttpClient(this.bytes);
 
   final List<int> bytes;
 
+  static const int _chunkSize = 64;
+
   @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) async =>
-      http.StreamedResponse(Stream.value(bytes), 200);
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final chunks = <List<int>>[];
+    for (var offset = 0; offset < bytes.length; offset += _chunkSize) {
+      final end = (offset + _chunkSize).clamp(0, bytes.length);
+      chunks.add(bytes.sublist(offset, end));
+    }
+    return http.StreamedResponse(
+      Stream.fromIterable(chunks),
+      200,
+      contentLength: bytes.length,
+    );
+  }
 }
 
 void main() {
@@ -99,8 +112,14 @@ void main() {
       );
       expect(receivedDescriptor.totalSlides, 1);
 
-      final downloaded = await display.download(receivedDescriptor.items.first);
+      final downloadedProgress = <double>[];
+      final downloaded = await display.download(
+        receivedDescriptor.items.first,
+        onProgress: downloadedProgress.add,
+      );
       expect(await downloaded.readAsBytes(), bytes);
+      expect(downloadedProgress, isNotEmpty);
+      expect(downloadedProgress.last, 1.0);
 
       await host.goto(0);
       final goto = await display.messages
@@ -298,5 +317,65 @@ void main() {
         .timeout(const Duration(seconds: 5));
     await host.goto(3);
     expect((await gotoAfterLeave).payload['index'], 3);
+  });
+
+  test('HOST publica progresso ao servir um arquivo', () async {
+    final host = WifiHostSession();
+    final directory = await Directory.systemTemp.createTemp(
+      'aid_host_progress_',
+    );
+    final bytes = List<int>.generate(8192, (index) => index % 251);
+    final source = File('${directory.path}/big.bin');
+    await source.writeAsBytes(bytes);
+    addTearDown(() async {
+      await host.dispose();
+      await directory.delete(recursive: true);
+    });
+
+    await host.start();
+    final descriptor = PresentationDescriptor(
+      id: 'progress',
+      name: 'Progresso',
+      items: [
+        SlideAssetDescriptor(
+          assetId: 'asset-big',
+          name: 'big.bin',
+          type: 'image',
+          url: host.fileUrl('asset-big'),
+          checksum: sha256.convert(bytes).toString(),
+          pageCount: 1,
+          pageStart: 1,
+          pageEnd: 1,
+        ),
+      ],
+    );
+    await host.startPresentation(descriptor, {'asset-big': source.path});
+
+    final events = <TransferProgress>[];
+    final subscription = host.transferProgress.listen(events.add);
+
+    // O binding de teste intercepta HTTP com um cliente falso que devolve 400;
+    // aqui queremos exercitar o servidor HTTP real do HOST.
+    final previousOverrides = HttpOverrides.current;
+    HttpOverrides.global = null;
+    late http.Response response;
+    try {
+      final url = Uri.parse(host.fileUrl('asset-big'))
+          .replace(host: '127.0.0.1');
+      response = await http.get(url);
+    } finally {
+      HttpOverrides.global = previousOverrides;
+    }
+    expect(response.bodyBytes, bytes);
+
+    // Deixa os eventos assíncronos do stream chegarem antes de cancelar.
+    await Future<void>.delayed(const Duration(milliseconds: 50));
+    await subscription.cancel();
+
+    expect(events, isNotEmpty);
+    expect(events.first.sent, 0);
+    expect(events.first.total, bytes.length);
+    expect(events.last.isComplete, isTrue);
+    expect(events.last.sent, bytes.length);
   });
 }

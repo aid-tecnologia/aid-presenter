@@ -49,4 +49,25 @@ void main() {
 
     expect(pressed, isTrue);
   });
+
+  testWidgets('PresentationStage mostra o progresso de transferência', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: PresentationStage(
+          file: null,
+          isPdf: false,
+          pageNumber: 1,
+          name: 'Recebendo',
+          index: 0,
+          total: 3,
+          transferProgress: 0.5,
+        ),
+      ),
+    );
+
+    expect(find.text('Recebendo arquivo… 50%'), findsOneWidget);
+    expect(find.byType(LinearProgressIndicator), findsOneWidget);
+  });
 }

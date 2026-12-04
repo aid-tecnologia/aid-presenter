@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:aid_presenter/infrastructure/storage/display_cache.dart';
 import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
@@ -153,33 +154,56 @@ class WifiDisplayClient implements DisplayTransportSource {
   }
 
   /// Baixa um arquivo do HOST, valida SHA-256 e grava no cache LRU.
-  Future<File> download(SlideAssetDescriptor asset) async {
+  ///
+  /// [onProgress] recebe frações de 0 a 1 conforme os bytes chegam.
+  Future<File> download(
+    SlideAssetDescriptor asset, {
+    void Function(double progress)? onProgress,
+  }) async {
     final extension = asset.isPdf ? '.pdf' : '.img';
     final cached = await _cache.get(asset.assetId, extension: extension);
     if (cached != null) {
       final cachedHash = sha256.convert(await cached.readAsBytes()).toString();
-      if (cachedHash == asset.checksum) return cached;
+      if (cachedHash == asset.checksum) {
+        onProgress?.call(1);
+        return cached;
+      }
     }
 
     // Tenta retransferir uma vez se o checksum divergir.
     for (var attempt = 0; attempt < 2; attempt++) {
       try {
+        final request = http.Request('GET', Uri.parse(asset.url));
         final response = await _httpClient
-            .get(Uri.parse(asset.url))
+            .send(request)
             .timeout(ProtocolLimits.downloadTimeout);
         if (response.statusCode != 200) {
           throw StateError('HTTP ${response.statusCode}');
         }
-        final checksum = sha256.convert(response.bodyBytes).toString();
+        final total = response.contentLength ?? 0;
+        final builder = BytesBuilder(copy: false);
+        var received = 0;
+        await for (final chunk in response.stream) {
+          builder.add(chunk);
+          received += chunk.length;
+          if (total > 0) {
+            onProgress?.call((received / total).clamp(0.0, 1.0));
+          }
+        }
+        final bytes = builder.takeBytes();
+        final checksum = sha256.convert(bytes).toString();
         if (checksum != asset.checksum) {
           throw StateError('Checksum divergente');
         }
-        return await _cache.put(
+        final file = await _cache.put(
           asset.assetId,
-          response.bodyBytes,
+          bytes,
           extension: extension,
         );
+        onProgress?.call(1);
+        return file;
       } on Object {
+        onProgress?.call(0);
         if (attempt == 1) {
           throw StateError('Falha ao baixar ${asset.name} após 2 tentativas');
         }

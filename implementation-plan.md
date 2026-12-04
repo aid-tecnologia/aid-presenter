@@ -511,7 +511,7 @@ O protocolo deverá ser testado independentemente de qualquer transporte, com te
 - [x] Aceitar conexão do DISPLAY e validar o `sessionToken`.
 - [x] Enviar metadados da apresentação.
 - [x] Responder aos comandos de navegação, pausa e retomada.
-- [ ] Publicar eventos de progresso de transferência (tipos definidos; publicação pendente).
+- [x] Publicar progresso de transferência (Wi-Fi via servidor HTTP + barra no HOST; Bluetooth/Relay via `TRANSFER_PROGRESS`).
 
 ### DISPLAY
 
@@ -519,7 +519,7 @@ O protocolo deverá ser testado independentemente de qualquer transporte, com te
 - [x] Conectar ao HOST e enviar `deviceId` no handshake.
 - [x] Receber metadados.
 - [x] Baixar os arquivos necessários e validar SHA-256.
-- [ ] Exibir progresso de transferência.
+- [x] Exibir progresso de transferência.
 - [x] Armazenar conteúdos em cache.
 - [x] Exibir a apresentação.
 - [x] Receber comandos em tempo real, incluindo pausa e retomada.
@@ -1227,7 +1227,7 @@ Já entregues no MVP por aparecerem nas specs das fases iniciais: pré-visualiza
 - [x] Tela **Histórico** com busca por nome, filtro por período (Todas/Hoje/7/30 dias), status (Concluída/Interrompida/Em andamento) e **Retomar**.
 - [x] Exclusão individual e limpeza total com confirmação.
 - [x] Home com o bloco **Histórico recente** e atalho **Ver tudo**.
-- [x] `PresentationScreen` e `HostControlPage` registram as sessões automaticamente.
+- [x] `PresentationScreen` e os HOSTs Wi-Fi, Bluetooth e Relay registram as sessões automaticamente (via `PresentationSessionRecorder`).
 
 #### Testes
 

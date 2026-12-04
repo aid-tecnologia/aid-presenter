@@ -22,6 +22,7 @@ class PresentationStage extends StatelessWidget {
     this.paused = false,
     this.error,
     this.status,
+    this.transferProgress,
     this.onBack,
     this.inkOverlay,
   });
@@ -35,6 +36,7 @@ class PresentationStage extends StatelessWidget {
   final bool paused;
   final String? error;
   final String? status;
+  final double? transferProgress;
   final VoidCallback? onBack;
   final Widget? inkOverlay;
 
@@ -43,7 +45,14 @@ class PresentationStage extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Positioned.fill(child: _Slide(file: file, isPdf: isPdf, page: pageNumber)),
+        Positioned.fill(
+          child: _Slide(
+            file: file,
+            isPdf: isPdf,
+            page: pageNumber,
+            transferProgress: transferProgress,
+          ),
+        ),
         if (inkOverlay != null) Positioned.fill(child: inkOverlay!),
         Positioned(
           top: 0,
@@ -132,16 +141,44 @@ class PresentationStage extends StatelessWidget {
 }
 
 class _Slide extends StatelessWidget {
-  const _Slide({required this.file, required this.isPdf, required this.page});
+  const _Slide({
+    required this.file,
+    required this.isPdf,
+    required this.page,
+    this.transferProgress,
+  });
 
   final File? file;
   final bool isPdf;
   final int page;
+  final double? transferProgress;
 
   @override
   Widget build(BuildContext context) {
     final asset = file;
     if (asset == null) {
+      final progress = transferProgress;
+      if (progress != null) {
+        final percent = (progress * 100).clamp(0, 100).round();
+        return Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                width: 240,
+                child: Semantics(
+                  liveRegion: true,
+                  label: 'Recebendo arquivo $percent por cento',
+                  excludeSemantics: true,
+                  child: LinearProgressIndicator(value: progress.clamp(0, 1)),
+                ),
+              ),
+              const SizedBox(height: AppSpacing.md),
+              Text('Recebendo arquivo… $percent%'),
+            ],
+          ),
+        );
+      }
       return const Center(
         child: Column(
           mainAxisSize: MainAxisSize.min,

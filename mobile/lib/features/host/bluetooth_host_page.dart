@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:aid_presenter/app/providers.dart';
+import 'package:aid_presenter/domain/usecases/presentation_session_recorder.dart';
 import 'package:aid_presenter/features/presentation/host_ink_preview.dart';
 import 'package:aid_presenter/features/presentation/presentation_timer_bar.dart';
 import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
@@ -33,10 +34,16 @@ class _BluetoothHostPageState extends ConsumerState<BluetoothHostPage> {
   int _previewPage = 1;
   bool _previewIsPdf = true;
   String? _presentationId;
+  PresentationSessionRecorder? _recorder;
+  int _index = 0;
+  int _totalSlides = 0;
 
   @override
   void initState() {
     super.initState();
+    _recorder = PresentationSessionRecorder(
+      ref.read(presentationHistoryRepositoryProvider),
+    );
     _heartbeat = Timer.periodic(const Duration(seconds: 10), (_) {
       unawaited(_send(PresentationEvent.heartbeat, silent: true));
     });
@@ -69,20 +76,44 @@ class _BluetoothHostPageState extends ConsumerState<BluetoothHostPage> {
 
   @override
   void dispose() {
+    unawaited(_recorder?.finish(lastSlideIndex: _index));
     _heartbeat?.cancel();
     _indexController.dispose();
     super.dispose();
+  }
+
+  int _clampIndex(int value) {
+    if (value < 0) return 0;
+    if (_totalSlides > 0) return value.clamp(0, _totalSlides - 1);
+    return value;
   }
 
   Future<void> _send(
     PresentationEvent type, {
     int? index,
     bool silent = false,
-  }) => _sendPayload(
-    type,
-    index == null ? const {} : {'index': index},
-    silent: silent,
-  );
+  }) {
+    switch (type) {
+      case PresentationEvent.slideNext:
+        _index = _clampIndex(_index + 1);
+      case PresentationEvent.slidePrevious:
+        _index = _clampIndex(_index - 1);
+      case PresentationEvent.slideGoto:
+        _index = _clampIndex(index ?? _index);
+      default:
+        break;
+    }
+    if (type == PresentationEvent.slideNext ||
+        type == PresentationEvent.slidePrevious ||
+        type == PresentationEvent.slideGoto) {
+      unawaited(_recorder?.updateSlide(_index));
+    }
+    return _sendPayload(
+      type,
+      index == null ? const {} : {'index': index},
+      silent: silent,
+    );
+  }
 
   Future<void> _sendPayload(
     PresentationEvent type,
@@ -189,7 +220,16 @@ class _BluetoothHostPageState extends ConsumerState<BluetoothHostPage> {
           'pageEnd': slideAsset.pageEnd,
         }, silent: true);
       }
+      _totalSlides = descriptor.totalSlides;
       await _send(PresentationEvent.slideGoto, index: descriptor.initialIndex);
+      unawaited(
+        _recorder?.start(
+          presentationId: presentation.id,
+          presentationName: presentation.name,
+          totalSlides: descriptor.totalSlides,
+          initialIndex: descriptor.initialIndex,
+        ),
+      );
       if (mounted) setState(() => _transferStatus = 'Transferência concluída');
     } catch (error) {
       if (mounted) setState(() => _transferStatus = 'Falha: $error');
@@ -243,7 +283,7 @@ class _BluetoothHostPageState extends ConsumerState<BluetoothHostPage> {
                     alignment: Alignment.centerLeft,
                     child: PresentationTimerBar(
                       presentationId: _presentationId!,
-                      slideIndex: int.tryParse(_indexController.text) ?? 0,
+                      slideIndex: _index,
                     ),
                   ),
                 ),
