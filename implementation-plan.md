@@ -1001,7 +1001,7 @@ Não prometer compatibilidade completa com animações e transições do PowerPo
 Já entregues no MVP por aparecerem nas specs das fases iniciais: pré-visualização do próximo slide, navegação por grade, cronômetro e indicador de progresso de slides.
 
 - [x] Anotações do apresentador.
-- [ ] Cronômetro avançado (tempo por slide e alertas).
+- [x] Cronômetro avançado (tempo por slide e alertas).
 - [ ] Suporte a múltiplos displays.
 - [ ] Histórico de apresentações.
 - [ ] Melhorias de acessibilidade.
@@ -1184,6 +1184,36 @@ Já entregues no MVP por aparecerem nas specs das fases iniciais: pré-visualiza
 
 - Correções de layout, gesto e TTL.
 - Evidências em `docs/evidence/fase-9/9.4e/`.
+
+### 9.5 — Cronômetro avançado
+
+**Objetivo:** dar ao apresentador controle de tempo em tempo real, com tempo por slide e alertas configuráveis.
+
+#### Funcionalidades
+
+- [x] `PresentationTimer`: cronômetro por injeção de tempo (`tick`), testável, com tempo total e tempo por slide.
+- [x] Pausa sincronizada com o motor: pausar a apresentação congela ambos os tempos; retomar continua.
+- [x] Troca de slide separa o tempo acumulado por slide (snapshot persistível).
+- [x] Alertas: recorrente a cada N minutos e limite total planejado, com uma notificação cada.
+- [x] `PresentationTimerBar`: barra translúcida com total, tempo do slide, estado pausado e botão de alertas.
+- [x] Preferências de alerta persistidas (`TimerPreferencesRepository`) e tempo por slide persistido (`SlideTimingRepository`, SharedPreferences).
+- [x] Integrado à tela de apresentação local e aos três HOSTs (Wi-Fi, Bluetooth e Relay).
+
+#### Testes
+
+- Unitários: acúmulo total/slide, pausa, troca de slide, alertas recorrente e de limite sem duplicação, formatação e repositórios.
+
+#### Validação
+
+- `flutter analyze` limpo e 60 testes passando.
+- No M8 4G, o cronômetro subiu de `00:01` para `00:08`; ao pausar, permaneceu em `00:23` após 5 s e retomou ao continuar.
+- Com o intervalo em 1 min, o alerta apareceu em `03:00` com **“Tempo decorrido: 03:00.”** e vibração.
+- `slide_timing` e `presentation_timer_preferences` confirmados no `SharedPreferences` do aparelho.
+
+#### Entregáveis
+
+- Cronômetro avançado com alertas e persistência.
+- Evidências em `docs/evidence/fase-9/9.5/`.
 
 ### Critério de conclusão
 

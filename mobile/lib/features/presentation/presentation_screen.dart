@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:aid_presenter/app/providers.dart';
 import 'package:aid_presenter/domain/usecases/presentation_engine.dart';
+import 'package:aid_presenter/features/presentation/presentation_timer_bar.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,8 +26,6 @@ class PresentationScreen extends ConsumerStatefulWidget {
 
 class _PresentationScreenState extends ConsumerState<PresentationScreen> {
   PresentationEngine? _engine;
-  Timer? _timer;
-  int _seconds = 0;
   String? _currentNote;
   bool _hasNotes = false;
 
@@ -34,14 +33,10 @@ class _PresentationScreenState extends ConsumerState<PresentationScreen> {
   void initState() {
     super.initState();
     WakelockPlus.enable();
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      if (mounted) setState(() => _seconds++);
-    });
   }
 
   @override
   void dispose() {
-    _timer?.cancel();
     _engine?.removeListener(_onEngineChanged);
     WakelockPlus.disable();
     super.dispose();
@@ -62,12 +57,6 @@ class _PresentationScreenState extends ConsumerState<PresentationScreen> {
       _currentNote = note;
       _hasNotes = note != null && note.trim().isNotEmpty;
     });
-  }
-
-  String get _clock {
-    final minutes = (_seconds ~/ 60).toString().padLeft(2, '0');
-    final seconds = (_seconds % 60).toString().padLeft(2, '0');
-    return '$minutes:$seconds';
   }
 
   Future<void> _showNotes(PresentationEngine engine) async {
@@ -217,7 +206,7 @@ class _PresentationScreenState extends ConsumerState<PresentationScreen> {
           backgroundColor: Colors.black54,
           foregroundColor: Colors.white,
           title: Text(
-            '${engine.index + 1}/${engine.total}  ·  $_clock  ·  ${engine.presentation.name}',
+            '${engine.index + 1}/${engine.total}  ·  ${engine.presentation.name}',
             style: const TextStyle(color: Colors.white, fontSize: 18),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -254,6 +243,19 @@ class _PresentationScreenState extends ConsumerState<PresentationScreen> {
           fit: StackFit.expand,
           children: [
             Positioned.fill(child: _SlideContent(slide: slide)),
+            Positioned(
+              top: AppSpacing.sm,
+              left: AppSpacing.sm,
+              right: AppSpacing.sm,
+              child: Align(
+                alignment: Alignment.topLeft,
+                child: PresentationTimerBar(
+                  presentationId: widget.presentationId,
+                  slideIndex: engine.index,
+                  paused: engine.paused,
+                ),
+              ),
+            ),
             if (_currentNote != null && _currentNote!.trim().isNotEmpty)
               Positioned(
                 left: AppSpacing.lg,

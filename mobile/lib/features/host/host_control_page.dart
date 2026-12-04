@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:aid_presenter/app/providers.dart';
 import 'package:aid_presenter/features/presentation/host_ink_preview.dart';
+import 'package:aid_presenter/features/presentation/presentation_timer_bar.dart';
 import 'package:aid_presenter/domain/usecases/presentation_engine.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -123,6 +124,15 @@ class _HostControlPageState extends ConsumerState<HostControlPage> {
                           ),
                         ],
                       ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: PresentationTimerBar(
+                      presentationId: widget.presentationId,
+                      slideIndex: engine.index,
+                      paused: engine.paused,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),

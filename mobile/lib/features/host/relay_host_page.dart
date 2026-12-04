@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:aid_presenter/app/providers.dart';
 import 'package:aid_presenter/features/presentation/host_ink_preview.dart';
+import 'package:aid_presenter/features/presentation/presentation_timer_bar.dart';
 import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
 import 'package:aid_presenter/infrastructure/transport/relay/fallback_policy.dart';
 import 'package:aid_presenter/infrastructure/transport/relay/relay_transport.dart';
@@ -42,6 +43,7 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
   String? _previewPath;
   int _previewPage = 1;
   bool _previewIsPdf = true;
+  String? _presentationId;
 
   @override
   void initState() {
@@ -75,6 +77,7 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
     final asset = assets.where((a) => a.id == item.mediaAssetId).firstOrNull;
     if (asset == null) return;
     setState(() {
+      _presentationId = presentations.first.id;
       _previewPath = asset.localPath;
       _previewPage = item.pageStart;
       _previewIsPdf = asset.isPdf;
@@ -316,6 +319,17 @@ class _RelayHostPageState extends ConsumerState<RelayHostPage> {
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.sm),
                   child: Text(_transferStatus),
+                ),
+              if (_presentationId != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: PresentationTimerBar(
+                      presentationId: _presentationId!,
+                      slideIndex: _index,
+                    ),
+                  ),
                 ),
               if (_previewPath != null)
                 Padding(

@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:aid_presenter/app/providers.dart';
 import 'package:aid_presenter/features/presentation/host_ink_preview.dart';
+import 'package:aid_presenter/features/presentation/presentation_timer_bar.dart';
 import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
 import 'package:aid_presenter/shared/protocols/presentation_message.dart';
 import 'package:aid_presenter/shared/protocols/transport_contract.dart'
@@ -31,6 +32,7 @@ class _BluetoothHostPageState extends ConsumerState<BluetoothHostPage> {
   String? _previewPath;
   int _previewPage = 1;
   bool _previewIsPdf = true;
+  String? _presentationId;
 
   @override
   void initState() {
@@ -58,6 +60,7 @@ class _BluetoothHostPageState extends ConsumerState<BluetoothHostPage> {
     final asset = assets.where((a) => a.id == item.mediaAssetId).firstOrNull;
     if (asset == null) return;
     setState(() {
+      _presentationId = presentations.first.id;
       _previewPath = asset.localPath;
       _previewPage = item.pageStart;
       _previewIsPdf = asset.isPdf;
@@ -232,6 +235,17 @@ class _BluetoothHostPageState extends ConsumerState<BluetoothHostPage> {
                 Padding(
                   padding: const EdgeInsets.only(top: AppSpacing.sm),
                   child: Text(_transferStatus),
+                ),
+              if (_presentationId != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: AppSpacing.md),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: PresentationTimerBar(
+                      presentationId: _presentationId!,
+                      slideIndex: int.tryParse(_indexController.text) ?? 0,
+                    ),
+                  ),
                 ),
               if (_previewPath != null)
                 Padding(
