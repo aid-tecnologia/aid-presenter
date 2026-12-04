@@ -5,6 +5,7 @@ import 'package:aid_presenter/infrastructure/storage/display_cache.dart';
 import 'package:aid_presenter/infrastructure/transport/wifi/pairing_info.dart';
 import 'package:aid_presenter/infrastructure/transport/wifi/wifi_display_client.dart';
 import 'package:aid_presenter/infrastructure/transport/wifi/wifi_host_session.dart';
+import 'package:aid_presenter/shared/models/ink_stroke.dart';
 import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
 import 'package:aid_presenter/shared/protocols/presentation_message.dart';
 import 'package:crypto/crypto.dart';
@@ -37,6 +38,7 @@ void main() {
       final host = WifiHostSession();
       final cacheDir = await Directory.systemTemp.createTemp('aid_cache_');
       final display = WifiDisplayClient(
+        deviceId: 'DISPLAY',
         httpClient: _FakeHttpClient(List<int>.generate(256, (i) => i)),
         cache: DisplayCache(directoryOverride: cacheDir),
       );
@@ -115,6 +117,7 @@ void main() {
     final cacheDir = await Directory.systemTemp.createTemp('aid_reconnect_');
     final fakeClient = _FakeHttpClient(List<int>.generate(8, (i) => i));
     final first = WifiDisplayClient(
+      deviceId: 'DISPLAY',
       httpClient: fakeClient,
       cache: DisplayCache(directoryOverride: cacheDir),
     );
@@ -170,5 +173,130 @@ void main() {
       received.any((m) => m.type == PresentationEvent.presentationChanged),
       isTrue,
     );
+  });
+
+  test('dois DISPLAYs recebem os mesmos comandos e um pode sair', () async {
+    final host = WifiHostSession();
+    final cacheDir = await Directory.systemTemp.createTemp('aid_multi_');
+    final displayA = WifiDisplayClient(
+      deviceId: 'DISPLAY-A',
+      cache: DisplayCache(directoryOverride: cacheDir),
+    );
+    final displayB = WifiDisplayClient(
+      deviceId: 'DISPLAY-B',
+      cache: DisplayCache(directoryOverride: cacheDir),
+    );
+    addTearDown(() async {
+      await displayA.dispose();
+      await displayB.dispose();
+      await host.dispose();
+      await cacheDir.delete(recursive: true);
+    });
+
+    await host.start();
+    final qrInfo = PairingInfo.fromQr(host.qrPayload);
+    final info = PairingInfo(
+      url: 'ws://127.0.0.1:${Uri.parse(qrInfo.url).port}/ws',
+      sessionId: qrInfo.sessionId,
+      token: qrInfo.token,
+      code: qrInfo.code,
+    );
+
+    final handshakes = host.messages
+        .where((message) => message.type == PresentationEvent.deviceConnected)
+        .take(2)
+        .toList();
+    await displayA.connect(info);
+    await displayB.connect(info);
+    final connected = await handshakes.timeout(const Duration(seconds: 5));
+    expect(
+      connected.map((message) => message.deviceId),
+      containsAll(<String>['DISPLAY-A', 'DISPLAY-B']),
+    );
+    expect(host.connectedDisplayCount, 2);
+
+    final descriptor = PresentationDescriptor(
+      id: 'multi',
+      name: 'Apresentação multi-display',
+      items: [
+        SlideAssetDescriptor(
+          assetId: 'a',
+          name: 'a.png',
+          type: 'image',
+          url: 'http://127.0.0.1/files/a',
+          checksum: 'abc',
+          pageCount: 3,
+          pageStart: 1,
+          pageEnd: 3,
+        ),
+      ],
+    );
+    final changedA = displayA.messages
+        .firstWhere(
+          (message) => message.type == PresentationEvent.presentationChanged,
+        )
+        .timeout(const Duration(seconds: 5));
+    final changedB = displayB.messages
+        .firstWhere(
+          (message) => message.type == PresentationEvent.presentationChanged,
+        )
+        .timeout(const Duration(seconds: 5));
+    await host.startPresentation(descriptor, {});
+    expect((await changedA).payload['id'], 'multi');
+    expect((await changedB).payload['id'], 'multi');
+
+    final gotoA = displayA.messages
+        .firstWhere(
+          (message) =>
+              message.type == PresentationEvent.slideGoto &&
+              message.payload['index'] == 2,
+        )
+        .timeout(const Duration(seconds: 5));
+    final gotoB = displayB.messages
+        .firstWhere(
+          (message) =>
+              message.type == PresentationEvent.slideGoto &&
+              message.payload['index'] == 2,
+        )
+        .timeout(const Duration(seconds: 5));
+    await host.goto(2);
+    expect((await gotoA).payload['index'], 2);
+    expect((await gotoB).payload['index'], 2);
+
+    final inkA = displayA.messages
+        .firstWhere((message) => message.type == PresentationEvent.inkStroke)
+        .timeout(const Duration(seconds: 5));
+    final inkB = displayB.messages
+        .firstWhere((message) => message.type == PresentationEvent.inkStroke)
+        .timeout(const Duration(seconds: 5));
+    await host.sendInk(
+      InkStroke(
+        id: 'stroke-1',
+        points: const [InkPoint(0.1, 0.2), InkPoint(0.3, 0.4)],
+        color: const Color(0xFFFF0000),
+        width: 4,
+        createdAt: DateTime.now(),
+        ttl: const Duration(seconds: 5),
+      ),
+    );
+    expect((await inkA).payload['strokeId'], 'stroke-1');
+    expect((await inkB).payload['strokeId'], 'stroke-1');
+
+    final countOne = host.displayCounts
+        .firstWhere((count) => count == 1)
+        .timeout(const Duration(seconds: 5));
+    await displayA.disconnect();
+    await countOne;
+    expect(host.connectedDisplayCount, 1);
+
+    final gotoAfterLeave = displayB.messages
+        .firstWhere(
+          (message) =>
+              message.type == PresentationEvent.slideGoto &&
+              message.payload['index'] == 3,
+        )
+        .timeout(const Duration(seconds: 5));
+    await host.goto(3);
+    expect((await gotoAfterLeave).payload['index'], 3);
   });
 }

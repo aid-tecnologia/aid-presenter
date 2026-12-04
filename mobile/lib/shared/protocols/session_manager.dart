@@ -58,12 +58,17 @@ class ProtocolSession {
   final DateTime Function() _now;
 
   int _lastSent = 0;
-  int _lastApplied = 0;
-  final Set<int> _seenSequences = {};
+  final Map<String, int> _lastApplied = {};
+  final Map<String, Set<int>> _seenSequences = {};
   final Set<String> _usedCodes = {};
   final Map<String, int> _attempts = {};
   PairingCredentials? _credentials;
   DateTime? _lastHeartbeatAt;
+
+  /// Último instante de heartbeat por dispositivo (quando informado).
+  DateTime? lastHeartbeatAtFor(String deviceId) => _heartbeats[deviceId];
+
+  final Map<String, DateTime> _heartbeats = {};
 
   PairingCredentials get credentials {
     final current = _credentials;
@@ -105,9 +110,10 @@ class ProtocolSession {
       expiresAt: issued.add(codeTtl),
       tokenExpiresAt: issued.add(sessionTtl),
     );
-    _lastApplied = 0;
+    _lastApplied.clear();
     _lastSent = 0;
     _seenSequences.clear();
+    _heartbeats.clear();
     _usedCodes.clear();
     _attempts.clear();
     return _credentials!;
@@ -146,17 +152,21 @@ class ProtocolSession {
     if (!validateToken(message.sessionToken)) {
       return MessageAcceptance.unauthorized;
     }
-    if (_seenSequences.contains(message.sequence)) {
+    if (_seenSequences[message.deviceId]?.contains(message.sequence) ?? false) {
       return MessageAcceptance.duplicate;
     }
-    if (message.sequence <= _lastApplied) {
+    final lastApplied = _lastApplied[message.deviceId] ?? 0;
+    if (message.sequence <= lastApplied) {
       return MessageAcceptance.outOfOrder;
     }
 
-    _seenSequences.add(message.sequence);
-    _lastApplied = message.sequence;
+    _seenSequences
+        .putIfAbsent(message.deviceId, () => <int>{})
+        .add(message.sequence);
+    _lastApplied[message.deviceId] = message.sequence;
     if (message.type == PresentationEvent.heartbeat) {
       _lastHeartbeatAt = _now();
+      _heartbeats[message.deviceId] = _lastHeartbeatAt!;
     }
     return MessageAcceptance.applied;
   }

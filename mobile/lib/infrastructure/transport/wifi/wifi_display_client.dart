@@ -11,16 +11,22 @@ import 'package:aid_presenter/shared/protocols/session_manager.dart';
 import 'package:aid_presenter/shared/protocols/transport_contract.dart';
 import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
+import 'package:uuid/uuid.dart';
 import 'package:web_socket_channel/web_socket_channel.dart';
 
 import 'pairing_info.dart';
 
 /// Cliente DISPLAY: handshake, comandos, download e reconexão automática.
 class WifiDisplayClient implements DisplayTransportSource {
-  WifiDisplayClient({http.Client? httpClient, DisplayCache? cache})
-    : _protocol = ProtocolSession(deviceId: 'DISPLAY'),
-      _httpClient = httpClient ?? http.Client(),
-      _cache = cache ?? DisplayCache();
+  WifiDisplayClient({
+    http.Client? httpClient,
+    DisplayCache? cache,
+    String? deviceId,
+  }) : _protocol = ProtocolSession(
+         deviceId: deviceId ?? 'DISPLAY-${Uuid().v4().substring(0, 8)}',
+       ),
+       _httpClient = httpClient ?? http.Client(),
+       _cache = cache ?? DisplayCache();
 
   final ProtocolSession _protocol;
   final http.Client _httpClient;

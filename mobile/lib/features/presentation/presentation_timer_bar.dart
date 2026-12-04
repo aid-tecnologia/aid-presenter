@@ -37,8 +37,31 @@ class _PresentationTimerBarState extends ConsumerState<PresentationTimerBar> {
   TimerPreferences _preferences = TimerPreferences.none;
   SlideTimingRepository? _timingRepository;
   TimerPreferencesRepository? _preferencesRepository;
+  ScaffoldMessengerState? _messenger;
   bool _saving = false;
+  bool _active = true;
   int _ticksSinceSave = 0;
+
+  @override
+  void activate() {
+    super.activate();
+    _active = true;
+  }
+
+  @override
+  void deactivate() {
+    // Evita `setState`/alertas enquanto a rota está saindo.
+    _active = false;
+    super.deactivate();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Guardado no ciclo de vida: o alerta pode disparar quando a rota já
+    // está saindo e `ScaffoldMessenger.of(context)` falharia.
+    _messenger = ScaffoldMessenger.maybeOf(context);
+  }
 
   @override
   void initState() {
@@ -72,13 +95,17 @@ class _PresentationTimerBarState extends ConsumerState<PresentationTimerBar> {
   @override
   void dispose() {
     _ticker?.cancel();
-    unawaited(_timingRepository?.save(widget.presentationId, _timer.snapshot()));
+    unawaited(
+      _timingRepository?.save(widget.presentationId, _timer.snapshot()),
+    );
     _timer.dispose();
     super.dispose();
   }
 
   Future<void> _loadState() async {
-    final timingRepository = await ref.read(slideTimingRepositoryProvider.future);
+    final timingRepository = await ref.read(
+      slideTimingRepositoryProvider.future,
+    );
     final preferencesRepository = await ref.read(
       timerPreferencesRepositoryProvider.future,
     );
@@ -91,7 +118,7 @@ class _PresentationTimerBarState extends ConsumerState<PresentationTimerBar> {
   }
 
   void _onTimerChanged() {
-    if (!mounted) return;
+    if (!mounted || !_active) return;
     setState(() {});
     _ticksSinceSave++;
     if (_ticksSinceSave >= 10) {
@@ -123,7 +150,9 @@ class _PresentationTimerBarState extends ConsumerState<PresentationTimerBar> {
   }
 
   void _showAlert(TimerAlert alert) {
-    if (!mounted) return;
+    if (!mounted || !_active) return;
+    final messenger = _messenger;
+    if (messenger == null || !messenger.mounted) return;
     unawaited(HapticFeedback.mediumImpact());
     final message = switch (alert.kind) {
       TimerAlertKind.interval =>
@@ -131,7 +160,7 @@ class _PresentationTimerBarState extends ConsumerState<PresentationTimerBar> {
       TimerAlertKind.target =>
         'Tempo planejado atingido: ${formatTimerDuration(_preferences.target)}.',
     };
-    ScaffoldMessenger.of(context)
+    messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
@@ -218,10 +247,7 @@ class _PresentationTimerBarState extends ConsumerState<PresentationTimerBar> {
             ),
             IconButton(
               tooltip: 'Alertas de tempo',
-              constraints: const BoxConstraints(
-                minWidth: 48,
-                minHeight: 48,
-              ),
+              constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
               icon: Icon(
                 _preferences.hasAlerts ? Icons.alarm_on : Icons.alarm_add,
                 color: _preferences.hasAlerts
@@ -297,9 +323,7 @@ class _TimerSettingsDialogState extends State<_TimerSettingsDialog> {
               for (final minutes in _targetOptions)
                 DropdownMenuItem(
                   value: minutes,
-                  child: Text(
-                    minutes == 0 ? 'Sem limite' : '$minutes min',
-                  ),
+                  child: Text(minutes == 0 ? 'Sem limite' : '$minutes min'),
                 ),
             ],
             onChanged: (value) => setState(() => _target = value ?? _target),

@@ -96,6 +96,29 @@ void main() {
     );
   });
 
+  test('sequências de entrada são independentes por dispositivo', () {
+    final credentials = session.createPairing();
+
+    PresentationMessage from(String deviceId, int sequence) =>
+        PresentationMessage(
+          version: PresentationMessage.currentVersion,
+          type: PresentationEvent.heartbeat,
+          sessionId: credentials.sessionId,
+          deviceId: deviceId,
+          sessionToken: credentials.token,
+          sequence: sequence,
+          timestamp: now.millisecondsSinceEpoch,
+        );
+
+    expect(session.accept(from('DISPLAY-A', 1)), MessageAcceptance.applied);
+    expect(session.accept(from('DISPLAY-B', 1)), MessageAcceptance.applied);
+    expect(session.accept(from('DISPLAY-A', 1)), MessageAcceptance.duplicate);
+    expect(session.accept(from('DISPLAY-A', 2)), MessageAcceptance.applied);
+    expect(session.accept(from('DISPLAY-B', 2)), MessageAcceptance.applied);
+    expect(session.accept(from('DISPLAY-B', 1)), MessageAcceptance.duplicate);
+    expect(session.accept(from('DISPLAY-A', 1)), MessageAcceptance.duplicate);
+  });
+
   test('SYNC_STATE carrega o índice do slide', () {
     session.createPairing();
     final sync = session.sync(7);

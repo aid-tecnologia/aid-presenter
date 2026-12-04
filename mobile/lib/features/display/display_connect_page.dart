@@ -21,7 +21,10 @@ enum DisplayTransportKind { wifi, hotspot, bluetooth, relay }
 /// Após conectar, navega para `/display/session`, que exibe a apresentação
 /// independentemente da origem.
 class DisplayConnectPage extends ConsumerStatefulWidget {
-  const DisplayConnectPage({this.initial = DisplayTransportKind.wifi, super.key});
+  const DisplayConnectPage({
+    this.initial = DisplayTransportKind.wifi,
+    super.key,
+  });
 
   final DisplayTransportKind initial;
 
@@ -130,7 +133,9 @@ class _DisplayConnectPageState extends ConsumerState<DisplayConnectPage> {
   Future<void> _loadDevices() async {
     final transport = ref.read(bluetoothTransportProvider);
     if (!await transport.isEnabled()) {
-      if (mounted) setState(() => _error = 'Bluetooth desativado neste dispositivo.');
+      if (mounted) {
+        setState(() => _error = 'Bluetooth desativado neste dispositivo.');
+      }
       return;
     }
     final devices = await transport.bondedDevices();
@@ -222,7 +227,9 @@ class _DisplayConnectPageState extends ConsumerState<DisplayConnectPage> {
                   padding: const EdgeInsets.only(top: AppSpacing.md),
                   child: Text(
                     _error!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ),
             ],
@@ -339,6 +346,11 @@ class _DisplayConnectPageState extends ConsumerState<DisplayConnectPage> {
             children: [
               for (final device in _devices)
                 OutlinedButton.icon(
+                  // Dentro de um `Wrap` a largura infinita do tema faria cada
+                  // botão ocupar a linha inteira; aqui usamos a largura natural.
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                  ),
                   icon: const Icon(Icons.bluetooth),
                   label: Text(device.name),
                   onPressed: _busy ? null : () => _connectBluetooth(device),

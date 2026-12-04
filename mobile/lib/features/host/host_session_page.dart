@@ -1,7 +1,5 @@
 import 'package:aid_presenter/app/providers.dart';
 import 'package:aid_presenter/shared/models/presentation_descriptor.dart';
-import 'package:aid_presenter/shared/protocols/transport_contract.dart'
-    as proto;
 import 'package:aid_presenter/infrastructure/platform/local_server_service.dart';
 import 'package:aid_presenter/infrastructure/transport/wifi/wifi_host_session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -27,9 +25,16 @@ class _HostSessionPageState extends ConsumerState<HostSessionPage> {
   void initState() {
     super.initState();
     _session = ref.read(hostSessionProvider);
-    _session.start().catchError((error) {
-      if (mounted) setState(() => _error = error.toString());
-    });
+    _session
+        .start()
+        .then((_) {
+          // O servidor sobe de forma assíncrona; sem este rebuild o QR Code
+          // continuaria escondido atrás de "Iniciando servidor…".
+          if (mounted) setState(() {});
+        })
+        .catchError((error) {
+          if (mounted) setState(() => _error = error.toString());
+        });
   }
 
   Future<void> _startPresentation() async {
@@ -92,12 +97,12 @@ class _HostSessionPageState extends ConsumerState<HostSessionPage> {
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.lg),
-          child: StreamBuilder<proto.ConnectionState>(
-            stream: _session.connectionState,
-            initialData: proto.ConnectionState.idle,
+          child: StreamBuilder<int>(
+            stream: _session.displayCounts,
+            initialData: _session.connectedDisplayCount,
             builder: (context, snapshot) {
-              final connected =
-                  snapshot.data == proto.ConnectionState.connected;
+              final count = snapshot.data ?? 0;
+              final connected = count > 0;
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -106,12 +111,18 @@ class _HostSessionPageState extends ConsumerState<HostSessionPage> {
                       padding: const EdgeInsets.all(AppSpacing.lg),
                       child: Column(
                         children: [
-                          Text(
-                            connected
-                                ? 'Tablet conectado'
-                                : 'Aguardando conexão…',
-                            style: Theme.of(context).textTheme.titleLarge,
-                          ),
+                          Text(switch (count) {
+                            0 => 'Aguardando conexão…',
+                            1 => 'Tablet conectado',
+                            _ => '$count tablets conectados',
+                          }, style: Theme.of(context).textTheme.titleLarge),
+                          if (connected) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            const Text(
+                              'Todos os displays mostram o mesmo slide.',
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
                           const SizedBox(height: AppSpacing.sm),
                           Text(
                             _session.isRunning
@@ -139,6 +150,11 @@ class _HostSessionPageState extends ConsumerState<HostSessionPage> {
                             Text(
                               _session.credentials.code,
                               style: Theme.of(context).textTheme.headlineMedium,
+                            ),
+                            const SizedBox(height: AppSpacing.sm),
+                            const Text(
+                              'Cada tablet pode usar o mesmo QR Code ou código.',
+                              textAlign: TextAlign.center,
                             ),
                             const SizedBox(height: AppSpacing.sm),
                             const Text(

@@ -26,23 +26,31 @@ class WifiHostSession {
   final ProtocolSession _protocol;
   HttpServer? _wsServer;
   HttpServer? _httpServer;
-  WebSocketChannel? _socket;
+  final Map<String, WebSocketChannel> _sockets = {};
   String? _ip;
   int? _port;
   final Map<String, String> _assetPaths = {};
   Timer? _heartbeatTimer;
   PresentationDescriptor? _descriptor;
   int _currentIndex = 0;
+  int _connectedDisplays = 0;
 
   final StreamController<PresentationMessage> _messages =
       StreamController<PresentationMessage>.broadcast();
   final StreamController<ConnectionState> _state =
       StreamController<ConnectionState>.broadcast();
+  final StreamController<int> _displayCounts =
+      StreamController<int>.broadcast();
 
   Stream<PresentationMessage> get messages => _messages.stream;
   Stream<ConnectionState> get connectionState => _state.stream;
+
+  /// Quantidade de DISPLAYs conectados, para a interface do HOST.
+  Stream<int> get displayCounts => _displayCounts.stream;
+  int get connectedDisplayCount => _connectedDisplays;
+
   PairingCredentials get credentials => _protocol.credentials;
-  bool get isConnected => _socket != null;
+  bool get isConnected => _sockets.isNotEmpty;
   bool get isRunning => _wsServer != null;
 
   String get webSocketUrl => 'ws://$_ip:$_port/ws';
@@ -94,40 +102,76 @@ class WifiHostSession {
     });
   }
 
-  /// Reenvia metadados e o último slide após uma reconexão.
-  Future<void> _sendWelcomeIfNeeded() async {
+  /// Reenvia metadados e o último slide apenas ao DISPLAY recém-conectado.
+  Future<void> _sendWelcome(WebSocketChannel channel) async {
     final descriptor = _descriptor;
     if (descriptor == null) return;
-    await send(
+    await _sendTo(
+      channel,
       _message(PresentationEvent.sessionStarted, {'id': descriptor.id}),
     );
-    await send(
+    await _sendTo(
+      channel,
       _message(PresentationEvent.presentationChanged, descriptor.toJson()),
     );
-    await sync(_currentIndex);
+    await _sendTo(
+      channel,
+      _message(PresentationEvent.syncState, {'index': _currentIndex}),
+    );
   }
 
   void _onConnected(WebSocketChannel channel, String? subprotocol) {
-    final current = channel;
-    _socket = current;
-    current.stream.listen(
-      (raw) => _onMessage(raw.toString()),
-      onDone: () {
-        if (identical(_socket, current)) {
-          _socket = null;
-          _state.add(ConnectionState.disconnected);
-        }
-      },
-      onError: (_) => _state.add(ConnectionState.failed),
+    if (_sockets.length >= ProtocolLimits.maxConnectedDisplays) {
+      unawaited(
+        channel.sink.close(
+          WebSocketStatus.policyViolation,
+          'Limite de displays conectados',
+        ),
+      );
+      return;
+    }
+    channel.stream.listen(
+      (raw) => _onMessage(raw.toString(), channel),
+      onDone: () => _onChannelClosed(channel),
+      onError: (_) => _onChannelClosed(channel, failed: true),
     );
   }
 
-  Future<void> _onMessage(String raw) async {
+  void _register(WebSocketChannel channel, String deviceId) {
+    final previous = _sockets[deviceId];
+    if (previous != null && !identical(previous, channel)) {
+      // O mesmo DISPLAY reconectou: encerra o socket antigo.
+      unawaited(
+        previous.sink.close(
+          WebSocketStatus.goingAway,
+          'Nova conexão do mesmo dispositivo',
+        ),
+      );
+    }
+    _sockets[deviceId] = channel;
+    _connectedDisplays = _sockets.length;
+    _displayCounts.add(_connectedDisplays);
+    _state.add(ConnectionState.connected);
+  }
+
+  void _onChannelClosed(WebSocketChannel channel, {bool failed = false}) {
+    _sockets.removeWhere((_, socket) => identical(socket, channel));
+    _connectedDisplays = _sockets.length;
+    _displayCounts.add(_connectedDisplays);
+    if (_connectedDisplays == 0) {
+      _state.add(
+        failed ? ConnectionState.failed : ConnectionState.disconnected,
+      );
+    }
+  }
+
+  Future<void> _onMessage(String raw, WebSocketChannel channel) async {
     try {
       final message = MessageCodec.decode(raw);
       final acceptance = _protocol.accept(message);
       if (acceptance != MessageAcceptance.applied) {
-        await send(
+        await _sendTo(
+          channel,
           _errorMessage(
             acceptance == MessageAcceptance.unauthorized
                 ? ProtocolErrorCode.authFailed
@@ -138,11 +182,11 @@ class WifiHostSession {
       }
       _messages.add(message);
       if (message.type == PresentationEvent.deviceConnected) {
-        _state.add(ConnectionState.connected);
-        await _sendWelcomeIfNeeded();
+        _register(channel, message.deviceId);
+        await _sendWelcome(channel);
       }
     } on ProtocolException catch (error) {
-      await send(_errorMessage(error.code));
+      await _sendTo(channel, _errorMessage(error.code));
     }
   }
 
@@ -182,13 +226,29 @@ class WifiHostSession {
   PresentationMessage _errorMessage(ProtocolErrorCode code) =>
       PresentationMessage.error(sessionId: credentials.sessionId, code: code);
 
-  Future<void> send(PresentationMessage message) async {
-    final socket = _socket;
-    if (socket == null) {
-      _state.add(ConnectionState.failed);
-      return;
+  Future<void> _sendTo(
+    WebSocketChannel channel,
+    PresentationMessage message,
+  ) async {
+    try {
+      channel.sink.add(MessageCodec.encode(message));
+    } on Object {
+      // O socket pode estar fechando; a limpeza ocorre no onDone.
     }
-    socket.sink.add(MessageCodec.encode(message));
+  }
+
+  /// Envia a mensagem para todos os DISPLAYs conectados.
+  Future<void> send(PresentationMessage message) async {
+    final sockets = List<WebSocketChannel>.of(_sockets.values);
+    if (sockets.isEmpty) return;
+    final encoded = MessageCodec.encode(message);
+    for (final socket in sockets) {
+      try {
+        socket.sink.add(encoded);
+      } on Object {
+        // Um DISPLAY com problema não impede os demais de receber.
+      }
+    }
   }
 
   /// Envia metadados e registra os caminhos locais para o endpoint HTTP.
@@ -249,13 +309,17 @@ class WifiHostSession {
     } on Object {
       // Sem plataforma (testes), nada a parar.
     }
-    await _socket?.sink.close();
+    final sockets = List<WebSocketChannel>.of(_sockets.values);
+    _sockets.clear();
+    for (final socket in sockets) {
+      await socket.sink.close();
+    }
     await _wsServer?.close(force: true);
     await _httpServer?.close(force: true);
     await _messages.close();
     await _state.close();
+    await _displayCounts.close();
     _wsServer = null;
     _httpServer = null;
-    _socket = null;
   }
 }

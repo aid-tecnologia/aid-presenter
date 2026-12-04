@@ -1002,7 +1002,7 @@ Já entregues no MVP por aparecerem nas specs das fases iniciais: pré-visualiza
 
 - [x] Anotações do apresentador.
 - [x] Cronômetro avançado (tempo por slide e alertas).
-- [ ] Suporte a múltiplos displays.
+- [x] Suporte a múltiplos displays.
 - [x] Histórico de apresentações.
 - [x] Melhorias de acessibilidade.
 
@@ -1275,6 +1275,36 @@ Já entregues no MVP por aparecerem nas specs das fases iniciais: pré-visualiza
 
 - Correções de semântica, contraste, escala de texto e alvos de toque.
 - Suíte de golden tests e evidências em `docs/evidence/fase-9/9.7/`.
+
+### 9.8 — Múltiplos displays
+
+**Objetivo:** permitir que mais de um tablet exiba a mesma apresentação, sem quebrar o protocolo v1, avaliando a viabilidade antes de prometer o recurso.
+
+#### Funcionalidades
+
+- [x] `WifiHostSession` mantém um socket por `deviceId` e transmite cada `PresentationMessage` a todos os displays.
+- [x] Boas-vindas (`SESSION_STARTED` + `PRESENTATION_CHANGED` + `SYNC_STATE`) enviadas apenas ao socket que acabou de conectar.
+- [x] Reconexão do mesmo `deviceId` fecha o socket anterior e o novo assume o lugar.
+- [x] `deviceId` do DISPLAY passa a ser único (`DISPLAY-<uuid>`) em vez do fixo `DISPLAY`.
+- [x] Sequências de entrada rastreadas por dispositivo, sem que um display invalide a numeração do outro.
+- [x] Limite de 8 displays simultâneos (`ProtocolLimits.maxConnectedDisplays`).
+- [x] HOST mostra “Tablet conectado” / “N tablets conectados” e o aviso de que todos veem o mesmo slide.
+- [x] Bluetooth permanece ponto a ponto e o Relay continua com um DISPLAY por sessão (limitações documentadas em ADR 0008).
+
+#### Testes
+
+- Integração: dois DISPLAYs recebem os mesmos comandos e o mesmo ink; a saída de um não afeta o outro.
+- Unitários: sequências independentes por `deviceId`.
+
+#### Validação
+
+- `flutter analyze` limpo e 92 testes passando.
+- POC no M8 4G como HOST com dois displays (Moto Z3 Play real + sonda Dart no macOS): o HOST exibiu **“2 tablets conectados / Todos os displays mostram o mesmo slide.”** e, ao avançar para o slide 2/4, o palco do Moto e a sonda receberam o mesmo comando (`SLIDE_GOTO {"index":1}`).
+- Durante a validação foi corrigido um bug de layout (botão com largura infinita dentro de `Row`) que deixava a tela de controle em branco; há teste de regressão.
+
+#### Entregáveis
+
+- Suporte a múltiplos displays em Wi-Fi/Hotspot, com ADR 0008 e evidências em `docs/evidence/fase-9/9.8/`.
 
 ### Critério de conclusão
 

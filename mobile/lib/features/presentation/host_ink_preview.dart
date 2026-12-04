@@ -68,6 +68,13 @@ class HostInkPreview extends StatelessWidget {
                   ),
                 ),
                 OutlinedButton.icon(
+                  // O tema define `minimumSize` com largura infinita para os
+                  // botões ocuparem a tela toda. Dentro de um `Row` isso vira
+                  // `BoxConstraints(w=Infinity)` e quebra o layout, então aqui
+                  // a largura volta a ser intrínseca.
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(0, 48),
+                  ),
                   icon: const Icon(Icons.edit),
                   label: const Text('Rabiscar'),
                   onPressed: () => _openFullscreen(context),
@@ -157,7 +164,11 @@ class _FullscreenInkPageState extends State<FullscreenInkPage> {
 }
 
 class _PreviewSlide extends StatelessWidget {
-  const _PreviewSlide({required this.path, required this.page, required this.isPdf});
+  const _PreviewSlide({
+    required this.path,
+    required this.page,
+    required this.isPdf,
+  });
 
   final String path;
   final int page;
