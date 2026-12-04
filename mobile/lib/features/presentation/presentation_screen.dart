@@ -261,11 +261,18 @@ class _PresentationScreenState extends ConsumerState<PresentationScreen> {
         appBar: AppBar(
           backgroundColor: Colors.black54,
           foregroundColor: Colors.white,
-          title: Text(
-            '${engine.index + 1}/${engine.total}  ·  ${engine.presentation.name}',
-            style: const TextStyle(color: Colors.white, fontSize: 18),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
+          title: Semantics(
+            label:
+                'Slide ${engine.index + 1} de ${engine.total}, '
+                '${engine.presentation.name}',
+            excludeSemantics: true,
+            child: Text(
+              '${engine.index + 1}/${engine.total}  ·  '
+              '${engine.presentation.name}',
+              style: const TextStyle(color: Colors.white, fontSize: 18),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
           actions: [
             IconButton(

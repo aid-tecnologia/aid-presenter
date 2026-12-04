@@ -155,6 +155,7 @@ class _LibraryPageState extends ConsumerState<LibraryPage> {
         leading: _selectedIds.isEmpty
             ? const BackButton()
             : IconButton(
+                tooltip: 'Sair da seleção',
                 icon: const Icon(Icons.close),
                 onPressed: () => setState(_selectedIds.clear),
               ),

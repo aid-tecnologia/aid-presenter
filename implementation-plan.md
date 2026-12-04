@@ -1004,7 +1004,7 @@ Já entregues no MVP por aparecerem nas specs das fases iniciais: pré-visualiza
 - [x] Cronômetro avançado (tempo por slide e alertas).
 - [ ] Suporte a múltiplos displays.
 - [x] Histórico de apresentações.
-- [ ] Melhorias de acessibilidade.
+- [x] Melhorias de acessibilidade.
 
 ### 9.3 — Importação de PPTX no app
 
@@ -1243,6 +1243,38 @@ Já entregues no MVP por aparecerem nas specs das fases iniciais: pré-visualiza
 
 - Histórico persistido, listagem, filtros, retomada e limpeza.
 - Evidências em `docs/evidence/fase-9/9.6/`.
+
+### 9.7 — Acessibilidade e golden tests
+
+**Objetivo:** tornar as telas utilizáveis com leitor de tela, texto ampliado e contraste adequado, além de proteger a interface contra regressões visuais.
+
+#### Funcionalidades
+
+- [x] Rótulos semânticos no palco (`Slide X de Y`), na pausa (região viva), nos erros e no cronômetro (tempo falado).
+- [x] Botões só de ícone com rótulos acessíveis em Home, Biblioteca, Histórico, palco e cronômetro.
+- [x] Contraste WCAG AA nos tokens de texto, no verde de sucesso, nos scrims do palco/cronômetro e no contorno de campos.
+- [x] Layout resistente a texto ampliado em 200% (cabeçalhos com `Wrap`, listas e filtros roláveis).
+- [x] Alvo de toque de 48 dp no botão de alertas do cronômetro.
+- [x] Fonte Roboto embarcada registrada sob a família `Inter`.
+- [x] Golden tests de Home, Histórico, palco pausado e cronômetro.
+
+#### Testes
+
+- Unitários: pares de contraste WCAG e `formatSpokenDuration`.
+- Widget: semântica do palco e da pausa, rótulo falado do cronômetro, alvo de 48 dp, Home/Histórico a 200% e guia Android de alvos de toque.
+- Golden: quatro referências em `mobile/test/golden/goldens/`.
+
+#### Validação
+
+- `flutter analyze` limpo e 89 testes passando.
+- No M8 4G (API 29), texto a 1,3× (máximo do sistema) sem cortes; a árvore de acessibilidade foi conferida via `uiautomator`.
+- Cronômetro anunciado como **“Tempo total 8 segundos. Tempo do slide 8 segundos.”** e barra como **“Slide 1 de 1, Nova apresentação”**.
+- TalkBack não está instalado no aparelho de teste; a leitura falada fica pendente de validação manual.
+
+#### Entregáveis
+
+- Correções de semântica, contraste, escala de texto e alvos de toque.
+- Suíte de golden tests e evidências em `docs/evidence/fase-9/9.7/`.
 
 ### Critério de conclusão
 

@@ -50,7 +50,9 @@ class PresentationStage extends StatelessWidget {
           left: 0,
           right: 0,
           child: Container(
-            color: const Color(0x88000000),
+            // Scrim opaco o bastante para manter o contraste do texto mesmo
+            // sobre slides claros.
+            color: const Color(0xCC000000),
             padding: const EdgeInsets.all(AppSpacing.sm),
             child: Row(
               children: [
@@ -75,28 +77,34 @@ class PresentationStage extends StatelessWidget {
                     padding: const EdgeInsets.only(right: AppSpacing.sm),
                     child: Text(
                       status!,
-                      style: const TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
-                      ),
+                      style: const TextStyle(color: Colors.white, fontSize: 12),
                     ),
                   ),
-                Text(
-                  '${index + 1}/$total',
-                  style: const TextStyle(color: Colors.white),
+                Semantics(
+                  label: 'Slide ${index + 1} de $total',
+                  excludeSemantics: true,
+                  child: Text(
+                    '${index + 1}/$total',
+                    style: const TextStyle(color: Colors.white),
+                  ),
                 ),
               ],
             ),
           ),
         ),
         if (paused)
-          const Center(
-            child: Card(
-              child: Padding(
-                padding: EdgeInsets.all(AppSpacing.xl),
-                child: Text(
-                  'Apresentação pausada',
-                  style: TextStyle(fontSize: 22),
+          Semantics(
+            liveRegion: true,
+            label: 'Apresentação pausada',
+            excludeSemantics: true,
+            child: const Center(
+              child: Card(
+                child: Padding(
+                  padding: EdgeInsets.all(AppSpacing.xl),
+                  child: Text(
+                    'Apresentação pausada',
+                    style: TextStyle(fontSize: 22),
+                  ),
                 ),
               ),
             ),
@@ -106,10 +114,15 @@ class PresentationStage extends StatelessWidget {
             left: AppSpacing.lg,
             right: AppSpacing.lg,
             bottom: AppSpacing.lg,
-            child: Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
-                child: Text(error!),
+            child: Semantics(
+              liveRegion: true,
+              label: 'Erro: $error',
+              excludeSemantics: true,
+              child: Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(AppSpacing.md),
+                  child: Text(error!),
+                ),
               ),
             ),
           ),
@@ -141,7 +154,9 @@ class _Slide extends StatelessWidget {
       );
     }
     if (!isPdf) {
-      return FittedBox(child: Image.file(asset));
+      return FittedBox(
+        child: Image.file(asset, semanticLabel: 'Slide ${page + 1}'),
+      );
     }
     return FutureBuilder<Uint8List>(
       future: PdfPageRenderer.render(asset.path, page),
@@ -149,7 +164,12 @@ class _Slide extends StatelessWidget {
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());
         }
-        return FittedBox(child: Image.memory(snapshot.data!));
+        return FittedBox(
+          child: Image.memory(
+            snapshot.data!,
+            semanticLabel: 'Slide ${page + 1}',
+          ),
+        );
       },
     );
   }

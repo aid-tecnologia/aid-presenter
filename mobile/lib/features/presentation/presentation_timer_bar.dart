@@ -150,8 +150,14 @@ class _PresentationTimerBarState extends ConsumerState<PresentationTimerBar> {
 
   @override
   Widget build(BuildContext context) {
+    final spoken = StringBuffer(
+      'Tempo total ${formatSpokenDuration(_timer.total)}. '
+      'Tempo do slide ${formatSpokenDuration(_timer.slideTime)}.',
+    );
+    if (!_timer.running) spoken.write(' Pausado.');
+
     return Material(
-      color: Colors.black.withValues(alpha: 0.68),
+      color: Colors.black.withValues(alpha: 0.88),
       borderRadius: BorderRadius.circular(14),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
@@ -160,47 +166,68 @@ class _PresentationTimerBarState extends ConsumerState<PresentationTimerBar> {
           AppSpacing.xs,
           AppSpacing.xs,
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
           children: [
-            const Icon(Icons.timer_outlined, color: Colors.white70, size: 18),
-            const SizedBox(width: AppSpacing.xs),
-            Text(
-              formatTimerDuration(_timer.total),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                fontFeatures: [FontFeature.tabularFigures()],
+            Semantics(
+              container: true,
+              label: spoken.toString(),
+              child: ExcludeSemantics(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.timer_outlined,
+                      color: Colors.white,
+                      size: 18,
+                    ),
+                    const SizedBox(width: AppSpacing.xs),
+                    Text(
+                      formatTimerDuration(_timer.total),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Text(
+                      'Slide ${formatTimerDuration(_timer.slideTime)}',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 12,
+                        fontFeatures: [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    if (!_timer.running) ...[
+                      const SizedBox(width: AppSpacing.sm),
+                      const Text(
+                        'Pausado',
+                        style: TextStyle(
+                          color: Colors.orangeAccent,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ),
-            const SizedBox(width: AppSpacing.md),
-            Text(
-              'Slide ${formatTimerDuration(_timer.slideTime)}',
-              style: const TextStyle(
-                color: Colors.white70,
-                fontSize: 12,
-                fontFeatures: [FontFeature.tabularFigures()],
-              ),
-            ),
-            if (!_timer.running) ...[
-              const SizedBox(width: AppSpacing.sm),
-              const Text(
-                'Pausado',
-                style: TextStyle(color: Colors.orangeAccent, fontSize: 12),
-              ),
-            ],
             IconButton(
               tooltip: 'Alertas de tempo',
-              visualDensity: VisualDensity.compact,
+              constraints: const BoxConstraints(
+                minWidth: 48,
+                minHeight: 48,
+              ),
               icon: Icon(
-                _preferences.hasAlerts
-                    ? Icons.alarm_on
-                    : Icons.alarm_add,
+                _preferences.hasAlerts ? Icons.alarm_on : Icons.alarm_add,
                 color: _preferences.hasAlerts
                     ? Colors.orangeAccent
-                    : Colors.white70,
-                size: 18,
+                    : Colors.white,
+                size: 20,
               ),
               onPressed: _openAlertSettings,
             ),
