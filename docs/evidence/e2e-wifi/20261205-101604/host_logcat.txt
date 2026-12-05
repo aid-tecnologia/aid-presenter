@@ -1,0 +1,173 @@
+# serial=0047002629 pid=14926
+--------- beginning of main
+12-05 10:16:05.670 14926 14926 I a.aid_presente: Late-enabling -Xcheck:jni
+12-05 10:16:07.346 14926 14926 W a.aid_presente: Accessing hidden field Landroid/os/Trace;->TRACE_TAG_APP:J (light greylist, reflection)
+12-05 10:16:07.346 14926 14926 W a.aid_presente: Accessing hidden method Landroid/os/Trace;->isTagEnabled(J)Z (light greylist, reflection)
+12-05 10:16:07.477 14926 14963 I ResourceExtractor: Found extracted resources res_timestamp-1-1796472792015
+12-05 10:16:07.479 14926 14962 D FlutterJNI: Beginning load of flutter...
+12-05 10:16:07.498 14926 14962 D FlutterJNI: flutter (null) was loaded normally!
+12-05 10:16:07.502 14926 14964 D skia    : [SkFontMgr Android Parser] '/product/etc/fonts_customization.xml' could not be opened
+12-05 10:16:07.514 14926 14926 W IntentUtils: Intent verification failed: The intent Intent { flg=0x10000000 cmp=com.aidtecnologia.aid_presenter/.MainActivity } (with extras: []) sent to com.aidtecnologia.aid_presenter/.MainActivity was not sent by this app. This intent will be IGNORED in release builds to prevent security vulnerabilities. If this launch was internal, see https://docs.flutter.dev/release/breaking-changes/stricter-android-entrypoint-intent-verification for migration options.
+12-05 10:16:07.570 14926 14926 W a.aid_presenter: type=1400 audit(0.0:199483): avc: denied { read } for uid=10173 name="max_map_count" dev="proc" ino=2151200 scontext=u:r:untrusted_app:s0:c173,c256,c512,c768 tcontext=u:object_r:proc_max_map_count:s0 tclass=file permissive=0
+12-05 10:16:07.571 14926 14926 W a.aid_presente: Accessing hidden method Landroid/view/SurfaceControl$Transaction;-><init>()V (light greylist, linking)
+12-05 10:16:07.571 14926 14926 W a.aid_presente: Accessing hidden method Landroid/view/SurfaceControl$Transaction;->merge(Landroid/view/SurfaceControl$Transaction;)Landroid/view/SurfaceControl$Transaction; (dark greylist, linking)
+12-05 10:16:07.571 14926 14926 W a.aid_presente: Accessing hidden method Landroid/view/SurfaceControl$Transaction;->merge(Landroid/view/SurfaceControl$Transaction;)Landroid/view/SurfaceControl$Transaction; (dark greylist, linking)
+12-05 10:16:07.587 14926 14926 I flutter : [IMPORTANT:flutter/shell/common/shell.cc(521)] [Action Required]: Impeller opt-out deprecated.
+12-05 10:16:07.587 14926 14926 I flutter :     The application opted out of Impeller by either using the
+12-05 10:16:07.587 14926 14926 I flutter :     `--no-enable-impeller` flag or the
+12-05 10:16:07.587 14926 14926 I flutter :     `io.flutter.embedding.android.EnableImpeller` `AndroidManifest.xml` entry.
+12-05 10:16:07.587 14926 14926 I flutter :     These options are going to go away in an upcoming Flutter release. Remove
+12-05 10:16:07.587 14926 14926 I flutter :     the explicit opt-out. If you need to opt-out, please report a bug describing
+12-05 10:16:07.587 14926 14926 I flutter :     the issue.
+12-05 10:16:07.587 14926 14926 I flutter :
+12-05 10:16:07.587 14926 14926 I flutter :     https://github.com/flutter/flutter/issues/new?template=02_bug.yml
+12-05 10:16:07.587 14926 14926 I flutter :
+12-05 10:16:07.587 14926 14926 I Adreno  : QUALCOMM build                   : abfdb92, Ie6437b85aa
+12-05 10:16:07.587 14926 14926 I Adreno  : Build Date                       : 12/03/18
+12-05 10:16:07.587 14926 14926 I Adreno  : OpenGL ES Shader Compiler Version: EV031.25.03.02
+12-05 10:16:07.587 14926 14926 I Adreno  : Local Branch                     :
+12-05 10:16:07.587 14926 14926 I Adreno  : Remote Branch                    :
+12-05 10:16:07.587 14926 14926 I Adreno  : Remote Branch                    :
+12-05 10:16:07.587 14926 14926 I Adreno  : Reconstruct Branch               :
+12-05 10:16:07.587 14926 14926 I Adreno  : Build Config                     : S L 6.0.7 AArch64
+12-05 10:16:07.591 14926 14926 I Adreno  : PFP: 0x005ff112, ME: 0x005ff066
+12-05 10:16:07.596 14926 14926 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasWideColorDisplay retrieved: 0
+12-05 10:16:07.596 14926 14926 I ConfigStore: android::hardware::configstore::V1_0::ISurfaceFlingerConfigs::hasHDRDisplay retrieved: 0
+12-05 10:16:07.627 14926 14926 W a.aid_presente: Accessing hidden field Landroid/view/WindowInsets;->CONSUMED:Landroid/view/WindowInsets; (light greylist, reflection)
+12-05 10:16:08.026 14926 14971 I flutter : The Dart VM service is listening on http://127.0.0.1:42103/ZBoPXHgdDy8=/
+12-05 10:16:09.297 14926 14926 W a.aid_presente: Accessing hidden method Landroid/content/ContextWrapper;->getDisplay()Landroid/view/Display; (light greylist, linking)
+12-05 10:16:09.464 14926 14926 D OpenGLRenderer: Skia GL Pipeline
+12-05 10:16:09.553 14926 14926 W a.aid_presente: Accessing hidden method Landroid/view/accessibility/AccessibilityNodeInfo;->getSourceNodeId()J (light greylist, reflection)
+12-05 10:16:09.553 14926 14926 W a.aid_presente: Accessing hidden method Landroid/view/accessibility/AccessibilityRecord;->getSourceNodeId()J (light greylist, reflection)
+12-05 10:16:09.553 14926 14926 W a.aid_presente: Accessing hidden field Landroid/view/accessibility/AccessibilityNodeInfo;->mChildNodeIds:Landroid/util/LongArray; (light greylist, reflection)
+12-05 10:16:09.553 14926 14926 W a.aid_presente: Accessing hidden method Landroid/util/LongArray;->get(I)J (light greylist, reflection)
+12-05 10:16:09.562 14926 14926 D AccessibilityBridge: Setting not found: accessibility_display_inversion_enabled, using default: 0
+12-05 10:16:09.594 14926 14926 D FlutterRenderer: Width is zero. 0,0
+12-05 10:16:09.803 14926 14926 W a.aid_presente: Accessing hidden method Landroid/os/Trace;->asyncTraceBegin(JLjava/lang/String;I)V (light greylist, reflection)
+12-05 10:16:15.804 14926 14926 I Choreographer: Skipped 506 frames!  The application may be doing too much work on its main thread.
+12-05 10:16:15.882 14926 14926 I a.aid_presente: Rejecting re-init on previously-failed class java.lang.Class<androidx.window.layout.adapter.sidecar.DistinctElementSidecarCallback>: java.lang.NoClassDefFoundError: Failed resolution of: Landroidx/window/sidecar/SidecarInterface$SidecarCallback;
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at androidx.window.layout.adapter.sidecar.ExtensionInterfaceCompat androidx.window.layout.adapter.sidecar.SidecarWindowBackend$Companion.initAndVerifyExtension(android.content.Context) (SidecarWindowBackend.kt:207)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at androidx.window.layout.adapter.sidecar.SidecarWindowBackend androidx.window.layout.adapter.sidecar.SidecarWindowBackend$Companion.getInstance(android.content.Context) (SidecarWindowBackend.kt:191)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at androidx.window.layout.WindowInfoTracker androidx.window.layout.WindowInfoTracker$Companion.getOrCreate(android.content.Context) (WindowInfoTracker.kt:135)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at io.flutter.embedding.android.WindowInfoRepositoryCallbackAdapterWrapper io.flutter.embedding.android.FlutterView.createWindowInfoRepo() (FlutterView.java:547)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void io.flutter.embedding.android.FlutterView.onAttachedToWindow() (FlutterView.java:568)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.View.dispatchAttachedToWindow(android.view.View$AttachInfo, int) (View.java:18355)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.ViewGroup.dispatchAttachedToWindow(android.view.View$AttachInfo, int) (ViewGroup.java:3399)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.ViewGroup.dispatchAttachedToWindow(android.view.View$AttachInfo, int) (ViewGroup.java:3406)
+12-05 10:16:15.882 14926 14926 I chatty  : uid=10173(com.aidtecnologia.aid_presenter) identical 4 lines
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.ViewGroup.dispatchAttachedToWindow(android.view.View$AttachInfo, int) (ViewGroup.java:3406)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.ViewRootImpl.performTraversals() (ViewRootImpl.java:1796)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.ViewRootImpl.doTraversal() (ViewRootImpl.java:1494)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.ViewRootImpl$TraversalRunnable.run() (ViewRootImpl.java:7288)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.Choreographer$CallbackRecord.run(long) (Choreographer.java:949)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.Choreographer.doCallbacks(int, long) (Choreographer.java:761)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.Choreographer.doFrame(long, int) (Choreographer.java:696)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.Choreographer$FrameDisplayEventReceiver.run() (Choreographer.java:935)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.os.Looper.loop() (Looper.java:193)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:6923)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:493)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:870)
+12-05 10:16:15.882 14926 14926 I a.aid_presente: Caused by: java.lang.ClassNotFoundException: Didn't find class "androidx.window.sidecar.SidecarInterface$SidecarCallback" on path: DexPathList[[zip file "/data/app/com.aidtecnologia.aid_presenter-2JVXZVaEjMRQTc6CBoqYOg==/base.apk"],nativeLibraryDirectories=[/data/app/com.aidtecnologia.aid_presenter-2JVXZVaEjMRQTc6CBoqYOg==/lib/arm64, /data/app/com.aidtecnologia.aid_presenter-2JVXZVaEjMRQTc6CBoqYOg==/base.apk!/lib/arm64-v8a, /system/lib64, /vendor/lib64]]
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at java.lang.Class dalvik.system.BaseDexClassLoader.findClass(java.lang.String) (BaseDexClassLoader.java:134)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String, boolean) (ClassLoader.java:379)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) (ClassLoader.java:312)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at androidx.window.layout.adapter.sidecar.ExtensionInterfaceCompat androidx.window.layout.adapter.sidecar.SidecarWindowBackend$Companion.initAndVerifyExtension(android.content.Context) (SidecarWindowBackend.kt:207)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at androidx.window.layout.adapter.sidecar.SidecarWindowBackend androidx.window.layout.adapter.sidecar.SidecarWindowBackend$Companion.getInstance(android.content.Context) (SidecarWindowBackend.kt:191)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at androidx.window.layout.WindowInfoTracker androidx.window.layout.WindowInfoTracker$Companion.getOrCreate(android.content.Context) (WindowInfoTracker.kt:135)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at io.flutter.embedding.android.WindowInfoRepositoryCallbackAdapterWrapper io.flutter.embedding.android.FlutterView.createWindowInfoRepo() (FlutterView.java:547)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void io.flutter.embedding.android.FlutterView.onAttachedToWindow() (FlutterView.java:568)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.View.dispatchAttachedToWindow(android.view.View$AttachInfo, int) (View.java:18355)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.ViewGroup.dispatchAttachedToWindow(android.view.View$AttachInfo, int) (ViewGroup.java:3399)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.ViewGroup.dispatchAttachedToWindow(android.view.View$AttachInfo, int) (ViewGroup.java:3406)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.ViewGroup.dispatchAttachedToWindow(android.view.View$AttachInfo, int) (ViewGroup.java:3406)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.ViewRootImpl.performTraversals() (ViewRootImpl.java:1796)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.ViewRootImpl.doTraversal() (ViewRootImpl.java:1494)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.ViewRootImpl$TraversalRunnable.run() (ViewRootImpl.java:7288)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.Choreographer$CallbackRecord.run(long) (Choreographer.java:949)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.Choreographer.doCallbacks(int, long) (Choreographer.java:761)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.Choreographer.doFrame(long, int) (Choreographer.java:696)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.view.Choreographer$FrameDisplayEventReceiver.run() (Choreographer.java:935)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.os.Looper.loop() (Looper.java:193)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:6923)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:493)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:870)
+12-05 10:16:15.882 14926 14926 I a.aid_presente:
+12-05 10:16:15.883 14926 14926 I a.aid_presente: Rejecting re-init on previously-failed class java.lang.Class<androidx.window.layout.adapter.sidecar.DistinctElementSidecarCallback>: java.lang.NoClassDefFoundError: Failed resolution of: Landroidx/window/sidecar/SidecarInterface$SidecarCallback;
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at androidx.window.layout.adapter.sidecar.ExtensionInterfaceCompat androidx.window.layout.adapter.sidecar.SidecarWindowBackend$Companion.initAndVerifyExtension(android.content.Context) (SidecarWindowBackend.kt:207)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at androidx.window.layout.adapter.sidecar.SidecarWindowBackend androidx.window.layout.adapter.sidecar.SidecarWindowBackend$Companion.getInstance(android.content.Context) (SidecarWindowBackend.kt:191)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at androidx.window.layout.WindowInfoTracker androidx.window.layout.WindowInfoTracker$Companion.getOrCreate(android.content.Context) (WindowInfoTracker.kt:135)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at io.flutter.embedding.android.WindowInfoRepositoryCallbackAdapterWrapper io.flutter.embedding.android.FlutterView.createWindowInfoRepo() (FlutterView.java:547)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void io.flutter.embedding.android.FlutterView.onAttachedToWindow() (FlutterView.java:568)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.View.dispatchAttachedToWindow(android.view.View$AttachInfo, int) (View.java:18355)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.ViewGroup.dispatchAttachedToWindow(android.view.View$AttachInfo, int) (ViewGroup.java:3399)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.ViewGroup.dispatchAttachedToWindow(android.view.View$AttachInfo, int) (ViewGroup.java:3406)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.ViewGroup.dispatchAttachedToWindow(android.view.View$AttachInfo, int) (ViewGroup.java:3406)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.ViewRootImpl.performTraversals() (ViewRootImpl.java:1796)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.ViewRootImpl.doTraversal() (ViewRootImpl.java:1494)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.ViewRootImpl$TraversalRunnable.run() (ViewRootImpl.java:7288)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.Choreographer$CallbackRecord.run(long) (Choreographer.java:949)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.Choreographer.doCallbacks(int, long) (Choreographer.java:761)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.Choreographer.doFrame(long, int) (Choreographer.java:696)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.Choreographer$FrameDisplayEventReceiver.run() (Choreographer.java:935)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.os.Looper.loop() (Looper.java:193)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:6923)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:493)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:870)
+12-05 10:16:15.883 14926 14926 I a.aid_presente: Caused by: java.lang.ClassNotFoundException: Didn't find class "androidx.window.sidecar.SidecarInterface$SidecarCallback" on path: DexPathList[[zip file "/data/app/com.aidtecnologia.aid_presenter-2JVXZVaEjMRQTc6CBoqYOg==/base.apk"],nativeLibraryDirectories=[/data/app/com.aidtecnologia.aid_presenter-2JVXZVaEjMRQTc6CBoqYOg==/lib/arm64, /data/app/com.aidtecnologia.aid_presenter-2JVXZVaEjMRQTc6CBoqYOg==/base.apk!/lib/arm64-v8a, /system/lib64, /vendor/lib64]]
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at java.lang.Class dalvik.system.BaseDexClassLoader.findClass(java.lang.String) (BaseDexClassLoader.java:134)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String, boolean) (ClassLoader.java:379)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at java.lang.Class java.lang.ClassLoader.loadClass(java.lang.String) (ClassLoader.java:312)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at androidx.window.layout.adapter.sidecar.ExtensionInterfaceCompat androidx.window.layout.adapter.sidecar.SidecarWindowBackend$Companion.initAndVerifyExtension(android.content.Context) (SidecarWindowBackend.kt:207)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at androidx.window.layout.adapter.sidecar.SidecarWindowBackend androidx.window.layout.adapter.sidecar.SidecarWindowBackend$Companion.getInstance(android.content.Context) (SidecarWindowBackend.kt:191)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at androidx.window.layout.WindowInfoTracker androidx.window.layout.WindowInfoTracker$Companion.getOrCreate(android.content.Context) (WindowInfoTracker.kt:135)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at io.flutter.embedding.android.WindowInfoRepositoryCallbackAdapterWrapper io.flutter.embedding.android.FlutterView.createWindowInfoRepo() (FlutterView.java:547)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void io.flutter.embedding.android.FlutterView.onAttachedToWindow() (FlutterView.java:568)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.View.dispatchAttachedToWindow(android.view.View$AttachInfo, int) (View.java:18355)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.ViewGroup.dispatchAttachedToWindow(android.view.View$AttachInfo, int) (ViewGroup.java:3399)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.ViewGroup.dispatchAttachedToWindow(android.view.View$AttachInfo, int) (ViewGroup.java:3406)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.ViewGroup.dispatchAttachedToWindow(android.view.View$AttachInfo, int) (ViewGroup.java:3406)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.ViewRootImpl.performTraversals() (ViewRootImpl.java:1796)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.ViewRootImpl.doTraversal() (ViewRootImpl.java:1494)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.ViewRootImpl$TraversalRunnable.run() (ViewRootImpl.java:7288)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.Choreographer$CallbackRecord.run(long) (Choreographer.java:949)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.Choreographer.doCallbacks(int, long) (Choreographer.java:761)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.Choreographer.doFrame(long, int) (Choreographer.java:696)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.view.Choreographer$FrameDisplayEventReceiver.run() (Choreographer.java:935)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.os.Handler.handleCallback(android.os.Message) (Handler.java:873)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.os.Handler.dispatchMessage(android.os.Message) (Handler.java:99)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.os.Looper.loop() (Looper.java:193)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void android.app.ActivityThread.main(java.lang.String[]) (ActivityThread.java:6923)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at java.lang.Object java.lang.reflect.Method.invoke(java.lang.Object, java.lang.Object[]) (Method.java:-2)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run() (RuntimeInit.java:493)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:   at void com.android.internal.os.ZygoteInit.main(java.lang.String[]) (ZygoteInit.java:870)
+12-05 10:16:15.883 14926 14926 I a.aid_presente:
+12-05 10:16:15.902 14926 14926 W a.aid_presente: Accessing hidden method Landroid/content/Context;->getOpPackageName()Ljava/lang/String; (light greylist, linking)
+12-05 10:16:15.955 14926 14926 D FlutterRenderer: Width is zero. 0,0
+12-05 10:16:15.970 14926 14993 I OpenGLRenderer: Initialized EGL, version 1.4
+12-05 10:16:15.970 14926 14993 D OpenGLRenderer: Swap behavior 2
+12-05 10:16:15.973 14926 14926 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 10:16:16.816 14926 14926 W a.aid_presente: Accessing hidden method Landroid/os/Trace;->asyncTraceEnd(JLjava/lang/String;I)V (light greylist, reflection)
+12-05 10:16:16.986 14926 14926 W a.aid_presente: Accessing hidden method Landroid/os/Trace;->traceCounter(JLjava/lang/String;I)V (light greylist, reflection)
+12-05 10:16:17.037 14926 15034 W a.aid_presente: Accessing hidden method Landroid/graphics/FontFamily;-><init>()V (light greylist, reflection)
+12-05 10:16:17.038 14926 15034 W a.aid_presente: Accessing hidden method Landroid/graphics/FontFamily;->addFontFromAssetManager(Landroid/content/res/AssetManager;Ljava/lang/String;IZIII[Landroid/graphics/fonts/FontVariationAxis;)Z (light greylist, reflection)
+12-05 10:16:17.038 14926 15034 W a.aid_presente: Accessing hidden method Landroid/graphics/FontFamily;->addFontFromBuffer(Ljava/nio/ByteBuffer;I[Landroid/graphics/fonts/FontVariationAxis;II)Z (light greylist, reflection)
+12-05 10:16:17.038 14926 15034 W a.aid_presente: Accessing hidden method Landroid/graphics/FontFamily;->freeze()Z (light greylist, reflection)
+12-05 10:16:17.038 14926 15034 W a.aid_presente: Accessing hidden method Landroid/graphics/FontFamily;->abortCreation()V (light greylist, reflection)
+12-05 10:16:17.038 14926 15034 W a.aid_presente: Accessing hidden method Landroid/graphics/Typeface;->createFromFamiliesWithDefault([Landroid/graphics/FontFamily;Ljava/lang/String;II)Landroid/graphics/Typeface; (light greylist, reflection)
+12-05 10:16:17.725 14926 14926 I Choreographer: Skipped 105 frames!  The application may be doing too much work on its main thread.
+12-05 10:16:17.737 14926 14926 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 10:16:17.771 14926 14993 I OpenGLRenderer: Davey! duration=1805ms; Flags=1, IntendedVsync=60725946870443, Vsync=60727696870373, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=60727707126580, AnimationStart=60727707215017, PerformTraversalsStart=60727707221007, DrawStart=60727723408300, SyncQueued=60727726065904, SyncStart=60727726217050, IssueDrawCommandsStart=60727726486894, SwapBuffers=60727749844396, FrameCompleted=60727752449136, DequeueBufferDuration=4664000, QueueBufferDuration=841000,
+12-05 10:16:18.069 14926 14926 D FlutterJNI: Sending viewport metrics to the engine.
+12-05 10:16:21.499 14926 15050 D ProfileInstaller: Installing profile for com.aidtecnologia.aid_presenter
+12-05 10:16:58.062 14926 14926 I Choreographer: Skipped 33 frames!  The application may be doing too much work on its main thread.
+12-05 10:17:12.224 14926 15290 W a.aid_presente: Unknown chunk type '200'.
+12-05 10:18:34.224 14926 15455 W linker  : Warning: "/data/app/com.aidtecnologia.aid_presenter-2JVXZVaEjMRQTc6CBoqYOg==/base.apk!/lib/arm64-v8a/libpdfium.so" unused DT entry: unknown processor-specific (type 0x70000001 arg 0x0) (ignoring)

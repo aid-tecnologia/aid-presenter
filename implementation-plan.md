@@ -556,7 +556,7 @@ Um celular deverá controlar um tablet conectado à mesma rede Wi-Fi, com navega
 ### Validação
 
 - [x] Demonstração completa: QR Code/dados de pareamento → conexão → metadados → download → slide 3/3 (imagem) → navegação remota para 2/3 (PDF página 2) → pausa.
-- [x] Retomada e encerramento remotos validados em dispositivo (e2e Wi‑Fi 2026-12-04: pausa/retomada e encerramento).
+- [x] Retomada e encerramento remotos validados em dispositivo (e2e Wi‑Fi 2026-12-04 e revalidação completa em 2026-12-05, incluindo Configurações e prefetch).
 - [x] Eventos de progresso implementados (barra no HOST e `TRANSFER_PROGRESS`), cobertos por teste de integração (`wifi_host_display_test`).
 - [x] Não se aplica: os três transportes foram entregues e não exibem mais “em breve”.
 

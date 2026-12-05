@@ -1,0 +1,19 @@
+# serial=080221190336793 pid=15667
+--------- beginning of main
+12-05 10:16:46.294 15667 15667 I Choreographer: Skipped 272 frames!  The application may be doing too much work on its main thread.
+12-05 10:16:46.365 15667 15707 I OpenGLRenderer: Davey! duration=4596ms; Flags=1, IntendedVsync=75281254156459, Vsync=75285787489883, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=75285791594679, AnimationStart=75285791833372, PerformTraversalsStart=75285791852756, DrawStart=75285825788683, SyncQueued=75285831875068, SyncStart=75285841871915, IssueDrawCommandsStart=75285842471300, SwapBuffers=75285858248455, FrameCompleted=75285860767302, DequeueBufferDuration=0, QueueBufferDuration=1372000,
+12-05 10:16:47.374 15667 15667 I Choreographer: Skipped 55 frames!  The application may be doing too much work on its main thread.
+12-05 10:16:47.408 15667 15707 I OpenGLRenderer: Davey! duration=952ms; Flags=1, IntendedVsync=75285945783453, Vsync=75286862450138, OldestInputEvent=9223372036854775807, NewestInputEvent=0, HandleInputStart=75286871369326, AnimationStart=75286871497095, PerformTraversalsStart=75286871513249, DrawStart=75286888408635, SyncQueued=75286890654559, SyncStart=75286891427097, IssueDrawCommandsStart=75286891549636, SwapBuffers=75286895510328, FrameCompleted=75286898776175, DequeueBufferDuration=2072000, QueueBufferDuration=1993000,
+12-05 10:17:25.845 15667 15667 I Choreographer: Skipped 54 frames!  The application may be doing too much work on its main thread.
+12-05 10:17:45.743 15667 15667 I Choreographer: Skipped 159 frames!  The application may be doing too much work on its main thread.
+12-05 10:17:55.917 15667 15667 I Choreographer: Skipped 39 frames!  The application may be doing too much work on its main thread.
+12-05 10:17:55.945 15667 15667 I AssistStructure: Flattened final assist data: 584 bytes, containing 1 windows, 3 views
+12-05 10:18:02.822 15667 15667 W a.aid_presente: Accessing hidden method Landroid/view/View;->getViewRootImpl()Landroid/view/ViewRootImpl; (greylist, reflection, allowed)
+12-05 10:18:02.823 15667 15667 W a.aid_presente: Accessing hidden field Landroid/view/View$AttachInfo;->mVisibleInsets:Landroid/graphics/Rect; (greylist, reflection, allowed)
+12-05 10:18:02.823 15667 15667 W a.aid_presente: Accessing hidden field Landroid/view/ViewRootImpl;->mAttachInfo:Landroid/view/View$AttachInfo; (greylist, reflection, allowed)
+12-05 10:18:03.193 15667 15667 I AssistStructure: Flattened final assist data: 484 bytes, containing 1 windows, 3 views
+12-05 10:18:07.818 15667 15667 W IInputConnectionWrapper: sendKeyEvent on inactive InputConnection
+12-05 10:18:07.829 15667 15667 I AssistStructure: Flattened final assist data: 484 bytes, containing 1 windows, 3 views
+12-05 10:18:13.191 15667 15667 I AssistStructure: Flattened final assist data: 484 bytes, containing 1 windows, 3 views
+12-05 10:18:21.900 15667 15667 I Choreographer: Skipped 38 frames!  The application may be doing too much work on its main thread.
+12-05 10:18:23.557 15667 15667 I Choreographer: Skipped 35 frames!  The application may be doing too much work on its main thread.

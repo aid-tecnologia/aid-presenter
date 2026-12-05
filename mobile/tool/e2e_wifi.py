@@ -265,17 +265,6 @@ class Device:
         self.tap(node)
         return node
 
-    def type_into(self, node: Node, value: str) -> None:
-        self.tap(node)
-        time.sleep(0.3)
-        # Os valores usados aqui (URL, sessão, token, código) não têm espaços
-        # nem aspas, então `input text` funciona direto.
-        self.shell("input", "text", value)
-        # Esconde o teclado; sem isso o layout rola e os campos seguintes mudam
-        # de posição. BACK com o IME aberto apenas fecha o teclado.
-        self.shell("input", "keyevent", "KEYCODE_BACK")
-        time.sleep(0.4)
-
     def screenshot(self, path: str) -> None:
         os.makedirs(os.path.dirname(path), exist_ok=True)
         data = self.exec_out("screencap", "-p", timeout=30)
@@ -470,8 +459,9 @@ def connect_display(display: Device, pairing: dict) -> None:
     )
 
     # 5 EditTexts: [QR colado], [URL], [sessão], [token], [código].
-    # Lê as posições antes de abrir o teclado; o BACK restaura o layout a cada
-    # preenchimento, então as coordenadas continuam válidas.
+    # Após tocar na URL, TAB percorre os próximos campos sem depender das
+    # coordenadas enquanto o IME redimensiona/rola o layout. Não usamos BACK:
+    # se o teclado já tiver fechado, ele tiraria o DISPLAY desta tela.
     nodes = display.dump()
     edits = sorted(find_all(nodes, cls="EditText"), key=by_y)
     if len(edits) < 5:
@@ -482,13 +472,20 @@ def connect_display(display: Device, pairing: dict) -> None:
     fields = edits[1:5]
     values = [pairing["url"], pairing["sessionId"], pairing["token"], pairing.get("code", "")]
 
-    for node, value in zip(fields, values):
-        display.type_into(node, value)
+    display.tap(fields[0])
+    time.sleep(0.3)
+    for index, value in enumerate(values):
+        display.shell("input", "text", value)
+        if index < len(values) - 1:
+            display.shell("input", "keyevent", "KEYCODE_TAB")
+            time.sleep(0.4)
 
     # Confere o conteúdo dos campos antes de conectar.
     nodes = display.dump()
     edits = sorted(find_all(nodes, cls="EditText"), key=by_y)
-    filled = [node.text for node in edits[1:5]]
+    # Com o IME aberto, o campo do QR pode sair da árvore visível. Os quatro
+    # campos manuais continuam sendo os últimos na ordem visual.
+    filled = [node.text for node in edits[-4:]]
     for label, expected, actual in zip(
         ("URL", "sessão", "token", "código"), values, filled
     ):

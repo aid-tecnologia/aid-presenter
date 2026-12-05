@@ -67,6 +67,27 @@ python3 mobile/tool/e2e_wifi.py --build --install
 As evidências de cada execução (screenshots + logcat) vão para
 `mobile/build/e2e_wifi/<timestamp>/`, fora do controle de versão.
 
+## Revalidação — 2026-12-05
+
+O APK debug com a tela de Configurações (spec 08) e o prefetch do próximo slide
+foi compilado e instalado nos dois aparelhos. A execução `20261205-101604`
+passou de ponta a ponta:
+
+- HOST e DISPLAY conectados por Wi-Fi local e apresentação sincronizada em
+  **Slide 2 de 3**;
+- **Próximo → Slide 3 de 3** e **Anterior → Slide 2 de 3** confirmados;
+- pausa, retomada e encerramento confirmados no DISPLAY;
+- nenhum `E/flutter` ou `FATAL EXCEPTION` nos logs coletados pelo script.
+
+Screenshots e logcats dessa execução estão versionados em
+`20261205-101604/`. O preenchimento manual foi tornado mais estável: o script
+usa TAB para percorrer os campos com o teclado aberto, sem BACK (que podia sair
+da tela quando o IME já estava fechado), e valida os quatro campos visíveis.
+
+Uma repetição posterior não iniciou porque o shell/screencap do Moto Z3 ficou
+inacessível via USB e o serial desapareceu após `adb reconnect`; não houve
+falha funcional observada no app nessa tentativa.
+
 ## Observações / limites do teste
 
 - O título `qrPayload`/token não foi versionado por ser credencial efêmera de sessão.
