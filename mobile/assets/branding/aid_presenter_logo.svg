@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title description">
+  <title id="title">AID Presenter</title>
+  <desc id="description">Smartphone controlando uma apresentação em uma tela, conectados sem fio.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="170%">
+      <feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0F172A" flood-opacity="0.23"/>
+    </filter>
+  </defs>
+
+  <rect width="1024" height="1024" fill="url(#background)"/>
+  <circle cx="920" cy="40" r="270" fill="#FFFFFF" opacity="0.06"/>
+  <circle cx="40" cy="1010" r="290" fill="#FFFFFF" opacity="0.045"/>
+
+  <!-- Conexão sem fio -->
+  <path d="M254 315 A150 150 0 0 1 376 213" fill="none" stroke="#FFFFFF" stroke-opacity="0.75" stroke-width="18" stroke-linecap="round"/>
+  <path d="M282 352 A102 102 0 0 1 366 272" fill="none" stroke="#FFFFFF" stroke-opacity="0.84" stroke-width="16" stroke-linecap="round"/>
+
+  <!-- DISPLAY -->
+  <g filter="url(#shadow)">
+    <rect x="500" y="606" width="150" height="80" rx="18" fill="#FFFFFF"/>
+    <rect x="446" y="672" width="258" height="42" rx="20" fill="#FFFFFF"/>
+    <rect x="320" y="230" width="510" height="390" rx="46" fill="#FFFFFF"/>
+    <rect x="352" y="266" width="446" height="276" rx="26" fill="#EFF6FF"/>
+    <path d="M535 337 L535 467 L655 402 Z" fill="#2563EB"/>
+    <rect x="398" y="302" width="92" height="16" rx="8" fill="#93C5FD"/>
+  </g>
+
+  <!-- HOST / smartphone -->
+  <g filter="url(#shadow)">
+    <rect x="190" y="360" width="260" height="470" rx="48" fill="#FFFFFF" stroke="#1E40AF" stroke-width="5"/>
+    <rect x="218" y="424" width="204" height="300" rx="26" fill="#EFF6FF"/>
+    <rect x="280" y="386" width="80" height="12" rx="6" fill="#1E40AF"/>
+    <rect x="246" y="458" width="148" height="102" rx="18" fill="#2563EB"/>
+    <path d="M303 484 L303 534 L348 509 Z" fill="#FFFFFF"/>
+    <path d="M274 620 L250 644 L274 668" fill="none" stroke="#1D4ED8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M366 620 L390 644 L366 668" fill="none" stroke="#1D4ED8" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="302" y="620" width="36" height="48" rx="10" fill="#93C5FD"/>
+    <rect x="280" y="768" width="80" height="12" rx="6" fill="#93C5FD"/>
+  </g>
+</svg>
