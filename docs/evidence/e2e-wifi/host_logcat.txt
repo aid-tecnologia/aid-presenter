@@ -1,0 +1,3 @@
+12-04 20:50:35.601  2232  2287 I ActivityManager: Start proc 6019:com.aidtecnologia.aid_presenter/u0a173 for activity com.aidtecnologia.aid_presenter/.MainActivity
+12-04 21:34:46.661  6019  6019 D FlutterJNI: Sending viewport metrics to the engine.
+12-04 21:34:46.734  6019  6019 D FlutterJNI: Sending viewport metrics to the engine.
