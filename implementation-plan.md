@@ -310,7 +310,7 @@ O usuário deverá conseguir criar uma apresentação contendo imagens e PDFs, o
 - [x] Unitários: persistência de biblioteca/apresentação em SQLite in-memory (`test/unit/database_repository_test.dart`).
 - [x] Integração: cópia com SHA-256 preservado (`test/integration/file_integrity_poc_test.dart`).
 - [x] Widget: navegação e troca de aba com providers simulados (`test/widget/app_shell_test.dart`).
-- [ ] Golden: seleção múltipla e modais — pendente (biblioteca 02 e criar apresentação 03 já cobertos em `test/golden/screens_golden_test.dart`).
+- [ ] Golden: modais restantes (excluir, transferir, encerrar, pausar) — pendente; seleção múltipla, renomear e adicionar já cobertos em `test/golden/screens_golden_test.dart`.
 
 ### Validação
 
@@ -639,7 +639,7 @@ HOST e DISPLAY deverão funcionar em uma rede criada pelo ponto de acesso do cel
 - [x] Unitário: `HotspotTransport` expõe capacidades e delega ao servidor HOST.
 - [x] Integração: transporte Wi-Fi compartilhado com QR Code, download e comandos (Fase 4).
 - [x] Dispositivo real: hotspot manual ativado no celular e tablet conectado à rede, sem internet.
-- [ ] Golden: tela de conexão com instruções de hotspot (o erro de Bluetooth desativado já está coberto).
+- [x] Golden: tela de conexão com instruções de hotspot e erro de Bluetooth desativado.
 
 ### Validação
 
@@ -1538,6 +1538,9 @@ A demonstração principal já está validada: **HOST → QR Code → DISPLAY �
 
 ## Pendências consolidadas
 
+**Funcional**
+- Tela de Configurações (spec 08) ainda é `PlaceholderPage` em `/settings`; falta implementar as preferências e ações previstas.
+
 **Validação em dispositivo real**
 - PDF grande e apresentação longa (memória e tempo de abertura).
 - Interrupção de Wi‑Fi, troca de rede, app minimizado, tela bloqueada e reconexão ≤ 5 s.
@@ -1547,7 +1550,7 @@ A demonstração principal já está validada: **HOST → QR Code → DISPLAY �
 - Leitura falada com TalkBack validada manualmente.
 
 **Testes**
-- Goldens restantes: pareamento (05 — QR efêmero), seleção múltipla/modais, instruções de Hotspot, conexão perdida (12) e configurações (08).
+- Goldens restantes: pareamento (05 — QR efêmero), conexão perdida (12), configurações (08) e modais de excluir/transferir/encerrar/pausar.
 - E2E dos transportes Hotspot, Bluetooth e Relay.
 
 **Produto/decisão**
