@@ -7,11 +7,19 @@ Aplicativo Android que transforma um celular em controlador de apresentações (
 - `mobile/` — aplicativo Flutter.
 - `docs/` — arquitetura e decisões técnicas (ADRs).
 - `protocol/` — especificação do protocolo HOST/DISPLAY.
-- `relay/` — serviço de internet (fase futura).
+- `relay/` — serviço Relay da fase 8, com deploy via Docker/nginx.
 
 ## Estado atual
 
-**Fase 0 — Fundação Flutter** em andamento: projeto criado, tema Material 3 com os tokens das specs, roteamento com GoRouter, shell responsivo, Riverpod, CI e testes iniciais. As provas de conceito em dispositivo real (foreground service, PDF e pareamento) ainda dependem de um celular e um tablet conectados.
+Fases 0–9.8 entregues: biblioteca e importação (imagem/PDF/PPTX→PDF),
+motor de apresentação, protocolo v1, Wi‑Fi local, Hotspot, Bluetooth, Relay,
+anotações/rabisco, cronômetro, histórico, acessibilidade, múltiplos displays e
+e2e Wi‑Fi validado em dispositivos reais.
+
+Pendências principais: ampliar os golden tests, validar em dispositivo real
+(PDF grande, apresentação longa, reconexão, Wi‑Fi “sem internet”, tela bloqueada),
+decidir a produção do PPTX (ADR 0007) e definir as specs 09/12. O detalhamento e
+a rastreabilidade ficam em `implementation-plan.md`.
 
 ## Executar
 

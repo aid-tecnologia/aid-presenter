@@ -310,7 +310,7 @@ O usuário deverá conseguir criar uma apresentação contendo imagens e PDFs, o
 - [x] Unitários: persistência de biblioteca/apresentação em SQLite in-memory (`test/unit/database_repository_test.dart`).
 - [x] Integração: cópia com SHA-256 preservado (`test/integration/file_integrity_poc_test.dart`).
 - [x] Widget: navegação e troca de aba com providers simulados (`test/widget/app_shell_test.dart`).
-- [ ] Golden: biblioteca (spec 02), criar apresentação (spec 03), seleção múltipla e modais — pendente.
+- [ ] Golden: seleção múltipla e modais — pendente (biblioteca 02 e criar apresentação 03 já cobertos em `test/golden/screens_golden_test.dart`).
 
 ### Validação
 
@@ -348,7 +348,7 @@ O usuário deverá conseguir criar uma apresentação contendo imagens e PDFs, o
 - [x] Impedir suspensão automática durante a apresentação (`wakelock_plus`).
 - [x] Persistir `lastSlideIndex` por apresentação e restaurá-lo ao reabrir.
 - [ ] Manter em cache o slide atual e o próximo no DISPLAY (Fase 4).
-- [ ] Restaurar o estado da apresentação após reconexão via `SYNC_STATE` (Fase 3; método `applySync` já existe).
+- [x] Restaurar o estado da apresentação após reconexão via `SYNC_STATE` (`_sendWelcome` reenvia metadados e último índice ao DISPLAY que reconecta).
 
 ### Abstração de estado
 
@@ -363,7 +363,7 @@ Uma apresentação completa deverá funcionar no próprio dispositivo, sem qualq
 - [x] Unitários: sequência de `SlideRef`, `goto`, avanço/retorno entre arquivos (`test/unit/presentation_engine_test.dart`).
 - [x] Unitários: restauração de `lastSlideIndex`, pausa e `applySync`.
 - [x] Integração: renderização de página de PDF em PNG (`PdfPageRenderer`) e exposição via provider.
-- [ ] Golden: exibição em tela cheia nos formatos paisagem (spec 11) e retrato (spec 11b).
+- [x] Golden: exibição em tela cheia nos formatos paisagem (spec 11, `presentation_stage_landscape.png`) e retrato (spec 11b, `presentation_stage.png`).
 
 ### Validação
 
@@ -484,7 +484,8 @@ O protocolo deverá ser testado independentemente de qualquer transporte, com te
 - [x] Executar a simulação ponta a ponta sem Wi-Fi, Bluetooth ou Relay.
 - [x] Revisar os diagramas de sequência dos fluxos HOST e DISPLAY.
 - [x] Confirmar que mensagens inválidas são rejeitadas com o código de erro correto.
-- [ ] Negociação de capacidades e heartbeat periódico em transporte real (Fase 4).
+- [x] Heartbeat periódico no HOST e no DISPLAY em transporte real (Wi‑Fi via `Timer.periodic`).
+- [ ] Negociação de capacidades em runtime (hoje `TransportCapabilities` é estática por transporte).
 
 ### Entregáveis
 
@@ -502,7 +503,7 @@ O protocolo deverá ser testado independentemente de qualquer transporte, com te
 
 ### HOST
 
-- [ ] Iniciar servidor local com foreground service e notificação desde esta fase (POC da Fase 0 existe; integração automática pendente).
+- [x] Iniciar servidor local com foreground service e notificação desde esta fase (`WifiHostSession.start()` aciona `LocalServerServiceApi.start()`).
 - [x] Obter e exibir o endereço IP local do HOST.
 - [x] Disponibilizar conexão WebSocket.
 - [x] Disponibilizar endpoint HTTP para arquivos.
@@ -527,15 +528,15 @@ O protocolo deverá ser testado independentemente de qualquer transporte, com te
 ### Interface
 
 - [x] Criar tela de escolha de conexão (spec 04) com papéis HOST/DISPLAY.
-- [ ] Marcar Hotspot, Bluetooth e Internet como “em breve” na tela de conexão.
+- [x] Hotspot, Bluetooth e Internet disponíveis na tela de conexão (não são mais “em breve”).
 - [x] Criar tela de pareamento (spec 05).
-- [ ] Tela de controle HOST (spec 06): contador, navegação, grade, pausa e encerrar prontos; cronômetro, prévia e barra de progresso pendentes.
+- [x] Tela de controle HOST (spec 06): contador, navegação, grade, pausa, encerrar, cronômetro, prévia do slide e barra de progresso entregues.
 - [x] Criar tela de navegação por grade (spec 07).
 - [x] Criar tela de espera DISPLAY (spec 10).
 - [x] Criar tela de exibição em tela cheia (specs 11 e 11b).
 - [x] Criar estados básicos de conexão e desconexão.
 - [ ] Definir o comportamento de “Usar este dispositivo como controle HOST” (spec 09).
-- [ ] Criar testes golden das telas e estados críticos.
+- [x] Criar testes golden das telas e estados críticos (02, 03, 04, 06, 07, 09, 10, 11 e estados de erro).
 
 ### Critério de conclusão
 
@@ -545,15 +546,16 @@ Um celular deverá controlar um tablet conectado à mesma rede Wi-Fi, com navega
 
 - [x] Integração: HOST e DISPLAY trocam handshake, metadados, arquivo e comando (`test/integration/wifi_host_display_test.dart`).
 - [x] Integração: download com validação SHA-256 e cache local.
-- [ ] Golden: conexão (04), pareamento (05), controle (06), grade (07), espera DISPLAY (10), tela cheia (11/11b).
+- [x] Golden: conexão (04), controle (06), grade (07), espera DISPLAY (10), tela cheia (11/11b).
+- [ ] Golden: pareamento (05) — o QR Code/payload é efêmero (porta, token e código mudam a cada sessão), então não serve como referência estável sem extrair o cartão do fluxo.
 - [x] Dispositivo real: Moto Z3 Play (HOST) + M8 4G (DISPLAY) na mesma rede Wi-Fi.
 
 ### Validação
 
 - [x] Demonstração completa: QR Code/dados de pareamento → conexão → metadados → download → slide 3/3 (imagem) → navegação remota para 2/3 (PDF página 2) → pausa.
-- [ ] Retomada e encerramento remotos validados em dispositivo.
-- [ ] Conferir eventos de progresso (“Enviando apresentação 68%”).
-- [ ] Confirmar rótulos “em breve” para Hotspot, Bluetooth e Internet.
+- [x] Retomada e encerramento remotos validados em dispositivo (e2e Wi‑Fi 2026-12-04: pausa/retomada e encerramento).
+- [x] Eventos de progresso implementados (barra no HOST e `TRANSFER_PROGRESS`), cobertos por teste de integração (`wifi_host_display_test`).
+- [x] Não se aplica: os três transportes foram entregues e não exibem mais “em breve”.
 
 ### Entregáveis
 
@@ -637,7 +639,7 @@ HOST e DISPLAY deverão funcionar em uma rede criada pelo ponto de acesso do cel
 - [x] Unitário: `HotspotTransport` expõe capacidades e delega ao servidor HOST.
 - [x] Integração: transporte Wi-Fi compartilhado com QR Code, download e comandos (Fase 4).
 - [x] Dispositivo real: hotspot manual ativado no celular e tablet conectado à rede, sem internet.
-- [ ] Golden: tela de conexão com instruções de hotspot e estados de erro.
+- [ ] Golden: tela de conexão com instruções de hotspot (o erro de Bluetooth desativado já está coberto).
 
 ### Validação
 
@@ -684,7 +686,7 @@ O celular deverá controlar a navegação do tablet por Bluetooth, sem necessida
 - [x] POC: servidor RFCOMM criado em dispositivo real.
 - [x] Integração: comando `SLIDE_GOTO` enviado do celular e recebido pelo tablet (`connected` nos dois lados e contador atualizado).
 - [x] Unitário: degradação declarada por `TransportCapabilities` (`supportsFileTransfer = false`).
-- [ ] Golden: estado “Bluetooth desativado” da spec 04 e mensagens de falha.
+- [x] Golden: estado “Bluetooth desativado” da spec 04 e mensagens de falha.
 
 ### Validação
 
@@ -1511,32 +1513,51 @@ O MVP será considerado funcional quando:
 
 # 9. Fora do MVP
 
-Para evitar aumento prematuro de complexidade:
+O MVP original excluía os itens abaixo para evitar aumento prematuro de complexidade. Todos já foram **entregues além do MVP** nas Fases 6–9.8:
 
-- Relay pela internet.
-- Bluetooth.
-- Renderização PowerPoint.
-- Animações e transições.
-- Múltiplos displays simultâneos.
-- Cadastro e autenticação de usuários.
-- Assinaturas e pagamentos.
-- Sincronização em nuvem da biblioteca.
+- Relay pela internet (Fase 8, com fallback e expiração).
+- Bluetooth Classic (Fase 7, transporte autônomo ponto a ponto).
+- Renderização PowerPoint (Fase 9.2, PPTX→PDF via ADR 0007 — aceito para POC).
+- Múltiplos displays simultâneos (Fase 9.8, Wi‑Fi/Hotspot).
+- Navegação por grade, prévia do próximo slide, indicador de progresso, cronômetro e anotações.
 
-Esses recursos serão desenvolvidos após a validação do MVP. A interface deverá sinalizar claramente o que ainda não está disponível (por exemplo, “em breve” em Bluetooth e Internet), evitando prometer funcionalidades das specs que ainda não foram entregues.
-
-Não fazem mais parte desta lista, por terem sido antecipados ao MVP: pré-visualização do próximo slide, navegação por grade, indicador de progresso e cronômetro básico.
+Continuam fora do escopo: animações/transições de PowerPoint, cadastro e autenticação de usuários, assinaturas e pagamentos, e sincronização em nuvem da biblioteca.
 
 ---
 
 # 10. Próximo marco
 
-O primeiro marco de desenvolvimento será entregar a **Fase 0: Fundação Flutter**, seguida de uma prova de conceito de comunicação local.
+Fases 0–9.8 entregues. O próximo marco é a **validação de qualidade e a decisão de produto**, não mais uma nova fase de implementação:
 
-A primeira demonstração técnica deverá ser:
+1. Fechar as pendências de validação em dispositivos reais (PDF grande, apresentação longa, reconexão ≤ 5 s, Wi‑Fi “sem internet”, app minimizado/tela bloqueada).
+2. Completar os testes golden das telas e estados críticos das specs.
+3. Decidir a produção do suporte PPTX (ADR 0007) e o comportamento das specs 09 (controle HOST) e 12 (conexão perdida).
+4. Opcional: negociação de capacidades em runtime, prefetch do próximo slide e e2e de Hotspot/Bluetooth/Relay.
 
-**Celular HOST (foreground service ativo) → QR Code com segredo de sessão → Tablet DISPLAY → Imagem/PDF com intervalo de páginas → Controle de slides em tempo real, incluindo pausa, retomada e reconexão.**
+A demonstração principal já está validada: **HOST → QR Code → DISPLAY → apresentação sincronizada com navegação, pausa, retomada e reconexão**, coberta pelo e2e Wi‑Fi em `mobile/tool/e2e_wifi.py`.
 
-Essa entrega valida a principal proposta do AID Presenter antes de investir nas demais tecnologias de comunicação.
+## Pendências consolidadas
+
+**Validação em dispositivo real**
+- PDF grande e apresentação longa (memória e tempo de abertura).
+- Interrupção de Wi‑Fi, troca de rede, app minimizado, tela bloqueada e reconexão ≤ 5 s.
+- Android priorizando dados móveis em vez do Wi‑Fi “sem internet”.
+- Fluxo de erro do Hotspot quando o tablet não alcança o HOST.
+- Reordenação por arraste conferida manualmente.
+- Leitura falada com TalkBack validada manualmente.
+
+**Testes**
+- Goldens restantes: pareamento (05 — QR efêmero), seleção múltipla/modais, instruções de Hotspot, conexão perdida (12) e configurações (08).
+- E2E dos transportes Hotspot, Bluetooth e Relay.
+
+**Produto/decisão**
+- Produção do PPTX (ADR 0007) e fidelidade aceitável.
+- Comportamento das specs 09 (“Usar este dispositivo como controle HOST”) e 12 (“Conexão perdida”).
+
+**Técnico (opcional)**
+- Negociação de capacidades em runtime.
+- Prefetch do próximo slide no DISPLAY.
+- URLs assinadas e storage S3/TTL no Relay.
 
 ---
 
