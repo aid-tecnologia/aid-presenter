@@ -16,6 +16,7 @@ import '../features/library/library_page.dart';
 import '../features/library/media_viewer_page.dart';
 import '../features/presentation/create_presentation_page.dart';
 import '../features/presentation/presentation_screen.dart';
+import '../features/settings/settings_page.dart';
 import '../features/host/poc_screen.dart';
 import 'app_shell.dart';
 
@@ -65,16 +66,10 @@ final GoRouter appRouter = GoRouter(
         ),
       ],
     ),
-    GoRoute(
-      path: '/history',
-      builder: (context, state) => const HistoryPage(),
-    ),
+    GoRoute(path: '/history', builder: (context, state) => const HistoryPage()),
     GoRoute(
       path: '/settings',
-      builder: (context, state) => const PlaceholderPage(
-        title: 'Configurações',
-        description: 'Preferências de conexão e apresentação — Fase 4.',
-      ),
+      builder: (context, state) => const SettingsPage(),
     ),
     GoRoute(
       path: '/pairing',
@@ -107,10 +102,8 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/bluetooth/display',
-      builder:
-          (context, state) => const DisplayConnectPage(
-            initial: DisplayTransportKind.bluetooth,
-          ),
+      builder: (context, state) =>
+          const DisplayConnectPage(initial: DisplayTransportKind.bluetooth),
     ),
     GoRoute(
       path: '/relay/host',
@@ -118,10 +111,8 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/relay/display',
-      builder:
-          (context, state) => const DisplayConnectPage(
-            initial: DisplayTransportKind.relay,
-          ),
+      builder: (context, state) =>
+          const DisplayConnectPage(initial: DisplayTransportKind.relay),
     ),
     GoRoute(
       path: '/host/session',
@@ -138,12 +129,11 @@ final GoRouter appRouter = GoRouter(
     ),
     GoRoute(
       path: '/display/connect',
-      builder:
-          (context, state) => DisplayConnectPage(
-            initial: _initialDisplayTransport(
-              state.uri.queryParameters['transport'],
-            ),
-          ),
+      builder: (context, state) => DisplayConnectPage(
+        initial: _initialDisplayTransport(
+          state.uri.queryParameters['transport'],
+        ),
+      ),
     ),
     GoRoute(
       path: '/display/scan',

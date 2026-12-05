@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:aid_presenter/app/providers.dart';
+import 'package:aid_presenter/domain/entities/app_preferences.dart';
+import 'package:aid_presenter/domain/entities/transport_kind.dart';
 import 'package:aid_presenter/infrastructure/transport/bluetooth/bluetooth_transport.dart';
 import 'package:aid_presenter/infrastructure/transport/wifi/pairing_info.dart';
 import 'package:aid_presenter/shared/protocols/display_transport_source.dart';
@@ -13,8 +15,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/theme/app_spacing.dart';
 
-/// Transporte selecionado na tela de conexão do DISPLAY.
-enum DisplayTransportKind { wifi, hotspot, bluetooth, relay }
+// Mantém `DisplayTransportKind` acessível a quem já importa esta tela.
+export 'package:aid_presenter/domain/entities/transport_kind.dart';
 
 /// Única tela de configuração do DISPLAY para todos os transportes.
 ///
@@ -34,6 +36,7 @@ class DisplayConnectPage extends ConsumerStatefulWidget {
 
 class _DisplayConnectPageState extends ConsumerState<DisplayConnectPage> {
   late DisplayTransportKind _kind = widget.initial;
+  bool _didApplyDefault = false;
 
   final _qrController = TextEditingController();
   final _urlController = TextEditingController();
@@ -47,11 +50,33 @@ class _DisplayConnectPageState extends ConsumerState<DisplayConnectPage> {
   String? _address;
   String? _error;
   bool _busy = false;
+  AppPreferences _preferences = AppPreferences.defaults;
 
   @override
   void initState() {
     super.initState();
     _restoreSavedUrl();
+    if (_kind == DisplayTransportKind.bluetooth) unawaited(_loadDevices());
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_didApplyDefault) return;
+    _didApplyDefault = true;
+    unawaited(_loadPreferences());
+  }
+
+  Future<void> _loadPreferences() async {
+    final prefs = await ref.read(appPreferencesProvider.future);
+    if (!mounted) return;
+    _preferences = prefs;
+    // Rotas específicas (ex.: /bluetooth/display) definem o transporte
+    // desejado; a preferência padrão só vale para a entrada genérica.
+    if (widget.initial != DisplayTransportKind.wifi) return;
+    if (_kind != widget.initial) return;
+    if (prefs.defaultConnection == _kind) return;
+    setState(() => _kind = prefs.defaultConnection);
     if (_kind == DisplayTransportKind.bluetooth) unawaited(_loadDevices());
   }
 
@@ -100,6 +125,7 @@ class _DisplayConnectPageState extends ConsumerState<DisplayConnectPage> {
     });
     try {
       final client = ref.read(displayClientProvider);
+      client.autoReconnect = _preferences.autoReconnect;
       await client.connect(info);
       await _finish(client);
     } on Object catch (error) {
@@ -168,6 +194,7 @@ class _DisplayConnectPageState extends ConsumerState<DisplayConnectPage> {
     });
     final transport = ref.read(relayTransportProvider);
     try {
+      transport.autoReconnect = _preferences.autoReconnect;
       transport.setBaseUrl(_relayUrlController.text);
       final prefs = await SharedPreferences.getInstance();
       await prefs.setString('relay_base_url', transport.baseUrl);

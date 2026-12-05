@@ -6,6 +6,7 @@ import 'package:aid_presenter/features/display/presentation_stage.dart';
 import 'package:aid_presenter/features/host/devices_page.dart';
 import 'package:aid_presenter/features/library/library_page.dart';
 import 'package:aid_presenter/features/presentation/create_presentation_page.dart';
+import 'package:aid_presenter/features/settings/settings_page.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -154,6 +155,19 @@ void main() {
     await expectLater(
       find.byType(DisplaySessionPage),
       matchesGoldenFile('goldens/display_waiting.png'),
+    );
+  });
+
+  testWidgets('golden das configurações — spec 08', (tester) async {
+    await useSurface(tester, const Size(420, 900));
+    await tester.pumpWidget(
+      ProviderScope(child: themedApp(const SettingsPage())),
+    );
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(SettingsPage),
+      matchesGoldenFile('goldens/settings.png'),
     );
   });
 

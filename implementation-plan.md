@@ -347,7 +347,7 @@ O usuário deverá conseguir criar uma apresentação contendo imagens e PDFs, o
 - [x] Suportar orientação de tela adequada (automática).
 - [x] Impedir suspensão automática durante a apresentação (`wakelock_plus`).
 - [x] Persistir `lastSlideIndex` por apresentação e restaurá-lo ao reabrir.
-- [ ] Manter em cache o slide atual e o próximo no DISPLAY (Fase 4).
+- [x] Manter em cache o slide atual e o próximo no DISPLAY (Fase 4, com prefetch silencioso do próximo arquivo).
 - [x] Restaurar o estado da apresentação após reconexão via `SYNC_STATE` (`_sendWelcome` reenvia metadados e último índice ao DISPLAY que reconecta).
 
 ### Abstração de estado
@@ -522,6 +522,7 @@ O protocolo deverá ser testado independentemente de qualquer transporte, com te
 - [x] Baixar os arquivos necessários e validar SHA-256.
 - [x] Exibir progresso de transferência.
 - [x] Armazenar conteúdos em cache.
+- [x] Pré-carregar o próximo slide sem alterar o progresso exibido (`display_slide_prefetch.dart`).
 - [x] Exibir a apresentação.
 - [x] Receber comandos em tempo real, incluindo pausa e retomada.
 
@@ -534,6 +535,7 @@ O protocolo deverá ser testado independentemente de qualquer transporte, com te
 - [x] Criar tela de navegação por grade (spec 07).
 - [x] Criar tela de espera DISPLAY (spec 10).
 - [x] Criar tela de exibição em tela cheia (specs 11 e 11b).
+- [x] Criar Configurações (spec 08) com preferências persistidas, qualidade de renderização, reconexão, wakelock e limpeza de cache.
 - [x] Criar estados básicos de conexão e desconexão.
 - [ ] Definir o comportamento de “Usar este dispositivo como controle HOST” (spec 09).
 - [x] Criar testes golden das telas e estados críticos (02, 03, 04, 06, 07, 09, 10, 11 e estados de erro).
@@ -546,7 +548,8 @@ Um celular deverá controlar um tablet conectado à mesma rede Wi-Fi, com navega
 
 - [x] Integração: HOST e DISPLAY trocam handshake, metadados, arquivo e comando (`test/integration/wifi_host_display_test.dart`).
 - [x] Integração: download com validação SHA-256 e cache local.
-- [x] Golden: conexão (04), controle (06), grade (07), espera DISPLAY (10), tela cheia (11/11b).
+- [x] Unitário: preferências persistidas e prefetch do próximo slide.
+- [x] Golden: conexão (04), controle (06), grade (07), Configurações (08), espera DISPLAY (10), tela cheia (11/11b).
 - [ ] Golden: pareamento (05) — o QR Code/payload é efêmero (porta, token e código mudam a cada sessão), então não serve como referência estável sem extrair o cartão do fluxo.
 - [x] Dispositivo real: Moto Z3 Play (HOST) + M8 4G (DISPLAY) na mesma rede Wi-Fi.
 
@@ -1532,14 +1535,11 @@ Fases 0–9.8 entregues. O próximo marco é a **validação de qualidade e a de
 1. Fechar as pendências de validação em dispositivos reais (PDF grande, apresentação longa, reconexão ≤ 5 s, Wi‑Fi “sem internet”, app minimizado/tela bloqueada).
 2. Completar os testes golden das telas e estados críticos das specs.
 3. Decidir a produção do suporte PPTX (ADR 0007) e o comportamento das specs 09 (controle HOST) e 12 (conexão perdida).
-4. Opcional: negociação de capacidades em runtime, prefetch do próximo slide e e2e de Hotspot/Bluetooth/Relay.
+4. Opcional: negociação de capacidades em runtime e e2e de Hotspot/Bluetooth/Relay.
 
 A demonstração principal já está validada: **HOST → QR Code → DISPLAY → apresentação sincronizada com navegação, pausa, retomada e reconexão**, coberta pelo e2e Wi‑Fi em `mobile/tool/e2e_wifi.py`.
 
 ## Pendências consolidadas
-
-**Funcional**
-- Tela de Configurações (spec 08) ainda é `PlaceholderPage` em `/settings`; falta implementar as preferências e ações previstas.
 
 **Validação em dispositivo real**
 - PDF grande e apresentação longa (memória e tempo de abertura).
@@ -1550,7 +1550,7 @@ A demonstração principal já está validada: **HOST → QR Code → DISPLAY �
 - Leitura falada com TalkBack validada manualmente.
 
 **Testes**
-- Goldens restantes: pareamento (05 — QR efêmero), conexão perdida (12), configurações (08) e modais de excluir/transferir/encerrar/pausar.
+- Goldens restantes: pareamento (05 — QR efêmero), conexão perdida (12) e modais de excluir/transferir/encerrar/pausar.
 - E2E dos transportes Hotspot, Bluetooth e Relay.
 
 **Produto/decisão**
@@ -1559,7 +1559,6 @@ A demonstração principal já está validada: **HOST → QR Code → DISPLAY �
 
 **Técnico (opcional)**
 - Negociação de capacidades em runtime.
-- Prefetch do próximo slide no DISPLAY.
 - URLs assinadas e storage S3/TTL no Relay.
 
 ---

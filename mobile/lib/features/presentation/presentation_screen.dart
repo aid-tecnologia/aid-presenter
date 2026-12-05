@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:aid_presenter/app/providers.dart';
+import 'package:aid_presenter/domain/entities/app_preferences.dart';
 import 'package:aid_presenter/domain/repositories/presentation_history_repository.dart';
 import 'package:aid_presenter/domain/usecases/presentation_engine.dart';
 import 'package:aid_presenter/features/presentation/presentation_timer_bar.dart';
@@ -37,8 +38,14 @@ class _PresentationScreenState extends ConsumerState<PresentationScreen> {
   @override
   void initState() {
     super.initState();
-    WakelockPlus.enable();
     _historyRepository = ref.read(presentationHistoryRepositoryProvider);
+    unawaited(_applyWakelock());
+  }
+
+  Future<void> _applyWakelock() async {
+    final prefs = await ref.read(appPreferencesProvider.future);
+    if (!mounted || !prefs.keepScreenOn) return;
+    await WakelockPlus.enable();
   }
 
   @override
@@ -123,36 +130,36 @@ class _PresentationScreenState extends ConsumerState<PresentationScreen> {
       builder: (dialogContext) => PopScope(
         canPop: false,
         child: AlertDialog(
-        title: Text('Anotações do slide ${engine.index + 1}'),
-        content: SizedBox(
-          width: double.maxFinite,
-          child: TextField(
-            controller: controller,
-            maxLines: 5,
-            decoration: const InputDecoration(
-              hintText: 'Escreva suas anotações para este slide…',
-              border: OutlineInputBorder(),
+          title: Text('Anotações do slide ${engine.index + 1}'),
+          content: SizedBox(
+            width: double.maxFinite,
+            child: TextField(
+              controller: controller,
+              maxLines: 5,
+              decoration: const InputDecoration(
+                hintText: 'Escreva suas anotações para este slide…',
+                border: OutlineInputBorder(),
+              ),
+              onChanged: (text) => unawaited(
+                repository.set(widget.presentationId, engine.index, text),
+              ),
             ),
-            onChanged: (text) => unawaited(
-              repository.set(widget.presentationId, engine.index, text),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                controller.clear();
+                unawaited(
+                  repository.set(widget.presentationId, engine.index, ''),
+                );
+              },
+              child: const Text('Limpar'),
             ),
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              controller.clear();
-              unawaited(
-                repository.set(widget.presentationId, engine.index, ''),
-              );
-            },
-            child: const Text('Limpar'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Concluir'),
-          ),
-        ],
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Concluir'),
+            ),
+          ],
         ),
       ),
     );
@@ -379,16 +386,23 @@ class _PresentationScreenState extends ConsumerState<PresentationScreen> {
   }
 }
 
-class _SlideContent extends StatelessWidget {
+class _SlideContent extends ConsumerWidget {
   const _SlideContent({required this.slide});
 
   final ResolvedSlide slide;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final renderWidth =
+        ref.watch(appPreferencesProvider).value?.renderQuality.width ??
+        RenderQuality.high.width;
     if (slide.asset.isPdf) {
       return FutureBuilder<Uint8List>(
-        future: PdfPageRenderer.render(slide.asset.localPath, slide.pageNumber),
+        future: PdfPageRenderer.render(
+          slide.asset.localPath,
+          slide.pageNumber,
+          width: renderWidth,
+        ),
         builder: (context, snapshot) {
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());

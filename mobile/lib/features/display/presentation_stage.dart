@@ -25,6 +25,7 @@ class PresentationStage extends StatelessWidget {
     this.transferProgress,
     this.onBack,
     this.inkOverlay,
+    this.renderWidth = 1400,
   });
 
   final File? file;
@@ -40,6 +41,9 @@ class PresentationStage extends StatelessWidget {
   final VoidCallback? onBack;
   final Widget? inkOverlay;
 
+  /// Largura usada para rasterizar páginas de PDF (qualidade de renderização).
+  final int renderWidth;
+
   @override
   Widget build(BuildContext context) {
     return Stack(
@@ -51,6 +55,7 @@ class PresentationStage extends StatelessWidget {
             isPdf: isPdf,
             page: pageNumber,
             transferProgress: transferProgress,
+            renderWidth: renderWidth,
           ),
         ),
         if (inkOverlay != null) Positioned.fill(child: inkOverlay!),
@@ -146,12 +151,14 @@ class _Slide extends StatelessWidget {
     required this.isPdf,
     required this.page,
     this.transferProgress,
+    this.renderWidth = 1400,
   });
 
   final File? file;
   final bool isPdf;
   final int page;
   final double? transferProgress;
+  final int renderWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -196,7 +203,7 @@ class _Slide extends StatelessWidget {
       );
     }
     return FutureBuilder<Uint8List>(
-      future: PdfPageRenderer.render(asset.path, page),
+      future: PdfPageRenderer.render(asset.path, page, width: renderWidth),
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
           return const Center(child: CircularProgressIndicator());

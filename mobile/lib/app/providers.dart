@@ -2,9 +2,11 @@ import 'package:aid_presenter/data/local/app_database.dart' as db;
 import 'package:aid_presenter/data/repositories/drift_media_asset_repository.dart';
 import 'package:aid_presenter/data/repositories/drift_presentation_history_repository.dart';
 import 'package:aid_presenter/data/repositories/drift_presentation_repository.dart';
+import 'package:aid_presenter/domain/entities/app_preferences.dart';
 import 'package:aid_presenter/domain/entities/media_asset.dart';
 import 'package:aid_presenter/domain/entities/presentation.dart';
 import 'package:aid_presenter/domain/entities/presentation_session.dart';
+import 'package:aid_presenter/domain/repositories/app_preferences_repository.dart';
 import 'package:aid_presenter/domain/repositories/media_asset_repository.dart';
 import 'package:aid_presenter/domain/repositories/presentation_history_repository.dart';
 import 'package:aid_presenter/domain/repositories/presenter_notes_repository.dart';
@@ -14,6 +16,7 @@ import 'package:aid_presenter/domain/repositories/timer_preferences_repository.d
 import 'package:aid_presenter/domain/usecases/presentation_engine.dart';
 import 'package:aid_presenter/shared/protocols/display_transport_source.dart';
 import 'package:aid_presenter/features/library/import_media_service.dart';
+import 'package:aid_presenter/infrastructure/storage/app_preferences_repository.dart';
 import 'package:aid_presenter/infrastructure/transport/bluetooth/bluetooth_transport.dart';
 import 'package:aid_presenter/infrastructure/transport/relay/relay_transport.dart';
 import 'package:aid_presenter/infrastructure/transport/wifi/wifi_display_client.dart';
@@ -90,17 +93,16 @@ class ActiveDisplayTransport extends Notifier<DisplayTransportSource?> {
   void select(DisplayTransportSource? source) => state = source;
 }
 
-final activeDisplayTransportProvider = NotifierProvider<
-  ActiveDisplayTransport,
-  DisplayTransportSource?
->(ActiveDisplayTransport.new);
+final activeDisplayTransportProvider =
+    NotifierProvider<ActiveDisplayTransport, DisplayTransportSource?>(
+      ActiveDisplayTransport.new,
+    );
 
-final presenterNotesRepositoryProvider = FutureProvider<PresenterNotesRepository>((
-  ref,
-) async {
-  final prefs = await SharedPreferences.getInstance();
-  return SharedPreferencesPresenterNotesRepository(prefs);
-});
+final presenterNotesRepositoryProvider =
+    FutureProvider<PresenterNotesRepository>((ref) async {
+      final prefs = await SharedPreferences.getInstance();
+      return SharedPreferencesPresenterNotesRepository(prefs);
+    });
 
 final slideTimingRepositoryProvider = FutureProvider<SlideTimingRepository>((
   ref,
@@ -114,6 +116,17 @@ final timerPreferencesRepositoryProvider =
       final prefs = await SharedPreferences.getInstance();
       return SharedPreferencesTimerPreferencesRepository(prefs);
     });
+
+final appPreferencesRepositoryProvider =
+    FutureProvider<AppPreferencesRepository>((ref) async {
+      final prefs = await SharedPreferences.getInstance();
+      return SharedPreferencesAppPreferencesRepository(prefs);
+    });
+
+final appPreferencesProvider = FutureProvider<AppPreferences>((ref) async {
+  final repository = await ref.watch(appPreferencesRepositoryProvider.future);
+  return repository.load();
+});
 
 final relayTransportProvider = Provider<RelayTransport>((ref) {
   final transport = RelayTransport();

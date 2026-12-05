@@ -36,6 +36,7 @@ class WifiDisplayClient implements DisplayTransportSource {
   PairingInfo? _pairingInfo;
   int _attempt = 0;
   bool _shouldReconnect = true;
+  bool autoReconnect = true;
   DateTime? _lastMessageAt;
   Timer? _heartbeatTimer;
   Timer? _reconnectTimer;
@@ -132,6 +133,10 @@ class WifiDisplayClient implements DisplayTransportSource {
     _channel = null;
     _state.add(ConnectionState.disconnected);
     if (!_shouldReconnect) return;
+    if (!autoReconnect) {
+      _state.add(ConnectionState.failed);
+      return;
+    }
     if (_attempt >= ProtocolLimits.maxReconnectAttempts) {
       _state.add(ConnectionState.failed);
       return;

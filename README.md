@@ -13,8 +13,9 @@ Aplicativo Android que transforma um celular em controlador de apresentações (
 
 Fases 0–9.8 entregues: biblioteca e importação (imagem/PDF/PPTX→PDF),
 motor de apresentação, protocolo v1, Wi‑Fi local, Hotspot, Bluetooth, Relay,
-anotações/rabisco, cronômetro, histórico, acessibilidade, múltiplos displays e
-e2e Wi‑Fi validado em dispositivos reais.
+anotações/rabisco, cronômetro, histórico, Configurações (spec 08), prefetch do
+próximo slide, acessibilidade, múltiplos displays e e2e Wi‑Fi validado em
+dispositivos reais.
 
 Pendências principais: ampliar os golden tests, validar em dispositivo real
 (PDF grande, apresentação longa, reconexão, Wi‑Fi “sem internet”, tela bloqueada),

@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:aid_presenter/app/providers.dart';
+import 'package:aid_presenter/domain/entities/app_preferences.dart';
 import 'package:aid_presenter/features/presentation/ink_canvas.dart';
 import 'package:aid_presenter/features/presentation/ink_controller.dart';
 import 'package:aid_presenter/infrastructure/storage/display_cache.dart';
@@ -20,6 +21,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/theme/app_spacing.dart';
+import 'display_slide_prefetch.dart';
 import 'presentation_stage.dart';
 
 /// Única tela de DISPLAY, compartilhada por Wi-Fi, Bluetooth e Relay.
@@ -28,16 +30,20 @@ import 'presentation_stage.dart';
 /// do conteúdo é irrelevante: mensagens chegam pelo mesmo protocolo v1 e os
 /// arquivos já estão no `DisplayCache` (ou podem ser baixados pelo Wi-Fi).
 class DisplaySessionPage extends ConsumerStatefulWidget {
-  const DisplaySessionPage({super.key});
+  const DisplaySessionPage({super.key, this.cache});
+
+  /// Permite isolar o cache em testes; em produção usa o diretório padrão.
+  final DisplayCache? cache;
 
   @override
   ConsumerState<DisplaySessionPage> createState() => _DisplaySessionPageState();
 }
 
 class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
-  final DisplayCache _cache = DisplayCache();
+  late final DisplayCache _cache = widget.cache ?? DisplayCache();
   final InkController _ink = InkController();
   final Map<String, Map<int, String>> _chunks = {};
+  final Set<String> _prefetching = {};
 
   PresentationDescriptor? _descriptor;
   int _index = 0;
@@ -213,6 +219,7 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
         _error = null;
         _transferProgress = null;
       });
+      unawaited(_prefetchNextSlide(descriptor, _index));
     } catch (error) {
       if (mounted) {
         setState(() {
@@ -220,6 +227,32 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
           _transferProgress = null;
         });
       }
+    }
+  }
+
+  /// Evita downloads concorrentes do mesmo próximo arquivo.
+  Future<void> _prefetchNextSlide(
+    PresentationDescriptor descriptor,
+    int currentIndex,
+  ) async {
+    final nextIndex = currentIndex + 1;
+    if (nextIndex >= descriptor.totalSlides) return;
+
+    final resolved = descriptor.resolve(nextIndex);
+    final extension = resolved.asset.isPdf ? '.pdf' : '.img';
+    final key = '${resolved.asset.assetId}|$extension';
+    if (!_prefetching.add(key)) return;
+
+    try {
+      if (!mounted) return;
+      await prefetchNextDisplaySlide(
+        descriptor: descriptor,
+        currentIndex: currentIndex,
+        cache: _cache,
+        source: ref.read(activeDisplayTransportProvider),
+      );
+    } finally {
+      _prefetching.remove(key);
     }
   }
 
@@ -298,6 +331,9 @@ class _DisplaySessionPageState extends ConsumerState<DisplaySessionPage> {
       error: _error,
       status: _status.isEmpty ? null : _status,
       transferProgress: _transferProgress,
+      renderWidth:
+          ref.watch(appPreferencesProvider).value?.renderQuality.width ??
+          RenderQuality.high.width,
       inkOverlay: InkCanvas(controller: _ink, interactive: false),
     );
   }

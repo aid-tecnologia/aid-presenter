@@ -73,6 +73,7 @@ class RelayTransport
   int _sequence = 0;
   int _attempt = 0;
   bool _shouldReconnect = true;
+  bool autoReconnect = true;
   Timer? _reconnectTimer;
   String? _lastError;
   proto.ConnectionState _lastState = proto.ConnectionState.idle;
@@ -152,7 +153,9 @@ class RelayTransport
       throw const RelayException('Esta sala já foi autorizada');
     }
     if (response.statusCode != 200) {
-      throw RelayException('Falha ao entrar na sala (HTTP ${response.statusCode})');
+      throw RelayException(
+        'Falha ao entrar na sala (HTTP ${response.statusCode})',
+      );
     }
     return RelayRoom.authorized(normalized, _decode(response.body));
   }
@@ -225,6 +228,11 @@ class RelayTransport
     _channel = null;
     _emit(proto.ConnectionState.disconnected);
     if (!_shouldReconnect) return;
+    if (!autoReconnect) {
+      _lastError = 'Reconexão automática desativada';
+      _emit(proto.ConnectionState.failed);
+      return;
+    }
     if (_attempt >= ProtocolLimits.maxReconnectAttempts) {
       _lastError = 'Não foi possível reconectar ao Relay';
       _emit(proto.ConnectionState.failed);
