@@ -19,6 +19,6 @@ cd relay && ./gradlew test    # testes de expiração/token passando
 cd mobile && flutter test     # 32 testes passando (inclui FallbackPolicy)
 ```
 
-## Próximo corte
+## Encaminhamento registrado na data
 
-8.6 — preparação para deploy: config por ambiente, `wss://`, URL base e instruções de publicação.
+O corte 8.6 (configuração por ambiente, `wss://`, URL base e preparação para deploy) já foi concluído.

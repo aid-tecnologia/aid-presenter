@@ -39,4 +39,4 @@ Novos testes em `test/unit/presentation_history_test.dart`:
 
 ## Observação
 
-A validação foi feita no **M8 4G**. A gravação de sessão no HOST Wi-Fi usa o mesmo padrão da tela de apresentação local; os HOSTs Bluetooth/Relay continuam como POCs manuais e serão migrados para o motor nas próximas fases.
+A validação foi feita no **M8 4G**. A gravação de sessão no HOST Wi-Fi usa o mesmo padrão da tela de apresentação local. Os HOSTs Bluetooth/Relay permanecem fluxos manuais específicos; uma eventual consolidação adicional no motor é trabalho futuro, não uma pendência do fluxo Wi-Fi entregue.

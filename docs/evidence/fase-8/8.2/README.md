@@ -22,10 +22,10 @@ cd relay
 ./gradlew run        # servidor em 192.168.18.75:8080
 ```
 
-## Limitações deste corte
+## Limitações deste corte, superadas posteriormente
 
-A conexão WebSocket está estabelecida, mas o app ainda não envia comandos nem arquivos pelo Relay. Isso vem nos cortes 8.3 (comandos/SYNC_STATE) e 8.4 (transferência de arquivos).
+Na data deste corte, a conexão WebSocket estava estabelecida, mas o app ainda não enviava comandos nem arquivos pelo Relay. Comandos/SYNC_STATE foram entregues no corte 8.3 e transferência de arquivos no corte 8.4.
 
-## Próximo corte
+## Encaminhamento registrado na data
 
-8.3 — comandos de slide e sincronização de estado pelo Relay.
+O corte 8.3 e os demais cortes da Fase 8 já foram concluídos; estas limitações não representam o estado atual.

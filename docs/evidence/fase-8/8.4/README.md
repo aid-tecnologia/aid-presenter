@@ -20,6 +20,6 @@ flutter build apk --debug
 adb -s 080221190336793 shell pm clear com.aidtecnologia.aid_presenter
 ```
 
-## Próximo corte
+## Encaminhamento registrado na data
 
-8.5 — TTL de sessões/tokens/arquivos, reconexão e fallback para transportes locais.
+O corte 8.5 (TTL, reconexão e fallback) e o corte 8.6 (preparação para deploy) já foram concluídos.

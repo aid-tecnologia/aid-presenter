@@ -1,6 +1,6 @@
 # ADR 0007 — Suporte a PPTX
 
-- **Status:** Aceito para POC; decisão de produção condicionada à aprovação da fidelidade no corte 9.2.
+- **Status:** Aceito para POC; POC concluída no corte 9.2 e integração limitada entregue no corte 9.3. Produção com fidelidade ampliada permanece pendente de decisão.
 - **Contexto:** o app já apresenta PDFs e imagens, com renderização, cache, transporte e protocolo próprios. A Fase 9 pede suporte a PowerPoint sem quebrar o contrato do protocolo v1 nem exigir internet.
 
 ## Opções avaliadas (nov/2026)
@@ -28,6 +28,8 @@ Nenhum campo novo é adicionado ao envelope do protocolo v1: o DISPLAY continua 
 - A exportação com fontes subsets exige uma fonte TrueType embarcada no app (com licença compatível, ex.: SIL OFL 1.1). Isso entra no corte 9.2.
 - Conversão acontece uma única vez na importação e o resultado é validado por SHA-256, mantendo o custo fora do caminho de apresentação.
 
-## Validação que ainda falta
+## Validação da POC e decisão pendente
 
-POC com arquivos de referência (texto, imagens, tabelas, fontes, formas e um arquivo com animações simples), comparando o PDF gerado com uma exportação de referência. A decisão de produção depende dessa aprovação (critério do plano, corte 9.2).
+A POC do corte 9.2 foi concluída com arquivos de referência do Apache POI e está documentada em `docs/evidence/fase-9/9.2/`. A conversão offline gerou PDFs válidos, mas a fidelidade é parcial: texto e tabelas básicas funcionam; cores de tema, imagens com transparência e SmartArt não são confiáveis.
+
+A integração limitada e explícita foi entregue no corte 9.3, sem prometer paridade visual com PowerPoint. A decisão ainda aberta é investir em produção/fidelidade ampliada, não repetir a POC.

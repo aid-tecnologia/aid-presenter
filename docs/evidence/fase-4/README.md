@@ -14,9 +14,10 @@
 5. O botão **Pausar** no celular exibiu “Apresentação pausada” no tablet. Evidência: `05-display-pausado.png`.
 6. Teste de integração automatizado validou o mesmo fluxo sem dispositivos: handshake, `PRESENTATION_CHANGED`, download verificado e `SLIDE_GOTO`.
 
-## Pendências
+## Pendências registradas na data e situação atual
 
-- Integração automática do foreground service ao servidor da Fase 4.
-- Eventos/progresso de transferência na interface.
-- Cronômetro, prévia do próximo slide e barra de progresso na tela de controle HOST.
-- Rótulos “em breve” para Hotspot/Bluetooth/Internet e troca de papel (spec 09).
+- Integração automática do foreground service — concluída na Fase 5.
+- Eventos/progresso de transferência na interface — concluídos; a revalidação e2e está em `../e2e-wifi/`.
+- Cronômetro, prévia do próximo slide e barra de progresso na tela de controle HOST — concluídos.
+- Rótulos “em breve” para Hotspot/Bluetooth/Internet — removidos nas Fases 6–8. O comportamento “Usar este dispositivo como controle HOST” da spec 09 continua sendo decisão de produto no plano consolidado.
+- Desde a revalidação de 2026-12-05, Configurações (spec 08) e prefetch do próximo arquivo no DISPLAY também estão implementados.

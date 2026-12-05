@@ -26,8 +26,8 @@ O Mac que hospeda o Relay está em `192.168.18.75`. Ambos os dispositivos respon
 - Moto Z3 Play (HOST): 64 bytes, ttl=64, ~176 ms
 - M8 4G (DISPLAY): 64 bytes, ttl=64, ~188 ms
 
-Isso confirma que os aparelhos conseguem alcançar o servidor local. A conexão efetiva do app ao Relay será validada no corte 8.2.
+Isso confirma que os aparelhos conseguem alcançar o servidor local. Na data deste corte, a conexão efetiva do app ao Relay ainda seria validada no corte 8.2.
 
-## Próximo corte
+## Encaminhamento registrado na data
 
-8.2 — `RelayTransport` no app, criação de sala pelo HOST e autorização pelo DISPLAY, com validação em dispositivo.
+O corte 8.2 (`RelayTransport`, criação de sala e autorização) já foi concluído, assim como os cortes posteriores da Fase 8.

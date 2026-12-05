@@ -1520,7 +1520,7 @@ O MVP original excluía os itens abaixo para evitar aumento prematuro de complex
 
 - Relay pela internet (Fase 8, com fallback e expiração).
 - Bluetooth Classic (Fase 7, transporte autônomo ponto a ponto).
-- Renderização PowerPoint (Fase 9.2, PPTX→PDF via ADR 0007 — aceito para POC).
+- Renderização PowerPoint (POC na Fase 9.2 e integração limitada na 9.3, PPTX→PDF via ADR 0007; produção ampliada pendente de decisão).
 - Múltiplos displays simultâneos (Fase 9.8, Wi‑Fi/Hotspot).
 - Navegação por grade, prévia do próximo slide, indicador de progresso, cronômetro e anotações.
 

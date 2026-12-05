@@ -16,10 +16,10 @@ flutter test         # 31 testes passando
 flutter build apk --debug
 ```
 
-## Limitação deste corte
+## Limitação deste corte, superada posteriormente
 
-O slide exibido no DISPLAY vem do cache local (Wi-Fi/Bluetooth). A transferência dos arquivos pelo próprio Relay entra no corte 8.4.
+Na data deste corte, o slide exibido no DISPLAY vinha do cache local (Wi-Fi/Bluetooth). A transferência de arquivos em blocos pelo próprio Relay, com validação SHA-256, foi entregue no corte 8.4.
 
-## Próximo corte
+## Encaminhamento registrado na data
 
-8.4 — transferência de arquivos em blocos pelo WebSocket do Relay, com validação SHA-256 no DISPLAY.
+O corte 8.4 e os demais cortes da Fase 8 já foram concluídos; esta limitação não representa o estado atual.

@@ -40,6 +40,6 @@ dart run tool/pptx_poc.dart ../docs/evidence/fase-9/9.2/converted
 - Fonte embarcada `Roboto-Regular.ttf` — Apache 2.0 (cópia do SDK Flutter + licença em `assets/fonts/Roboto_LICENSE.txt`).
 - Fixtures — Apache POI, Apache 2.0.
 
-## Próximo passo
+## Situação posterior
 
-A decisão de integrar ao app (corte 9.3) depende da revisão desta fidelidade pelo dono do produto, conforme o critério de conclusão da Fase 9.
+A integração limitada foi entregue no corte 9.3, mantendo explícitas as restrições de fidelidade. A decisão de investir em produção/fidelidade ampliada continua aberta no ADR 0007 e no plano consolidado.

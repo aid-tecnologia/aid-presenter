@@ -10,5 +10,5 @@ Registros curtos das decisões que afetam a arquitetura. Uma decisão só muda d
 | 0004 | Autenticação do pareamento | Aceita e implementada |
 | 0005 | Servidor local em segundo plano | Aceita em API 28/29; revisar API 34+ |
 | 0006 | Bluetooth Classic (RFCOMM/SPP) | Aceito: comandos e arquivos por RFCOMM |
-| 0007 | Suporte a PPTX (conversão no dispositivo) | Aceito para POC; produção pendente de decisão |
+| 0007 | Suporte a PPTX (conversão no dispositivo) | POC concluída; integração limitada entregue; produção ampliada pendente de decisão |
 | 0008 | Múltiplos displays | Aceito para Wi‑Fi/Hotspot |
