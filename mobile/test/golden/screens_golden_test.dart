@@ -188,4 +188,74 @@ void main() {
       matchesGoldenFile('goldens/presentation_stage_landscape.png'),
     );
   });
+
+  testWidgets('golden da seleção múltipla na biblioteca', (tester) async {
+    await useSurface(tester, const Size(420, 900));
+    await tester.pumpWidget(_libraryApp(const LibraryPage()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Seleção múltipla'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('abertura.png'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('2 selecionados'), findsOneWidget);
+
+    await expectLater(
+      find.byType(LibraryPage),
+      matchesGoldenFile('goldens/library_selection.png'),
+    );
+  });
+
+  testWidgets('golden do modal de renomear arquivo', (tester) async {
+    await useSurface(tester, const Size(420, 900));
+    await tester.pumpWidget(_libraryApp(const LibraryPage()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(PopupMenuButton<String>).first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Renomear'));
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/library_rename_dialog.png'),
+    );
+  });
+
+  testWidgets('golden do modal de adicionar arquivos', (tester) async {
+    await useSurface(tester, const Size(420, 900));
+    await tester.pumpWidget(
+      _libraryApp(
+        const CreatePresentationPage(initialAssetIds: ['pdf', 'image']),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('+ Adicionar arquivos'));
+    await tester.pumpAndSettle();
+
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/create_presentation_add_dialog.png'),
+    );
+  });
+
+  testWidgets('golden das instruções de Hotspot — spec 04', (tester) async {
+    await useSurface(tester, const Size(420, 900));
+    await tester.pumpWidget(
+      ProviderScope(child: themedApp(const DevicesPage())),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Hotspot'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Conectar por Hotspot'), findsOneWidget);
+
+    await expectLater(
+      find.byType(MaterialApp),
+      matchesGoldenFile('goldens/devices_hotspot_sheet.png'),
+    );
+  });
 }
